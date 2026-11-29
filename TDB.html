@@ -679,14 +679,274 @@
         .evo-down { color: #DC2626; font-weight: 800; }
         .evo-flat { color: #64748B; font-weight: 700; }
 
+        /* SOUS-ONGLETS DU MENU LATÉRAL (SOUS ANALYSE & PILOTAGE) */
+        .sidebar-subnav-item {
+            list-style: none;
+            background: rgba(0, 18, 40, 0.45);
+            border-left: 4px solid var(--accent-gold);
+            padding: 4px 0 6px 0;
+        }
+        .sidebar-subnav {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 0 10px 0 16px;
+        }
+        .sidebar-sublink {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.82);
+            font-family: inherit;
+            font-size: 0.79rem;
+            font-weight: 600;
+            padding: 8px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-align: left;
+            transition: all 0.18s ease;
+        }
+        .sidebar-sublink i {
+            width: 15px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: rgba(234, 170, 0, 0.85);
+        }
+        .sidebar-sublink:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+        }
+        .sidebar-sublink.active {
+            background: var(--accent-gold);
+            color: var(--dark-blue);
+            font-weight: 800;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+        }
+        .sidebar-sublink.active i {
+            color: var(--dark-blue);
+        }
+        .sidebar-sublink:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        /* PANNEAU DE NAVIGATION THÉMATIQUE (BOUTONS BLEUS PAR NIVEAU) */
+        .tdb-category-panel {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+            border: 1px solid #CBD5E1;
+            border-top: 4px solid #004C99;
+            border-radius: 10px;
+            padding: 15px 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 6px rgba(0, 51, 102, 0.06);
+        }
+        .tdb-cat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        .tdb-cat-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+        .tdb-cat-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .tdb-cat-buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 9px;
+        }
+        .tdb-blue-btn {
+            border: 1.5px solid #004C99;
+            background: linear-gradient(135deg, #004C99 0%, #003366 100%);
+            color: #FFFFFF;
+            border-radius: 8px;
+            padding: 9px 12px;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            transition: all 0.18s ease;
+            box-shadow: 0 2px 5px rgba(0, 51, 102, 0.14);
+        }
+        .tdb-blue-btn:hover {
+            background: linear-gradient(135deg, #0369A1 0%, #004C99 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 76, 153, 0.25);
+        }
+        .tdb-blue-btn .cat-kicker {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: rgba(255, 255, 255, 0.78);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .tdb-blue-btn .cat-label {
+            font-size: 0.81rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            line-height: 1.25;
+        }
+        .tdb-blue-btn.active {
+            background: linear-gradient(135deg, #002244 0%, #003366 100%);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 2.5px rgba(234, 170, 0, 0.45), 0 4px 12px rgba(0, 34, 68, 0.25);
+        }
+        .tdb-blue-btn.active .cat-kicker {
+            color: var(--accent-gold);
+        }
+        .tdb-all-btn {
+            border: 1.5px solid #004C99;
+            background: #EFF6FF;
+            color: var(--primary-blue);
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: 0.77rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.18s ease;
+        }
+        .tdb-all-btn:hover {
+            background: #DBEAFE;
+        }
+        .tdb-all-btn.active {
+            background: var(--accent-gold);
+            border-color: #D99B00;
+            color: var(--dark-blue);
+        }
+
+        /* BANDEAU DE HIÉRARCHIE VISUELLE DES SECTIONS */
+        .tdb-section-divider {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 18px 0 10px 0;
+            padding: 7px 14px;
+            background: #EFF6FF;
+            border-left: 4px solid #004C99;
+            border-radius: 6px;
+            color: var(--primary-blue);
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .tdb-section-divider span.div-sub {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--text-muted);
+        }
+
+        .tdb-cat-hidden { display: none !important; }
+        .tdb-grid-single { grid-template-columns: 1fr !important; }
+
+        /* TABLEAU SPÉCIFIQUE SUIVI DES AMÉLIORATIONS */
+        .suivi-ameliorations-card {
+            border-top: 4px solid #059669;
+        }
+        .suivi-filters-bar {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+            gap: 10px;
+            align-items: end;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+        .suivi-kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .pill-amelioration {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 800;
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+            white-space: nowrap;
+        }
+        .pill-degradation {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 800;
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+            white-space: nowrap;
+        }
+        .pill-stable {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 800;
+            background: #FFFBEB;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+            white-space: nowrap;
+        }
+        .suivi-date-sub {
+            display: block;
+            font-size: 0.67rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 1px;
+        }
+
         @media (max-width: 1180px) {
             .decision-grid, .charts-grid, .analytics-tables-grid { grid-template-columns: 1fr; }
+            .suivi-filters-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .suivi-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
         @media print {
             @page { size: A4 landscape; margin: 10mm; }
             body { background-color: #FFFFFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .sidebar, .no-print { display: none !important; }
+            .tdb-cat-hidden { display: block !important; }
             .main-content { margin-left: 0 !important; max-width: 100% !important; width: 100% !important; padding: 0 !important; }
             .page-header, .pilotage-panel, .kpi-card, .description-onglet-box, .panel-card, .chart-card, .table-card { box-shadow: none !important; break-inside: avoid; }
             .charts-grid { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
@@ -711,6 +971,28 @@
                 <li><a href="FicheEncaisses.html"><span>4. Fiche Vérification Encaisses</span><span class="badge-status badge-actif">Actif</span></a></li>
                 <li><a href="BDD.html"><span>5. Base de Données (BDD)</span><span class="badge-status badge-actif">Disponible</span></a></li>
                 <li class="active"><a href="TDB.html"><span>6. Analyse & Pilotage</span><span class="badge-status badge-actif">Actif</span></a></li>
+                <li class="sidebar-subnav-item">
+                    <ul class="sidebar-subnav" id="tdbSidebarSubnav" aria-label="Niveaux d'analyse TDB">
+                        <li>
+                            <button type="button" class="sidebar-sublink" id="sideNavCentre" onclick="changerNiveauDepuisSidebar('CENTRE')">
+                                <i class="fa-solid fa-building"></i>
+                                <span>Analyse par centre</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="sidebar-sublink" id="sideNavRegional" onclick="changerNiveauDepuisSidebar('REGIONAL')">
+                                <i class="fa-solid fa-map-location-dot"></i>
+                                <span>Analyse par région</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="sidebar-sublink active" id="sideNavNational" onclick="changerNiveauDepuisSidebar('NATIONAL')">
+                                <i class="fa-solid fa-globe"></i>
+                                <span>Analyse nationale</span>
+                            </button>
+                        </li>
+                    </ul>
+                </li>
                 <li><a href="GuideUtilisation.html"><span>7. Guide d'utilisation</span><span class="badge-status badge-actif">Disponible</span></a></li>
             </ul>
         </div>
@@ -842,8 +1124,32 @@
             </div>
         </section>
 
+        <!-- NAVIGATION THÉMATIQUE PAR BOUTONS BLEUS (CENTRE / RÉGION / NATIONAL) -->
+        <section class="tdb-category-panel no-print" id="tdbCategoryNavPanel" aria-label="Catégories d'analyse du Tableau de Bord">
+            <div class="tdb-cat-header">
+                <div>
+                    <div class="tdb-cat-title" id="tdbCatPanelTitle">
+                        <i class="fa-solid fa-layer-group" style="color: var(--accent-gold);"></i>
+                        <span>Analyse nationale — Catégories d'indicateurs</span>
+                    </div>
+                    <div class="tdb-cat-subtitle" id="tdbCatPanelSubtitle">Cliquez sur un bouton bleu pour afficher directement la catégorie souhaitée ou affichez la vue complète.</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span class="scope-indicator" id="tdbActiveCatBadge" style="font-size:0.74rem;">Vue active : Vue complète</span>
+                    <button type="button" class="tdb-all-btn active" id="btnTdbCatTout" onclick="selectionnerCategorieTDB('TOUT')">
+                        <i class="fa-solid fa-border-all"></i> Vue complète (Tout afficher)
+                    </button>
+                </div>
+            </div>
+            <div class="tdb-cat-buttons-grid" id="tdbCatButtonsContainer"></div>
+        </section>
+
         <!-- INDICATEURS CLES DE PERFORMANCE (KPIs) -->
-        <section class="kpi-row">
+        <div class="tdb-section-divider" data-tdb-divider="div-principaux">
+            <span><i class="fa-solid fa-gauge-high"></i> 1. Indicateurs Principaux &amp; Vue d'ensemble</span>
+            <span class="div-sub">Synthèse globale du périmètre actif</span>
+        </div>
+        <section class="kpi-row" id="secKpis" data-tdb-block="sec-kpis">
             <div class="kpi-card">
                 <div class="kpi-icon"><i class="fa-solid fa-folder-open"></i></div>
                 <div class="kpi-info">
@@ -891,7 +1197,7 @@
         </section>
 
         <!-- DESCRIPTIONS ANALYTIQUES ADAPTÉES À L'ONGLET ACTIF (CENTRE / RÉGION / NATIONAL) -->
-        <section class="description-onglet-box">
+        <section class="description-onglet-box" id="secDescription" data-tdb-block="sec-description">
             <div class="description-onglet-header">
                 <h3 id="titreDescriptionOnglet"><i class="fa-solid fa-file-lines"></i> Description & Analyse — Niveau National</h3>
                 <span style="font-size:0.74rem; color:#CBD5E1;" id="sousTitreDescriptionOnglet">Synthèse chiffrée des indicateurs de l'onglet actif</span>
@@ -901,8 +1207,111 @@
             </div>
         </section>
 
+        <!-- NOUVEAU TABLEAU SPÉCIFIQUE AU SUIVI DES AMÉLIORATIONS (AVANT / APRÈS SUIVI) -->
+        <section class="table-card suivi-ameliorations-card" id="sectionSuiviAmeliorations" data-tdb-block="sec-suivi">
+            <h3>
+                <span id="titreSuiviAmeliorations"><i class="fa-solid fa-arrow-trend-up" style="color:#059669;"></i> Suivi des Améliorations — Évolution du Taux de Conformité (Avant / Après Suivi)</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);" id="sousTitreSuiviAmeliorations">Comparaison automatique : Variation du TC = TC après − TC avant</span>
+            </h3>
+
+            <div class="suivi-filters-bar no-print">
+                <div class="filter-group">
+                    <label for="filtreSuiviSens"><span><i class="fa-solid fa-arrows-up-down"></i> Sens de l'évolution</span></label>
+                    <select id="filtreSuiviSens" class="filter-select" onchange="onSuiviAmeliorationsFilterChange()">
+                        <option value="TOUS">-- Tous les sens --</option>
+                        <option value="AMELIORATION">🟢 Amélioration (+)</option>
+                        <option value="DEGRADATION">🔴 Dégradation (−)</option>
+                        <option value="STABLE">🟡 Stable (0)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreSuiviProcessus"><span><i class="fa-solid fa-diagram-project"></i> Processus</span></label>
+                    <select id="filtreSuiviProcessus" class="filter-select" onchange="onSuiviAmeliorationsFilterChange()">
+                        <option value="TOUS">-- Tous les processus --</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreSuiviSource"><span><i class="fa-solid fa-briefcase"></i> Source</span></label>
+                    <select id="filtreSuiviSource" class="filter-select" onchange="onSuiviAmeliorationsFilterChange()">
+                        <option value="TOUS">-- FC &amp; FV --</option>
+                        <option value="FC">Contrôle (FC)</option>
+                        <option value="FV">Vérification (FV)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filtreSuiviTri"><span><i class="fa-solid fa-arrow-down-wide-short"></i> Trier par</span></label>
+                    <select id="filtreSuiviTri" class="filter-select" onchange="onSuiviAmeliorationsFilterChange()">
+                        <option value="VAR_DESC">Meilleure amélioration (+)</option>
+                        <option value="VAR_ASC">Plus forte dégradation (−)</option>
+                        <option value="DATE_DESC">Date suivi la plus récente</option>
+                        <option value="REGION_ASC">Région / Centre (A → Z)</option>
+                    </select>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="reinitialiserFiltresSuiviAmeliorations(true)" title="Réinitialiser les filtres du tableau de suivi">
+                        <i class="fa-solid fa-filter-circle-xmark"></i> Réinitialiser
+                    </button>
+                </div>
+            </div>
+
+            <div class="suivi-kpi-strip">
+                <div class="planif-mini-kpi" style="border-left:4px solid var(--primary-blue);">
+                    <div>
+                        <span class="pk-label">Suivis Comparés</span>
+                        <span class="pk-sub" id="skVariationMoyenne">Variation moy. : 0.0 pt</span>
+                    </div>
+                    <span class="pk-val" id="skTotalSuivis">0</span>
+                </div>
+                <div class="planif-mini-kpi" style="border-left:4px solid #059669;">
+                    <div>
+                        <span class="pk-label">🟢 Améliorations</span>
+                        <span class="pk-sub" id="skPctAmeliorations">0.0 % des suivis</span>
+                    </div>
+                    <span class="pk-val" id="skAmeliorations" style="color:#059669;">0</span>
+                </div>
+                <div class="planif-mini-kpi" style="border-left:4px solid #DC2626;">
+                    <div>
+                        <span class="pk-label">🔴 Dégradations</span>
+                        <span class="pk-sub" id="skPctDegradations">0.0 % des suivis</span>
+                    </div>
+                    <span class="pk-val" id="skDegradations" style="color:#DC2626;">0</span>
+                </div>
+                <div class="planif-mini-kpi" style="border-left:4px solid #D97706;">
+                    <div>
+                        <span class="pk-label">🟡 Stables</span>
+                        <span class="pk-sub" id="skPctStables">0.0 % des suivis</span>
+                    </div>
+                    <span class="pk-val" id="skStables" style="color:#D97706;">0</span>
+                </div>
+            </div>
+
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Région</th>
+                            <th>Centre</th>
+                            <th>Processus</th>
+                            <th>Contrôle</th>
+                            <th>PC</th>
+                            <th class="num-center">TC avant</th>
+                            <th class="num-center">TC après</th>
+                            <th class="num-center">Variation du TC</th>
+                            <th class="num-center">Sens de l'évolution</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodySuiviAmeliorations"></tbody>
+                    <tfoot id="tfootSuiviAmeliorations"></tfoot>
+                </table>
+            </div>
+        </section>
+
         <!-- SYNTHÈSE CONSOLIDÉE DE LA PLANIFICATION (CONTRÔLES FC & VÉRIFICATIONS FV) -->
-        <section class="table-card planif-consolidee-card" id="sectionSynthesePlanification">
+        <div class="tdb-section-divider" data-tdb-divider="div-activite">
+            <span><i class="fa-solid fa-calendar-check"></i> 2. Activité de Contrôle &amp; Planification Consolidée</span>
+            <span class="div-sub">Avancement FC &amp; FV, positionnement et alertes automatiques</span>
+        </div>
+        <section class="table-card planif-consolidee-card" id="sectionSynthesePlanification" data-tdb-block="sec-planif">
             <h3>
                 <span><i class="fa-solid fa-calendar-check" style="color:#0284C7;"></i> Synthèse Consolidée de la Planification (Contrôles FC &amp; Vérifications FV)</span>
                 <span style="font-size:0.75rem; color:var(--text-muted);" id="sousTitrePlanifConsolidee">Suivi consolidé : Total planifiés · En cours · Clôturés</span>
@@ -1034,8 +1443,8 @@
         </section>
 
         <!-- COMPARATIF A 3 NIVEAUX + SYNTHESE DECISIONNELLE -->
-        <section class="decision-grid">
-            <div class="panel-card">
+        <section class="decision-grid" id="secDecisionGrid">
+            <div class="panel-card" data-tdb-block="sec-benchmark">
                 <h3>
                     <span><i class="fa-solid fa-scale-balanced" style="color:var(--accent-gold);"></i> Positionnement & Comparaison (3 Niveaux)</span>
                     <span id="badgeRang" class="pill pill-modere" style="display:none;">Rang : --</span>
@@ -1068,7 +1477,7 @@
                 </div>
             </div>
 
-            <div class="panel-card">
+            <div class="panel-card" data-tdb-block="sec-alertes">
                 <h3>
                     <span><i class="fa-solid fa-bell" style="color:var(--danger);"></i> Détection Automatique des Situations Préoccupantes</span>
                     <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">Seuil d'alerte : TC &lt; 75%</span>
@@ -1078,47 +1487,55 @@
         </section>
 
         <!-- GRAPHIQUES INTERACTIFS ADAPTÉS AU NIVEAU (CENTRE / REGIONAL / NATIONAL) -->
-        <section class="charts-grid">
-            <div class="chart-card">
+        <div class="tdb-section-divider" data-tdb-divider="div-graphiques">
+            <span><i class="fa-solid fa-chart-column"></i> 3. Graphiques d'Analyse : Conformité, Risques, Statuts &amp; Évolution</span>
+            <span class="div-sub">Visualisations interactives adaptées au niveau sélectionné</span>
+        </div>
+        <section class="charts-grid" id="secChartsGridMain">
+            <div class="chart-card" data-tdb-block="sec-chart-comparatif">
                 <h3 id="titreChart1"><i class="fa-solid fa-chart-column"></i> Comparaison des Taux de Conformité par Région (%)</h3>
                 <div class="chart-canvas-wrap"><canvas id="chartComparatif"></canvas></div>
             </div>
 
-            <div class="chart-card">
+            <div class="chart-card" data-tdb-block="sec-chart-processus">
                 <h3 id="titreChart2"><i class="fa-solid fa-diagram-project"></i> Taux de Conformité (%) par Processus</h3>
                 <div class="chart-canvas-wrap"><canvas id="chartProcessus"></canvas></div>
             </div>
 
-            <div class="chart-card">
+            <div class="chart-card" data-tdb-block="sec-chart-statuts">
                 <h3 id="titreChart3"><i class="fa-solid fa-chart-pie"></i> Répartition des Statuts & Types de Contrôle</h3>
                 <div class="chart-canvas-wrap"><canvas id="chartStatuts"></canvas></div>
             </div>
 
-            <div class="chart-card">
+            <div class="chart-card" data-tdb-block="sec-chart-evolution">
                 <h3 id="titreChart4"><i class="fa-solid fa-chart-line"></i> Évolution Chronologique (Taux de Conformité % & Anomalies KO)</h3>
                 <div class="chart-canvas-wrap"><canvas id="chartEvolution"></canvas></div>
             </div>
         </section>
 
         <!-- SECTION COUVERTURE & GRAPHIQUES DE CLASSEMENT (ONGLETS RÉGIONAL & NATIONAL) -->
+        <div class="tdb-section-divider" data-tdb-divider="div-comparaisons">
+            <span><i class="fa-solid fa-ranking-star"></i> 4. Couverture Territoriale, Classements &amp; Comparaisons</span>
+            <span class="div-sub">Comparaison des centres, régions, processus et participation des contrôleurs</span>
+        </div>
         <section id="sectionCouvertureEtClassementCharts" style="display:none;">
-            <div class="charts-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
-                <div class="chart-card">
+            <div class="charts-grid" id="secCouvertureChartsRow" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="chart-card" data-tdb-block="sec-chart-couverture">
                     <h3 id="titreChartCouverture"><i class="fa-solid fa-chart-bar"></i> Taux de Couverture (%)</h3>
                     <div class="chart-canvas-wrap"><canvas id="chartCouverture"></canvas></div>
                 </div>
-                <div class="chart-card">
+                <div class="chart-card" data-tdb-block="sec-chart-class-reg">
                     <h3 id="titreChartClassementRegion"><i class="fa-solid fa-ranking-star"></i> Classement des Régions (TC %)</h3>
                     <div class="chart-canvas-wrap"><canvas id="chartClassementRegion"></canvas></div>
                 </div>
-                <div class="chart-card">
+                <div class="chart-card" data-tdb-block="sec-chart-class-centre">
                     <h3 id="titreChartClassementCentre"><i class="fa-solid fa-building-circle-check"></i> Classement des Centres / Sites (TC %)</h3>
                     <div class="chart-canvas-wrap"><canvas id="chartClassementCentre"></canvas></div>
                 </div>
             </div>
 
             <!-- Tableau dédié Taux de Couverture -->
-            <div class="table-card">
+            <div class="table-card" data-tdb-block="sec-table-couverture">
                 <h3 id="titreTableCouvertureDetail">
                     <span><i class="fa-solid fa-map-location-dot"></i> Tableau de Couverture : Entités Touchées et Non Touchées</span>
                     <span style="font-size:0.75rem; color:var(--text-muted);" id="sousTitreTableCouvertureDetail">Détail nominal des entités couvertes et restantes</span>
@@ -1163,7 +1580,7 @@
         </section>
 
         <!-- TABLEAU PRINCIPAL DE CLASSEMENT & ÉVOLUTION SELON L'ONGLET ACTIF -->
-        <section class="table-card">
+        <section class="table-card" data-tdb-block="sec-classement-principal">
             <h3 id="titreTableClassementPrincipal">
                 <span><i class="fa-solid fa-ranking-star"></i> Classement & Évolution des Régions</span>
                 <span style="font-size:0.75rem; color:var(--text-muted);" id="sousTitreClassementPrincipal">Comparaison des performances et tendances</span>
@@ -1177,7 +1594,7 @@
         </section>
 
         <!-- ANALYSE DE LA PARTICIPATION DES CONTRÔLEURS (CENTRE / RÉGIONAL / NATIONAL) -->
-        <section class="table-card participation-card">
+        <section class="table-card participation-card" data-tdb-block="sec-participation">
             <h3>
                 <span id="titreTexteParticipationControleurs"><i class="fa-solid fa-user-check" style="color:var(--accent-gold);"></i> Analyse de la Participation des Contrôleurs — Niveau National</span>
                 <span style="font-size:0.75rem; color:var(--text-muted);" id="sousTitreParticipationControleurs">Nombre de visites (Contrôle / Vérification) et pourcentage de participation</span>
@@ -1192,8 +1609,8 @@
         </section>
 
         <!-- SECOND TABLEAU D'ANALYSE CROISÉE -->
-        <section class="analytics-tables-grid">
-            <div class="table-card" style="margin-bottom:0;">
+        <section class="analytics-tables-grid" id="secAnalyticsTablesGrid">
+            <div class="table-card" style="margin-bottom:0;" data-tdb-block="sec-table-secondaire">
                 <h3 id="titreTableSecondaire">
                     <span><i class="fa-solid fa-building-columns"></i> Classement & Évolution des Centres / Sites (National)</span>
                     <span style="font-size:0.75rem; color:var(--text-muted);" id="sousTitreTableSecondaire">Comparaison globale des sites</span>
@@ -1206,47 +1623,55 @@
                 </div>
             </div>
 
-            <div class="table-card" style="margin-bottom:0;">
-                <h3>
-                    <span><i class="fa-solid fa-layer-group"></i> Synthèse par Type de Contrôle & Statut</span>
-                </h3>
-                <div class="table-scroll" style="margin-bottom:14px;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Type de Contrôle</th>
-                                <th class="num-center">Constats</th>
-                                <th class="num-center">Ech</th>
-                                <th class="num-center">OK</th>
-                                <th class="num-center">KO</th>
-                                <th class="num-center">TC (%)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyTypeControle"></tbody>
-                    </table>
+            <div class="table-card" style="margin-bottom:0;" id="secMiniTablesCard">
+                <div data-tdb-block="sec-mini-types">
+                    <h3>
+                        <span><i class="fa-solid fa-layer-group"></i> Synthèse par Type de Contrôle & Statut</span>
+                    </h3>
+                    <div class="table-scroll" style="margin-bottom:14px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Type de Contrôle</th>
+                                    <th class="num-center">Constats</th>
+                                    <th class="num-center">Ech</th>
+                                    <th class="num-center">OK</th>
+                                    <th class="num-center">KO</th>
+                                    <th class="num-center">TC (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyTypeControle"></tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <h3 style="margin-top:8px;">
-                    <span id="titreMiniTableProcessus"><i class="fa-solid fa-crosshairs"></i> Classement des Processus & Points de Contrôle (PC)</span>
-                </h3>
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Processus / Point de Contrôle</th>
-                                <th class="num-center">Constats</th>
-                                <th class="num-center">KO</th>
-                                <th class="num-center">TC (%)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyProcessusSensibles"></tbody>
-                    </table>
+                <div data-tdb-block="sec-mini-processus">
+                    <h3 style="margin-top:8px;">
+                        <span id="titreMiniTableProcessus"><i class="fa-solid fa-crosshairs"></i> Classement des Processus & Points de Contrôle (PC)</span>
+                    </h3>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Processus / Point de Contrôle</th>
+                                    <th class="num-center">Constats</th>
+                                    <th class="num-center">KO</th>
+                                    <th class="num-center">TC (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyProcessusSensibles"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- TABLEAU DÉTAILLÉ DES CONSTATS DU PÉRIMÈTRE CHOISI -->
-        <section class="table-card">
+        <div class="tdb-section-divider" data-tdb-divider="div-detail">
+            <span><i class="fa-solid fa-list-check"></i> 5. Analyses Détaillées &amp; Constats du Périmètre</span>
+            <span class="div-sub">Consultation complète des contrôles, points de contrôle et remarques</span>
+        </div>
+        <section class="table-card" data-tdb-block="sec-table-detail">
             <h3>
                 <span id="titreTableDetail"><i class="fa-solid fa-list-check"></i> Détail des Processus, Contrôles, PC & Constats (<span id="countConstatsTable">0</span> ligne(s))</span>
             </h3>
@@ -1344,6 +1769,7 @@
         const TOTAL_CENTRES_NATIONAL = LISTE_10_REGIONS.reduce((acc, r) => acc + REFERENTIEL_CENTRES_PAR_REGION[r].length, 0);
 
         let niveauActif = 'NATIONAL'; // 'CENTRE' | 'REGIONAL' | 'NATIONAL'
+        let categorieActiveTDB = 'TOUT'; // 'TOUT' | 'VUE' | 'ACTIVITE' | 'RESULTATS' | 'RISQUES' | 'RECOMMANDATIONS' | 'SUIVI' | 'COMPARAISON' | 'PERFORMANCE'
         let toutesLesDonnees = [];
         let toutesLesMissions = [];
         let toutesLesPlanifications = [];
@@ -1353,6 +1779,7 @@
         let exportCouvertureDetail = [];
         let exportParticipationControleurs = [];
         let exportSuiviPlanifications = [];
+        let exportSuiviAmeliorations = [];
         let derniersTypes = [];
         let derniersProcessus = [];
 
@@ -2056,18 +2483,28 @@
                 });
             });
 
+            unifies.forEach((it, idx) => { it._seqIdx = idx; });
             toutesLesDonnees = unifies;
 
             const tabNat = document.getElementById('tabNational');
+            const sideNat = document.getElementById('sideNavNational');
             if (!isSiegeUser) {
                 tabNat.disabled = true;
                 tabNat.title = "Accès réservé à l'Espace Siège";
+                if (sideNat) {
+                    sideNat.disabled = true;
+                    sideNat.title = "Accès réservé à l'Espace Siège";
+                }
                 if (niveauActif === 'NATIONAL') {
                     niveauActif = 'REGIONAL';
                 }
             } else {
                 tabNat.disabled = false;
                 tabNat.title = "";
+                if (sideNat) {
+                    sideNat.disabled = false;
+                    sideNat.title = "";
+                }
             }
 
             appliquerEtatNiveau();
@@ -2303,6 +2740,15 @@
             document.getElementById('tabRegional').classList.toggle('active', niveauActif === 'REGIONAL');
             document.getElementById('tabNational').classList.toggle('active', niveauActif === 'NATIONAL');
 
+            const sideCentre = document.getElementById('sideNavCentre');
+            const sideReg = document.getElementById('sideNavRegional');
+            const sideNat = document.getElementById('sideNavNational');
+            if (sideCentre) sideCentre.classList.toggle('active', niveauActif === 'CENTRE');
+            if (sideReg) sideReg.classList.toggle('active', niveauActif === 'REGIONAL');
+            if (sideNat) sideNat.classList.toggle('active', niveauActif === 'NATIONAL');
+
+            rendreNavigationCategoriesTDB();
+
             const selReg = document.getElementById('filtreRegion');
             const selCentre = document.getElementById('filtreCentre');
             const grpReg = document.getElementById('grpRegion');
@@ -2366,6 +2812,7 @@
 
             reinitialiserFiltresPlanification(false);
             reinitialiserFiltresCouverture(false);
+            reinitialiserFiltresSuiviAmeliorations(false);
             appliquerEtatNiveau();
             actualiserFiltresDynamiquesEtAnalyse();
         }
@@ -2385,6 +2832,7 @@
                 exportCouvertureDetail = [];
                 exportParticipationControleurs = [];
                 exportSuiviPlanifications = [];
+                exportSuiviAmeliorations = [];
                 derniersTypes = [];
                 derniersProcessus = [];
             } else {
@@ -2683,6 +3131,8 @@
             construireAnalyseParticipationControleurs(donneesFiltrees, reg, centre);
             afficherTableDetaillee(donneesFiltrees);
             construireGraphiquesSelonNiveau(donneesFiltrees, reg, centre);
+            construireTableauSuiviAmeliorations(donneesFiltrees, etat);
+            appliquerVisibiliteCategorieTDB();
         }
 
         function calculerEtAfficherKPIs(donnees, etat) {
@@ -4542,6 +4992,9 @@
             const wsPlanif = XLSX.utils.json_to_sheet(exportSuiviPlanifications.length > 0 ? exportSuiviPlanifications : [{ "Info": "Aucune mission planifiée" }]);
             XLSX.utils.book_append_sheet(wb, wsPlanif, "7_Suivi_Planifications");
 
+            const wsSuiviAmel = XLSX.utils.json_to_sheet(exportSuiviAmeliorations.length > 0 ? exportSuiviAmeliorations : [{ "Info": "Aucun suivi comparatif disponible" }]);
+            XLSX.utils.book_append_sheet(wb, wsSuiviAmel, "8_Suivi_Ameliorations");
+
             const dateStr = new Date().toISOString().slice(0, 10);
             XLSX.writeFile(wb, `FCI_Analyse_Pilotage_${niveauActif}_${dateStr}.xlsx`);
         }
@@ -4576,6 +5029,560 @@
 
         function imprimerPDF() {
             window.print();
+        }
+
+        // =========================================================================
+        // NAVIGATION PAR SOUS-ONGLETS LATÉRAUX & BOUTONS BLEUS THÉMATIQUES
+        // =========================================================================
+
+        const TDB_CATEGORIES_CONFIG = {
+            CENTRE: {
+                titre: 'Analyse par centre — Espaces thématiques',
+                sousTitre: 'Sélectionnez une catégorie (bouton bleu) pour afficher les indicateurs, tableaux et graphiques du centre sélectionné.',
+                categories: [
+                    {
+                        id: 'VUE',
+                        categorie: "Vue d'ensemble",
+                        label: 'Synthèse du centre',
+                        icon: 'fa-gauge-high',
+                        blocks: ['sec-kpis', 'sec-description', 'sec-benchmark', 'sec-alertes']
+                    },
+                    {
+                        id: 'ACTIVITE',
+                        categorie: 'Activité de contrôle',
+                        label: 'Contrôles réalisés',
+                        icon: 'fa-calendar-check',
+                        blocks: ['sec-kpis', 'sec-planif', 'sec-table-detail']
+                    },
+                    {
+                        id: 'RESULTATS',
+                        categorie: 'Résultats des contrôles',
+                        label: 'Taux de conformité',
+                        icon: 'fa-shield-check',
+                        blocks: ['sec-kpis', 'sec-chart-comparatif', 'sec-chart-evolution', 'sec-classement-principal', 'sec-mini-types']
+                    },
+                    {
+                        id: 'RISQUES',
+                        categorie: 'Gestion des risques',
+                        label: 'Cartographie des risques',
+                        icon: 'fa-triangle-exclamation',
+                        blocks: ['sec-alertes', 'sec-chart-processus', 'sec-mini-processus', 'sec-classement-principal']
+                    },
+                    {
+                        id: 'RECOMMANDATIONS',
+                        categorie: 'Suivi des recommandations',
+                        label: 'État des recommandations',
+                        icon: 'fa-list-check',
+                        blocks: ['sec-kpis', 'sec-chart-statuts', 'sec-table-detail']
+                    },
+                    {
+                        id: 'SUIVI',
+                        categorie: 'Suivi des améliorations',
+                        label: 'Évolution des taux de conformité',
+                        icon: 'fa-arrow-trend-up',
+                        blocks: ['sec-suivi', 'sec-chart-evolution', 'sec-description']
+                    },
+                    {
+                        id: 'PERFORMANCE',
+                        categorie: 'Performance',
+                        label: 'Indicateurs de performance',
+                        icon: 'fa-ranking-star',
+                        blocks: ['sec-kpis', 'sec-benchmark', 'sec-table-secondaire', 'sec-participation', 'sec-mini-types']
+                    }
+                ]
+            },
+            REGIONAL: {
+                titre: 'Analyse par région — Espaces thématiques',
+                sousTitre: 'Sélectionnez une catégorie (bouton bleu) pour analyser les centres et indicateurs de la région sélectionnée.',
+                categories: [
+                    {
+                        id: 'VUE',
+                        categorie: "Vue d'ensemble",
+                        label: 'Synthèse régionale',
+                        icon: 'fa-gauge-high',
+                        blocks: ['sec-kpis', 'sec-description', 'sec-benchmark', 'sec-alertes']
+                    },
+                    {
+                        id: 'ACTIVITE',
+                        categorie: 'Activité de contrôle',
+                        label: 'Contrôles par centre',
+                        icon: 'fa-calendar-check',
+                        blocks: ['sec-kpis', 'sec-planif', 'sec-chart-couverture', 'sec-table-couverture', 'sec-table-detail']
+                    },
+                    {
+                        id: 'RESULTATS',
+                        categorie: 'Résultats des contrôles',
+                        label: 'Taux de conformité régional',
+                        icon: 'fa-shield-check',
+                        blocks: ['sec-kpis', 'sec-chart-comparatif', 'sec-chart-evolution', 'sec-classement-principal', 'sec-mini-types']
+                    },
+                    {
+                        id: 'RISQUES',
+                        categorie: 'Gestion des risques',
+                        label: 'Risques par centre',
+                        icon: 'fa-triangle-exclamation',
+                        blocks: ['sec-alertes', 'sec-chart-processus', 'sec-mini-processus', 'sec-classement-principal']
+                    },
+                    {
+                        id: 'RECOMMANDATIONS',
+                        categorie: 'Suivi des recommandations',
+                        label: 'État des recommandations',
+                        icon: 'fa-list-check',
+                        blocks: ['sec-kpis', 'sec-chart-statuts', 'sec-table-detail']
+                    },
+                    {
+                        id: 'SUIVI',
+                        categorie: 'Suivi des améliorations',
+                        label: 'Évolution des taux de conformité',
+                        icon: 'fa-arrow-trend-up',
+                        blocks: ['sec-suivi', 'sec-chart-evolution', 'sec-description']
+                    },
+                    {
+                        id: 'COMPARAISON',
+                        categorie: 'Comparaison',
+                        label: 'Comparaison des centres',
+                        icon: 'fa-scale-balanced',
+                        blocks: ['sec-benchmark', 'sec-chart-comparatif', 'sec-chart-class-reg', 'sec-chart-class-centre', 'sec-classement-principal', 'sec-table-secondaire', 'sec-participation']
+                    }
+                ]
+            },
+            NATIONAL: {
+                titre: 'Analyse nationale — Espaces thématiques',
+                sousTitre: 'Sélectionnez une catégorie (bouton bleu) pour explorer les données consolidées de l’ensemble des régions et centres.',
+                categories: [
+                    {
+                        id: 'VUE',
+                        categorie: "Vue d'ensemble",
+                        label: 'Tableau de bord national',
+                        icon: 'fa-globe',
+                        blocks: ['sec-kpis', 'sec-description', 'sec-benchmark', 'sec-alertes']
+                    },
+                    {
+                        id: 'ACTIVITE',
+                        categorie: 'Activité de contrôle',
+                        label: 'Activité nationale des contrôles',
+                        icon: 'fa-calendar-check',
+                        blocks: ['sec-kpis', 'sec-planif', 'sec-chart-couverture', 'sec-table-couverture', 'sec-table-detail']
+                    },
+                    {
+                        id: 'RESULTATS',
+                        categorie: 'Résultats des contrôles',
+                        label: 'Taux de conformité national',
+                        icon: 'fa-shield-check',
+                        blocks: ['sec-kpis', 'sec-chart-comparatif', 'sec-chart-evolution', 'sec-classement-principal', 'sec-mini-types']
+                    },
+                    {
+                        id: 'RISQUES',
+                        categorie: 'Gestion des risques',
+                        label: 'Cartographie nationale des risques',
+                        icon: 'fa-triangle-exclamation',
+                        blocks: ['sec-alertes', 'sec-chart-processus', 'sec-mini-processus', 'sec-classement-principal']
+                    },
+                    {
+                        id: 'RECOMMANDATIONS',
+                        categorie: 'Suivi des recommandations',
+                        label: 'Situation nationale des recommandations',
+                        icon: 'fa-list-check',
+                        blocks: ['sec-kpis', 'sec-chart-statuts', 'sec-table-detail']
+                    },
+                    {
+                        id: 'SUIVI',
+                        categorie: 'Suivi des améliorations',
+                        label: 'Évolution nationale des résultats',
+                        icon: 'fa-arrow-trend-up',
+                        blocks: ['sec-suivi', 'sec-chart-evolution', 'sec-description']
+                    },
+                    {
+                        id: 'COMPARAISON',
+                        categorie: 'Comparaison',
+                        label: 'Comparaison des régions',
+                        icon: 'fa-scale-balanced',
+                        blocks: ['sec-benchmark', 'sec-chart-comparatif', 'sec-chart-class-reg', 'sec-chart-class-centre', 'sec-classement-principal', 'sec-table-secondaire']
+                    },
+                    {
+                        id: 'PERFORMANCE',
+                        categorie: 'Performance',
+                        label: 'Indicateurs de performance nationale',
+                        icon: 'fa-ranking-star',
+                        blocks: ['sec-kpis', 'sec-benchmark', 'sec-participation', 'sec-mini-types', 'sec-mini-processus']
+                    }
+                ]
+            }
+        };
+
+        function changerNiveauDepuisSidebar(nouveauNiveau) {
+            changerNiveau(nouveauNiveau);
+            try {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (e) {}
+        }
+
+        function rendreNavigationCategoriesTDB() {
+            const cfg = TDB_CATEGORIES_CONFIG[niveauActif] || TDB_CATEGORIES_CONFIG.NATIONAL;
+            const titleEl = document.getElementById('tdbCatPanelTitle');
+            const subEl = document.getElementById('tdbCatPanelSubtitle');
+            const container = document.getElementById('tdbCatButtonsContainer');
+            if (!container) return;
+
+            const validIds = new Set(cfg.categories.map(c => c.id));
+            if (categorieActiveTDB !== 'TOUT' && !validIds.has(categorieActiveTDB)) {
+                categorieActiveTDB = 'TOUT';
+            }
+
+            if (titleEl) {
+                titleEl.innerHTML = `<i class="fa-solid fa-layer-group" style="color: var(--accent-gold);"></i> <span>${escapeHTML(cfg.titre)}</span>`;
+            }
+            if (subEl) {
+                subEl.textContent = cfg.sousTitre;
+            }
+
+            container.innerHTML = cfg.categories.map(cat => `
+                <button type="button"
+                    class="tdb-blue-btn ${categorieActiveTDB === cat.id ? 'active' : ''}"
+                    data-cat="${cat.id}"
+                    onclick="selectionnerCategorieTDB('${cat.id}')">
+                    <span class="cat-kicker"><i class="fa-solid ${cat.icon}"></i> ${escapeHTML(cat.categorie)}</span>
+                    <span class="cat-label">${escapeHTML(cat.label)}</span>
+                </button>
+            `).join('');
+
+            const btnTout = document.getElementById('btnTdbCatTout');
+            if (btnTout) btnTout.classList.toggle('active', categorieActiveTDB === 'TOUT');
+
+            const badgeEl = document.getElementById('tdbActiveCatBadge');
+            if (badgeEl) {
+                if (categorieActiveTDB === 'TOUT') {
+                    badgeEl.textContent = 'Vue active : Vue complète (toutes catégories)';
+                } else {
+                    const activeObj = cfg.categories.find(c => c.id === categorieActiveTDB);
+                    badgeEl.textContent = activeObj ? `Vue active : ${activeObj.label}` : 'Vue active : Vue complète';
+                }
+            }
+        }
+
+        function selectionnerCategorieTDB(catId) {
+            categorieActiveTDB = catId || 'TOUT';
+            rendreNavigationCategoriesTDB();
+            appliquerVisibiliteCategorieTDB();
+        }
+
+        function appliquerVisibiliteCategorieTDB() {
+            const cfg = TDB_CATEGORIES_CONFIG[niveauActif] || TDB_CATEGORIES_CONFIG.NATIONAL;
+            const isAll = (categorieActiveTDB === 'TOUT');
+            const activeObj = isAll ? null : cfg.categories.find(c => c.id === categorieActiveTDB);
+            const allowed = activeObj ? new Set(activeObj.blocks) : null;
+
+            // Visibilité des blocs individuels
+            document.querySelectorAll('[data-tdb-block]').forEach(el => {
+                const blockId = el.getAttribute('data-tdb-block');
+                const show = isAll || (allowed && allowed.has(blockId));
+                el.classList.toggle('tdb-cat-hidden', !show);
+            });
+
+            // Diviseurs hiérarchiques : visibles uniquement en Vue complète
+            document.querySelectorAll('[data-tdb-divider]').forEach(div => {
+                div.classList.toggle('tdb-cat-hidden', !isAll);
+            });
+
+            // Conteneurs composites : masquer si 0 enfant visible, passer en 1 colonne si 1 seul enfant visible
+            const adjustGridContainer = (containerId, childBlockIds, respectCustomCols = false) => {
+                const cont = document.getElementById(containerId);
+                if (!cont) return 0;
+                const visCount = childBlockIds.filter(id => {
+                    const el = cont.querySelector(`[data-tdb-block="${id}"]`);
+                    return el && !el.classList.contains('tdb-cat-hidden');
+                }).length;
+                cont.classList.toggle('tdb-cat-hidden', visCount === 0);
+                if (respectCustomCols) {
+                    cont.style.gridTemplateColumns = visCount === 1
+                        ? '1fr'
+                        : (visCount === 2 ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))');
+                } else {
+                    cont.classList.toggle('tdb-grid-single', visCount === 1);
+                }
+                return visCount;
+            };
+
+            adjustGridContainer('secDecisionGrid', ['sec-benchmark', 'sec-alertes']);
+            adjustGridContainer('secChartsGridMain', ['sec-chart-comparatif', 'sec-chart-processus', 'sec-chart-statuts', 'sec-chart-evolution']);
+
+            // Section Couverture & Classements (jamais affichée en niveau CENTRE)
+            const covSec = document.getElementById('sectionCouvertureEtClassementCharts');
+            if (covSec) {
+                if (niveauActif === 'CENTRE') {
+                    covSec.classList.add('tdb-cat-hidden');
+                } else {
+                    const covChartsVis = adjustGridContainer('secCouvertureChartsRow', ['sec-chart-couverture', 'sec-chart-class-reg', 'sec-chart-class-centre'], true);
+                    const covTableEl = covSec.querySelector('[data-tdb-block="sec-table-couverture"]');
+                    const covTableVis = covTableEl && !covTableEl.classList.contains('tdb-cat-hidden') ? 1 : 0;
+                    covSec.classList.toggle('tdb-cat-hidden', (covChartsVis + covTableVis) === 0);
+                }
+            }
+
+            // Second tableau croisé + mini-tables droite
+            const miniCard = document.getElementById('secMiniTablesCard');
+            const analyticsGrid = document.getElementById('secAnalyticsTablesGrid');
+            if (miniCard && analyticsGrid) {
+                const hasTypes = !miniCard.querySelector('[data-tdb-block="sec-mini-types"]').classList.contains('tdb-cat-hidden');
+                const hasProcs = !miniCard.querySelector('[data-tdb-block="sec-mini-processus"]').classList.contains('tdb-cat-hidden');
+                const showMini = hasTypes || hasProcs;
+                miniCard.classList.toggle('tdb-cat-hidden', !showMini);
+
+                const secLeft = analyticsGrid.querySelector('[data-tdb-block="sec-table-secondaire"]');
+                const showLeft = secLeft && !secLeft.classList.contains('tdb-cat-hidden');
+                const totalCols = (showLeft ? 1 : 0) + (showMini ? 1 : 0);
+                analyticsGrid.classList.toggle('tdb-cat-hidden', totalCols === 0);
+                analyticsGrid.classList.toggle('tdb-grid-single', totalCols === 1);
+            }
+
+            // Redimensionner proprement les instances Chart.js visibles
+            if (typeof requestAnimationFrame === 'function') {
+                requestAnimationFrame(() => {
+                    [
+                        chartComparatifInst, chartProcessusInst, chartStatutsInst,
+                        chartEvolutionInst, chartCouvertureInst, chartClassementRegionInst,
+                        chartClassementCentreInst
+                    ].forEach(inst => {
+                        try {
+                            if (inst && typeof inst.resize === 'function') inst.resize();
+                        } catch (e) {}
+                    });
+                });
+            }
+        }
+
+        // =========================================================================
+        // TABLEAU SPÉCIFIQUE AU SUIVI DES AMÉLIORATIONS (TC AVANT / TC APRÈS)
+        // =========================================================================
+
+        function onSuiviAmeliorationsFilterChange() {
+            construireTableauSuiviAmeliorations(dernieresDonneesFiltrees, lireEtatFiltres());
+        }
+
+        function reinitialiserFiltresSuiviAmeliorations(rerender = true) {
+            const sSens = document.getElementById('filtreSuiviSens');
+            const sProc = document.getElementById('filtreSuiviProcessus');
+            const sSrc = document.getElementById('filtreSuiviSource');
+            const sTri = document.getElementById('filtreSuiviTri');
+            if (sSens) sSens.value = 'TOUS';
+            if (sProc) sProc.value = 'TOUS';
+            if (sSrc) sSrc.value = 'TOUS';
+            if (sTri) sTri.value = 'VAR_DESC';
+            if (rerender) {
+                construireTableauSuiviAmeliorations(dernieresDonneesFiltrees, lireEtatFiltres());
+            }
+        }
+
+        function construireCleComparaisonSuivi(d) {
+            const reg = normaliserRegion(d.region || '');
+            const site = normaliserNomCentrePourCouverture(d.site || '');
+            const proc = String(d.processus || '').trim().toUpperCase();
+            const ctrl = String(d.controle || '').trim().toUpperCase();
+            const pc = String(d.pc || '').trim().toUpperCase();
+            return `${reg}|${site}|${proc}|${ctrl}|${pc}`;
+        }
+
+        function comparerOrdreChronologiqueSuivi(a, b) {
+            const da = a.dateISO || '9999-12-31';
+            const db = b.dateISO || '9999-12-31';
+            if (da !== db) return da.localeCompare(db);
+            if (a.isSuivi !== b.isSuivi) return a.isSuivi ? 1 : -1;
+            return (a._seqIdx || 0) - (b._seqIdx || 0);
+        }
+
+        function construireTableauSuiviAmeliorations(donneesFiltrees, etat) {
+            const tbody = document.getElementById('tbodySuiviAmeliorations');
+            const tfoot = document.getElementById('tfootSuiviAmeliorations');
+            const selSens = document.getElementById('filtreSuiviSens');
+            const selProc = document.getElementById('filtreSuiviProcessus');
+            const selSrc = document.getElementById('filtreSuiviSource');
+            const selTri = document.getElementById('filtreSuiviTri');
+            if (!tbody || !tfoot) return;
+
+            const safeEtat = etat || lireEtatFiltres();
+            const titreEl = document.getElementById('titreSuiviAmeliorations');
+            const sousTitreEl = document.getElementById('sousTitreSuiviAmeliorations');
+
+            if (titreEl && sousTitreEl) {
+                if (niveauActif === 'CENTRE') {
+                    const cNom = safeEtat.centre === 'TOUS' ? 'Tous les centres accessibles' : safeEtat.centre;
+                    titreEl.innerHTML = `<i class="fa-solid fa-arrow-trend-up" style="color:#059669;"></i> Suivi des Améliorations — Analyse par Centre (${escapeHTML(cNom)})`;
+                    sousTitreEl.textContent = 'Suivis réalisés sur le centre sélectionné : Variation du TC = TC après − TC avant';
+                } else if (niveauActif === 'REGIONAL') {
+                    const rNom = safeEtat.reg === 'TOUS' ? 'Périmètre régional autorisé' : safeEtat.reg;
+                    titreEl.innerHTML = `<i class="fa-solid fa-arrow-trend-up" style="color:#059669;"></i> Suivi des Améliorations — Analyse par Région (${escapeHTML(rNom)})`;
+                    sousTitreEl.textContent = 'Suivis de tous les centres de la région sélectionnée : Variation du TC = TC après − TC avant';
+                } else {
+                    titreEl.innerHTML = `<i class="fa-solid fa-arrow-trend-up" style="color:#059669;"></i> Suivi des Améliorations — Analyse Nationale (Toutes Régions)`;
+                    sousTitreEl.textContent = 'Ensemble des suivis effectués sur toutes les régions : Variation du TC = TC après − TC avant';
+                }
+            }
+
+            // Regrouper l'historique complet autorisé par clé (Région | Centre | Processus | Contrôle | PC)
+            // afin de retrouver le TC avant suivi même si le contrôle initial précède la fenêtre de filtre date.
+            const groupesHistorique = new Map();
+            (toutesLesDonnees || []).forEach(item => {
+                const k = construireCleComparaisonSuivi(item);
+                if (!groupesHistorique.has(k)) groupesHistorique.set(k, []);
+                groupesHistorique.get(k).push(item);
+            });
+            groupesHistorique.forEach(list => list.sort(comparerOrdreChronologiqueSuivi));
+
+            // Construire les lignes de comparaison pour chaque constat de suivi présent dans le périmètre filtré
+            const suivisDansPerimetre = (donneesFiltrees || [])
+                .filter(d => d.isSuivi)
+                .sort(comparerOrdreChronologiqueSuivi);
+
+            const lignesBrutes = [];
+            suivisDansPerimetre.forEach(after => {
+                const k = construireCleComparaisonSuivi(after);
+                const hist = groupesHistorique.get(k) || [];
+                const idxAfter = hist.findIndex(x => x === after);
+
+                // Rechercher le contrôle de référence précédent (de préférence non-suivi le plus récent, sinon suivi précédent)
+                let before = null;
+                if (idxAfter > 0) {
+                    const precedents = hist.slice(0, idxAfter);
+                    const nonSuivisPrec = precedents.filter(x => !x.isSuivi);
+                    before = nonSuivisPrec.length > 0
+                        ? nonSuivisPrec[nonSuivisPrec.length - 1]
+                        : precedents[precedents.length - 1];
+                } else {
+                    const autreNonSuivi = hist.find(x => x !== after && !x.isSuivi);
+                    if (autreNonSuivi) before = autreNonSuivi;
+                }
+
+                if (!before) return;
+
+                const tcAvant = Number(isFinite(before.tc) ? before.tc : 0);
+                const tcApres = Number(isFinite(after.tc) ? after.tc : 0);
+                const variation = Number((tcApres - tcAvant).toFixed(2));
+                const sens = variation > 0.005 ? 'AMELIORATION' : (variation < -0.005 ? 'DEGRADATION' : 'STABLE');
+                const sensLabel = sens === 'AMELIORATION' ? 'Amélioration' : (sens === 'DEGRADATION' ? 'Dégradation' : 'Stable');
+
+                lignesBrutes.push({
+                    region: after.region || before.region || '--',
+                    centre: after.site || before.site || '--',
+                    processus: after.processus || before.processus || '--',
+                    controle: after.controle || before.controle || '--',
+                    pc: after.pc || before.pc || '--',
+                    source: after.source || 'FC',
+                    dateAvantFR: before.dateFR || '--',
+                    dateApresFR: after.dateFR || '--',
+                    dateApresISO: after.dateISO || '',
+                    tcAvant,
+                    tcApres,
+                    variation,
+                    sens,
+                    sensLabel
+                });
+            });
+
+            // Peupler dynamiquement le filtre Processus du tableau de suivi
+            if (selProc) {
+                const prevProc = selProc.value || 'TOUS';
+                const procsUniques = [...new Set(lignesBrutes.map(r => r.processus).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+                selProc.innerHTML = `<option value="TOUS">-- Tous les processus (${procsUniques.length}) --</option>` +
+                    procsUniques.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
+                selProc.value = procsUniques.includes(prevProc) ? prevProc : 'TOUS';
+            }
+
+            const fSens = selSens ? selSens.value : 'TOUS';
+            const fProc = selProc ? selProc.value : 'TOUS';
+            const fSrc = selSrc ? selSrc.value : 'TOUS';
+            const fTri = selTri ? selTri.value : 'VAR_DESC';
+
+            const lignesFiltrees = lignesBrutes.filter(r => {
+                if (fSens !== 'TOUS' && r.sens !== fSens) return false;
+                if (fProc !== 'TOUS' && r.processus !== fProc) return false;
+                if (fSrc !== 'TOUS' && r.source !== fSrc) return false;
+                return true;
+            });
+
+            lignesFiltrees.sort((a, b) => {
+                if (fTri === 'VAR_ASC') return a.variation - b.variation;
+                if (fTri === 'DATE_DESC') return (b.dateApresISO || '').localeCompare(a.dateApresISO || '');
+                if (fTri === 'REGION_ASC') return a.region.localeCompare(b.region, 'fr') || a.centre.localeCompare(b.centre, 'fr');
+                return b.variation - a.variation;
+            });
+
+            // Mini-KPIs du suivi
+            const total = lignesFiltrees.length;
+            const nbAmel = lignesFiltrees.filter(r => r.sens === 'AMELIORATION').length;
+            const nbDegr = lignesFiltrees.filter(r => r.sens === 'DEGRADATION').length;
+            const nbStab = lignesFiltrees.filter(r => r.sens === 'STABLE').length;
+            const moyAvant = total > 0 ? lignesFiltrees.reduce((s, r) => s + r.tcAvant, 0) / total : 0;
+            const moyApres = total > 0 ? lignesFiltrees.reduce((s, r) => s + r.tcApres, 0) / total : 0;
+            const moyVar = total > 0 ? lignesFiltrees.reduce((s, r) => s + r.variation, 0) / total : 0;
+
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText('skTotalSuivis', String(total));
+            setText('skVariationMoyenne', `Variation moy. : ${moyVar > 0.005 ? '+' : ''}${moyVar.toFixed(1)} pt${Math.abs(moyVar) >= 2 ? 's' : ''}`);
+            setText('skAmeliorations', String(nbAmel));
+            setText('skPctAmeliorations', `${(total > 0 ? (nbAmel / total) * 100 : 0).toFixed(1)} % des suivis`);
+            setText('skDegradations', String(nbDegr));
+            setText('skPctDegradations', `${(total > 0 ? (nbDegr / total) * 100 : 0).toFixed(1)} % des suivis`);
+            setText('skStables', String(nbStab));
+            setText('skPctStables', `${(total > 0 ? (nbStab / total) * 100 : 0).toFixed(1)} % des suivis`);
+
+            // Préparation export Excel (8_Suivi_Ameliorations)
+            exportSuiviAmeliorations = lignesFiltrees.map(r => ({
+                "Région": r.region,
+                "Centre": r.centre,
+                "Processus": r.processus,
+                "Contrôle": r.controle,
+                "PC": r.pc,
+                "Source": r.source,
+                "Date avant": r.dateAvantFR,
+                "Date après suivi": r.dateApresFR,
+                "TC avant (%)": Number(r.tcAvant.toFixed(1)),
+                "TC après (%)": Number(r.tcApres.toFixed(1)),
+                "Variation du TC (pts)": Number(r.variation.toFixed(1)),
+                "Sens de l'évolution": r.sensLabel
+            }));
+
+            if (total === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--text-muted);">Aucun suivi comparatif (avant / après) disponible pour ce périmètre et ces filtres. Utilisez le bouton « Suivi » en Feuille 3 (FC) ou Feuille 4 (FV) pour mesurer l'évolution d'un point de contrôle.</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            tbody.innerHTML = lignesFiltrees.map(r => {
+                const varClass = r.sens === 'AMELIORATION' ? 'evo-up' : (r.sens === 'DEGRADATION' ? 'evo-down' : 'evo-flat');
+                const varText = r.sens === 'AMELIORATION'
+                    ? `+${r.variation.toFixed(1)} pts`
+                    : (r.sens === 'DEGRADATION' ? `${r.variation.toFixed(1)} pts` : `0.0 pt`);
+                const badgeHTML = r.sens === 'AMELIORATION'
+                    ? '<span class="pill-amelioration"><i class="fa-solid fa-arrow-up"></i> Amélioration</span>'
+                    : (r.sens === 'DEGRADATION'
+                        ? '<span class="pill-degradation"><i class="fa-solid fa-arrow-down"></i> Dégradation</span>'
+                        : '<span class="pill-stable"><i class="fa-solid fa-equals"></i> Stable</span>');
+                return `
+                    <tr>
+                        <td><strong>${escapeHTML(r.region)}</strong></td>
+                        <td><strong>${escapeHTML(r.centre)}</strong></td>
+                        <td>${escapeHTML(r.processus)}</td>
+                        <td>${escapeHTML(r.controle)}</td>
+                        <td>${escapeHTML(r.pc)}</td>
+                        <td class="num-center"><strong>${r.tcAvant.toFixed(1)}%</strong><span class="suivi-date-sub">${escapeHTML(r.dateAvantFR)}</span></td>
+                        <td class="num-center"><strong>${r.tcApres.toFixed(1)}%</strong><span class="suivi-date-sub">${escapeHTML(r.dateApresFR)}</span></td>
+                        <td class="num-center"><span class="${varClass}">${varText}</span></td>
+                        <td class="num-center">${badgeHTML}</td>
+                    </tr>`;
+            }).join('');
+
+            const globalSens = moyVar > 0.005 ? 'AMELIORATION' : (moyVar < -0.005 ? 'DEGRADATION' : 'STABLE');
+            const globalBadge = globalSens === 'AMELIORATION'
+                ? '<span class="pill-amelioration">Amélioration</span>'
+                : (globalSens === 'DEGRADATION' ? '<span class="pill-degradation">Dégradation</span>' : '<span class="pill-stable">Stable</span>');
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="5">MOYENNE GLOBALE DES SUIVIS COMPARÉS (${total} suivi(s) · ${nbAmel} amélioration(s), ${nbDegr} dégradation(s), ${nbStab} stable(s))</td>
+                    <td class="num-center">${moyAvant.toFixed(1)}%</td>
+                    <td class="num-center">${moyApres.toFixed(1)}%</td>
+                    <td class="num-center">${moyVar > 0.005 ? '+' : ''}${moyVar.toFixed(1)} pts</td>
+                    <td class="num-center">${globalBadge}</td>
+                </tr>`;
         }
     </script>
 </body>
