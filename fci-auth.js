@@ -417,20 +417,441 @@
         };
     }
 
-    function login(usernameInput, passwordInput) {
-        const cleanUser = String(usernameInput || '').trim();
-        const cleanPass = String(passwordInput || '').trim();
+    // =========================================================================
+    // GESTION DES ACCÈS / LICENCES — FIREBASE FIRESTORE (fci-audit-auth)
+    // Exception permanente : admin-siege (exclu de la gestion des 40 comptes)
+    // État par défaut des 40 comptes collaborateurs : Désactivé (fail-closed)
+    // =========================================================================
 
-        const found = FCI_USERS.find(
-            u => u.username.toLowerCase() === cleanUser.toLowerCase() && u.password === cleanPass
-        );
+    const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCNf8cxY2IX4iQA5QkvFhd3YgrLloB9CxY",
+        authDomain: "fci-audit-auth.firebaseapp.com",
+        projectId: "fci-audit-auth",
+        storageBucket: "fci-audit-auth.firebasestorage.app",
+        messagingSenderId: "270808708",
+        appId: "1:270808708:web:cf9ed710bb843ada7534d1"
+    };
+    const FIREBASE_ADMIN_UID = 'Ma7nq1ZbgxQpGeLczBPEZApWRMr1';
+    const LICENSE_COLLECTION = 'access_licenses';
+    const DEFAULT_COLLAB_ACTIVE = false;
+    const FIREBASE_ADMIN_SESSION_KEY = 'fci_firebase_admin_session_v1';
+    const FIREBASE_ADMIN_EMAIL_KEY = 'fci_firebase_admin_email';
+    const ACCESS_DENIED_NOTICE_KEY = 'fci_access_denied_msg';
+    const LICENSE_CHECK_INTERVAL_MS = 20000;
+    const LICENSE_FETCH_TIMEOUT_MS = 8000;
 
-        if (!found) {
-            return { success: false, message: "Nom d'utilisateur ou mot de passe incorrect." };
+    const BLOCKED_ACCOUNT_MESSAGE = "Votre compte n'est actuellement pas autorisé à accéder à l'application. Veuillez contacter l'administrateur pour demander son activation.";
+    const SERVICE_UNAVAILABLE_MESSAGE = "Le service de vérification des accès est temporairement indisponible. L'accès ne peut pas être accordé par défaut. Veuillez vérifier votre connexion et réessayer.";
+
+    const FIRESTORE_BASE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
+    const IDENTITY_TOOLKIT_SIGNIN_URL = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+    const SECURE_TOKEN_REFRESH_URL = `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+
+    const REGION_DISPLAY_LABELS = {
+        SIEGE: 'Siège',
+        CASA: 'Région Casablanca',
+        SETTAT: 'Région Settat',
+        RABAT: 'Région Rabat',
+        TANGER: 'Région Tanger',
+        MARRAKECH: 'Région Marrakech',
+        AGADIR: 'Région Agadir',
+        FES: 'Région Fès',
+        MEKNES: 'Région Meknès',
+        LAAYOUNE: 'Région Laâyoune',
+        OUEJDA: 'Région Oujda'
+    };
+
+    function toLicenseDocId(username) {
+        return String(username || '').trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_-]/g, '_');
+    }
+
+    function getAffectationLabel(region) {
+        const key = normaliserRegion(region);
+        return REGION_DISPLAY_LABELS[key] || region || 'Région';
+    }
+
+    /**
+     * Retourne strictement les 40 comptes collaborateurs gérés (admin-siege exclu, AUCUN mot de passe).
+     */
+    function getManagedAccounts() {
+        return FCI_USERS
+            .filter(u => u.role !== 'ADMIN')
+            .map((u, idx) => ({
+                num: idx + 1,
+                docId: toLicenseDocId(u.username),
+                username: u.username,
+                fonction: u.fonction,
+                role: u.role,
+                region: u.region,
+                affectation: getAffectationLabel(u.region),
+                espace: u.region === 'SIEGE' ? 'Siège' : 'Région'
+            }));
+    }
+
+    function getManagedAccountByUsername(username) {
+        const clean = String(username || '').trim().toLowerCase();
+        return getManagedAccounts().find(a => a.username.toLowerCase() === clean) || null;
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = LICENSE_FETCH_TIMEOUT_MS) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+            const resp = await fetch(url, {
+                cache: 'no-store',
+                ...options,
+                signal: controller ? controller.signal : undefined
+            });
+            return resp;
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
+    function parseFirestoreLicenseDoc(docJson) {
+        const f = docJson && docJson.fields ? docJson.fields : {};
+        const active = f.active && typeof f.active.booleanValue === 'boolean'
+            ? f.active.booleanValue
+            : DEFAULT_COLLAB_ACTIVE;
+        const updatedAt = f.updatedAt && f.updatedAt.stringValue ? f.updatedAt.stringValue : null;
+        const updatedBy = f.updatedBy && f.updatedBy.stringValue ? f.updatedBy.stringValue : null;
+        return { active, updatedAt, updatedBy };
+    }
+
+    /**
+     * Vérifie l'état de licence d'un compte collaborateur directement dans Firebase Firestore.
+     * - Compte Administrateur : toujours autorisé (exception permanente, sans requête).
+     * - Document absent (404) : traité comme Désactivé (DEFAULT_COLLAB_ACTIVE = false).
+     * - Indisponibilité réseau / erreur serveur : fail-closed (ok: false, active: false).
+     */
+    async function checkAccountLicense(username) {
+        const cleanUser = String(username || '').trim();
+        const userRec = FCI_USERS.find(u => u.username.toLowerCase() === cleanUser.toLowerCase());
+        if (userRec && userRec.role === 'ADMIN') {
+            return { ok: true, active: true, adminExempt: true, exists: true, updatedAt: null, updatedBy: null };
+        }
+        const docId = toLicenseDocId(userRec ? userRec.username : cleanUser);
+        if (!docId) {
+            return { ok: true, active: false, exists: false, updatedAt: null, updatedBy: null };
         }
 
-        const espace = found.region === 'SIEGE' ? 'SIEGE' : 'REGIONAL';
+        const url = `${FIRESTORE_BASE_URL}/${LICENSE_COLLECTION}/${encodeURIComponent(docId)}`;
+        try {
+            const resp = await fetchWithTimeout(url, { method: 'GET' });
+            if (resp.status === 404) {
+                return { ok: true, active: DEFAULT_COLLAB_ACTIVE, exists: false, updatedAt: null, updatedBy: null };
+            }
+            if (resp.ok) {
+                const json = await resp.json();
+                const parsed = parseFirestoreLicenseDoc(json);
+                return { ok: true, active: parsed.active, exists: true, updatedAt: parsed.updatedAt, updatedBy: parsed.updatedBy };
+            }
+            return {
+                ok: false,
+                active: false,
+                unavailable: true,
+                status: resp.status,
+                message: SERVICE_UNAVAILABLE_MESSAGE
+            };
+        } catch (err) {
+            return {
+                ok: false,
+                active: false,
+                unavailable: true,
+                error: err && err.message ? err.message : 'Network error',
+                message: SERVICE_UNAVAILABLE_MESSAGE
+            };
+        }
+    }
 
+    // --- Session volatile Firebase Admin (pour écriture/liste sécurisée par firestore.rules) ---
+
+    function getFirebaseAdminSession() {
+        try {
+            const raw = sessionStorage.getItem(FIREBASE_ADMIN_SESSION_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !parsed.idToken || !parsed.uid) return null;
+            return parsed;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveFirebaseAdminSession(data) {
+        try {
+            sessionStorage.setItem(FIREBASE_ADMIN_SESSION_KEY, JSON.stringify(data));
+            if (data && data.email) {
+                localStorage.setItem(FIREBASE_ADMIN_EMAIL_KEY, data.email);
+            }
+        } catch (e) {}
+    }
+
+    function clearFirebaseAdminSession() {
+        try {
+            sessionStorage.removeItem(FIREBASE_ADMIN_SESSION_KEY);
+        } catch (e) {}
+    }
+
+    function getSavedFirebaseAdminEmail() {
+        try {
+            return localStorage.getItem(FIREBASE_ADMIN_EMAIL_KEY) || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    async function ensureValidAdminIdToken() {
+        const curUser = getCurrentUser();
+        if (!curUser || !isAdmin(curUser)) {
+            throw new Error("Accès refusé : opération réservée exclusivement à l'administrateur.");
+        }
+        const sess = getFirebaseAdminSession();
+        if (!sess || !sess.idToken) {
+            throw new Error("Session Administrateur Firebase non déverrouillée.");
+        }
+        if (Date.now() < (sess.expiresAt || 0) - 60000) {
+            return sess.idToken;
+        }
+        if (!sess.refreshToken) {
+            clearFirebaseAdminSession();
+            throw new Error("Session Firebase expirée. Veuillez vous réauthentifier.");
+        }
+        const resp = await fetchWithTimeout(SECURE_TOKEN_REFRESH_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(sess.refreshToken)}`
+        });
+        if (!resp.ok) {
+            clearFirebaseAdminSession();
+            throw new Error("Session Firebase expirée. Veuillez vous réauthentifier.");
+        }
+        const refreshed = await resp.json();
+        const updated = {
+            ...sess,
+            idToken: refreshed.id_token,
+            refreshToken: refreshed.refresh_token || sess.refreshToken,
+            expiresAt: Date.now() + (Number(refreshed.expires_in || 3600) * 1000)
+        };
+        saveFirebaseAdminSession(updated);
+        return updated.idToken;
+    }
+
+    async function signInFirebaseAdmin(emailInput, passwordInput) {
+        const curUser = getCurrentUser();
+        if (!curUser || !isAdmin(curUser)) {
+            return { success: false, message: "Accès refusé : authentification réservée à l'administrateur." };
+        }
+        const email = String(emailInput || '').trim();
+        const password = String(passwordInput || '');
+        if (!email || !password) {
+            return { success: false, message: "Veuillez saisir votre adresse e-mail et votre mot de passe Administrateur Firebase." };
+        }
+        try {
+            const resp = await fetchWithTimeout(IDENTITY_TOOLKIT_SIGNIN_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, returnSecureToken: true })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                const errCode = data && data.error && data.error.message ? data.error.message : '';
+                if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/i.test(errCode)) {
+                    return { success: false, message: "Adresse e-mail ou mot de passe Administrateur Firebase incorrect." };
+                }
+                if (/TOO_MANY_ATTEMPTS/i.test(errCode)) {
+                    return { success: false, message: "Trop de tentatives. Veuillez patienter quelques instants avant de réessayer." };
+                }
+                return { success: false, message: `Échec de l'authentification Firebase (${errCode || resp.status}).` };
+            }
+
+            // Vérification stricte de l'identité Administrateur (UID ou document utilisateurs/{uid})
+            let isAuthorizedAdmin = data.localId === FIREBASE_ADMIN_UID;
+            if (!isAuthorizedAdmin && data.localId && data.idToken) {
+                try {
+                    const checkDocResp = await fetchWithTimeout(
+                        `${FIRESTORE_BASE_URL}/utilisateurs/${encodeURIComponent(data.localId)}`,
+                        { method: 'GET', headers: { Authorization: `Bearer ${data.idToken}` } }
+                    );
+                    if (checkDocResp.ok) {
+                        const docJson = await checkDocResp.json();
+                        const f = docJson.fields || {};
+                        if (f.role?.stringValue === 'ADMIN' && f.actif?.booleanValue === true) {
+                            isAuthorizedAdmin = true;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (!isAuthorizedAdmin) {
+                clearFirebaseAdminSession();
+                return { success: false, message: "Ce compte Firebase n'est pas autorisé comme Administrateur FCI." };
+            }
+
+            const sessionObj = {
+                uid: data.localId,
+                email: data.email || email,
+                idToken: data.idToken,
+                refreshToken: data.refreshToken || '',
+                expiresAt: Date.now() + (Number(data.expiresIn || 3600) * 1000)
+            };
+            saveFirebaseAdminSession(sessionObj);
+            return { success: true, email: sessionObj.email, uid: sessionObj.uid };
+        } catch (err) {
+            return { success: false, message: SERVICE_UNAVAILABLE_MESSAGE };
+        }
+    }
+
+    async function fetchAllManagedLicenses() {
+        const curUser = getCurrentUser();
+        if (!curUser || !isAdmin(curUser)) {
+            throw new Error("Accès refusé : liste réservée à l'administrateur.");
+        }
+        const accounts = getManagedAccounts();
+        const adminSess = getFirebaseAdminSession();
+        const remoteMap = {};
+
+        if (adminSess && adminSess.idToken) {
+            const idToken = await ensureValidAdminIdToken();
+            const resp = await fetchWithTimeout(`${FIRESTORE_BASE_URL}/${LICENSE_COLLECTION}?pageSize=100`, {
+                method: 'GET',
+                headers: { Authorization: `Bearer ${idToken}` }
+            });
+            if (resp.status === 401 || resp.status === 403) {
+                clearFirebaseAdminSession();
+                throw new Error("Autorisation Firebase expirée ou refusée. Veuillez déverrouiller à nouveau.");
+            }
+            if (!resp.ok) {
+                throw new Error(`Erreur Firestore (${resp.status}) lors de la lecture des licences.`);
+            }
+            const json = await resp.json();
+            const docs = Array.isArray(json.documents) ? json.documents : [];
+            docs.forEach(doc => {
+                const nameParts = String(doc.name || '').split('/');
+                const docId = decodeURIComponent(nameParts[nameParts.length - 1] || '');
+                if (docId) {
+                    const parsed = parseFirestoreLicenseDoc(doc);
+                    remoteMap[docId] = { ...parsed, synced: true };
+                }
+            });
+        } else {
+            // Lecture unitaire en aperçu (lecture seule tant que l'admin n'a pas déverrouillé l'écriture)
+            const results = await Promise.all(accounts.map(acc => checkAccountLicense(acc.username)));
+            results.forEach((res, i) => {
+                if (res.ok) {
+                    remoteMap[accounts[i].docId] = {
+                        active: res.active,
+                        updatedAt: res.updatedAt,
+                        updatedBy: res.updatedBy,
+                        synced: res.exists
+                    };
+                }
+            });
+        }
+
+        return accounts.map(acc => {
+            const st = remoteMap[acc.docId];
+            return {
+                ...acc,
+                active: st ? Boolean(st.active) : DEFAULT_COLLAB_ACTIVE,
+                syncedInFirestore: Boolean(st && st.synced),
+                updatedAt: st ? st.updatedAt : null,
+                updatedBy: st ? st.updatedBy : null
+            };
+        });
+    }
+
+    async function setAccountLicense(username, targetActive) {
+        const curUser = getCurrentUser();
+        if (!curUser || !isAdmin(curUser)) {
+            throw new Error("Opération refusée : seul l'administrateur peut modifier les accès.");
+        }
+        const acc = getManagedAccountByUsername(username);
+        if (!acc) {
+            throw new Error("Compte introuvable ou exclu de la gestion des licences (le compte Administrateur ne peut pas être modifié).");
+        }
+        const idToken = await ensureValidAdminIdToken();
+        const nowIso = new Date().toISOString();
+        const body = {
+            fields: {
+                username: { stringValue: acc.username },
+                fonction: { stringValue: acc.fonction },
+                role: { stringValue: acc.role },
+                region: { stringValue: acc.region },
+                affectation: { stringValue: acc.affectation },
+                active: { booleanValue: Boolean(targetActive) },
+                updatedAt: { stringValue: nowIso },
+                updatedBy: { stringValue: curUser.username }
+            }
+        };
+
+        const url = `${FIRESTORE_BASE_URL}/${LICENSE_COLLECTION}/${encodeURIComponent(acc.docId)}`;
+        const resp = await fetchWithTimeout(url, {
+            method: 'PATCH',
+            headers: {
+                Authorization: `Bearer ${idToken}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+        });
+
+        if (resp.status === 401 || resp.status === 403) {
+            throw new Error("Modification refusée par les règles de sécurité Firestore (PERMISSION_DENIED).");
+        }
+        if (!resp.ok) {
+            throw new Error(`Erreur Firestore (${resp.status}) lors de l'enregistrement.`);
+        }
+        return {
+            success: true,
+            username: acc.username,
+            docId: acc.docId,
+            active: Boolean(targetActive),
+            updatedAt: nowIso,
+            updatedBy: curUser.username
+        };
+    }
+
+    async function initializeMissingLicenses(onProgress) {
+        const list = await fetchAllManagedLicenses();
+        const missing = list.filter(item => !item.syncedInFirestore);
+        let done = 0;
+        for (const item of missing) {
+            await setAccountLicense(item.username, DEFAULT_COLLAB_ACTIVE);
+            done++;
+            if (typeof onProgress === 'function') {
+                try { onProgress(done, missing.length, item.username); } catch (e) {}
+            }
+        }
+        return { initialized: done, total: list.length };
+    }
+
+    async function setAllManagedLicenses(targetActive, onProgress) {
+        const accounts = getManagedAccounts();
+        let done = 0;
+        for (const acc of accounts) {
+            await setAccountLicense(acc.username, Boolean(targetActive));
+            done++;
+            if (typeof onProgress === 'function') {
+                try { onProgress(done, accounts.length, acc.username); } catch (e) {}
+            }
+        }
+        return { updated: done, active: Boolean(targetActive) };
+    }
+
+    // =========================================================================
+    // AUTHENTIFICATION & CRÉATION DE SESSION
+    // =========================================================================
+
+    function verifyCredentials(usernameInput, passwordInput) {
+        const cleanUser = String(usernameInput || '').trim();
+        const cleanPass = String(passwordInput || '').trim();
+        return FCI_USERS.find(
+            u => u.username.toLowerCase() === cleanUser.toLowerCase() && u.password === cleanPass
+        ) || null;
+    }
+
+    function createSessionForUser(found) {
+        const espace = found.region === 'SIEGE' ? 'SIEGE' : 'REGIONAL';
         const sessionData = {
             username: found.username,
             identifiant: found.username,
@@ -440,20 +861,165 @@
             espace: espace,
             loginTime: new Date().toISOString()
         };
-
         try {
             localStorage.removeItem(SESSION_KEY);
+            sessionStorage.removeItem(ACCESS_DENIED_NOTICE_KEY);
         } catch (e) {}
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+        return sessionData;
+    }
+
+    function login(usernameInput, passwordInput) {
+        const found = verifyCredentials(usernameInput, passwordInput);
+        if (!found) {
+            return { success: false, code: 'INVALID_CREDENTIALS', message: "Nom d'utilisateur ou mot de passe incorrect." };
+        }
+        const sessionData = createSessionForUser(found);
         return { success: true, user: sessionData };
     }
 
-    function logout() {
+    /**
+     * Connexion complète avec contrôle de licence Firebase Firestore :
+     * 1. Vérifie d'abord les identifiants.
+     * 2. Exception permanente pour admin-siege (accès direct sans contrôle de licence).
+     * 3. Pour les 40 comptes collaborateurs : contrôle Firestore obligatoire (fail-closed).
+     */
+    async function loginAsync(usernameInput, passwordInput) {
+        const found = verifyCredentials(usernameInput, passwordInput);
+        if (!found) {
+            return { success: false, code: 'INVALID_CREDENTIALS', message: "Nom d'utilisateur ou mot de passe incorrect." };
+        }
+
+        // Règle particulière Administrateur : toujours actif, jamais soumis au contrôle de licence
+        if (found.role === 'ADMIN') {
+            const sessionData = createSessionForUser(found);
+            return { success: true, user: sessionData, adminExempt: true };
+        }
+
+        const licenseRes = await checkAccountLicense(found.username);
+        if (!licenseRes.ok) {
+            return {
+                success: false,
+                code: 'SERVICE_UNAVAILABLE',
+                unavailable: true,
+                message: licenseRes.message || SERVICE_UNAVAILABLE_MESSAGE
+            };
+        }
+
+        if (!licenseRes.active) {
+            return {
+                success: false,
+                code: 'ACCOUNT_DISABLED',
+                disabled: true,
+                message: BLOCKED_ACCOUNT_MESSAGE
+            };
+        }
+
+        const sessionData = createSessionForUser(found);
+        return { success: true, user: sessionData, license: licenseRes };
+    }
+
+    function logout(deniedMessage) {
         try {
             sessionStorage.removeItem(SESSION_KEY);
+            sessionStorage.removeItem(FIREBASE_ADMIN_SESSION_KEY);
             localStorage.removeItem(SESSION_KEY);
+            if (deniedMessage) {
+                sessionStorage.setItem(ACCESS_DENIED_NOTICE_KEY, String(deniedMessage));
+            }
         } catch (e) {}
         window.location.replace('login.html');
+    }
+
+    function consumeAccessDeniedNotice() {
+        try {
+            const msg = sessionStorage.getItem(ACCESS_DENIED_NOTICE_KEY);
+            if (msg) {
+                sessionStorage.removeItem(ACCESS_DENIED_NOTICE_KEY);
+                return msg;
+            }
+        } catch (e) {}
+        return '';
+    }
+
+    // =========================================================================
+    // GARDE DE SESSION TEMPS RÉEL (FAIL-CLOSED) & INJECTION MENU ADMIN
+    // =========================================================================
+
+    function injectPrehideStyle() {
+        if (document.getElementById('fciLicensePrehideStyle')) return;
+        try {
+            const style = document.createElement('style');
+            style.id = 'fciLicensePrehideStyle';
+            style.textContent = 'body > *:not(#fciLicenseGuardOverlay) { visibility: hidden !important; }';
+            (document.head || document.documentElement).appendChild(style);
+        } catch (e) {}
+    }
+
+    function removePrehideStyle() {
+        const s = document.getElementById('fciLicensePrehideStyle');
+        if (s && s.parentNode) s.parentNode.removeChild(s);
+    }
+
+    function showGuardOverlay(mode, message, retryCallback) {
+        let overlay = document.getElementById('fciLicenseGuardOverlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'fciLicenseGuardOverlay';
+            overlay.style.cssText = [
+                'position:fixed', 'inset:0', 'z-index:2147483647',
+                'background:linear-gradient(135deg,#002244 0%,#003366 100%)',
+                'display:flex', 'align-items:center', 'justify-content:center',
+                'padding:24px', 'font-family:"Plus Jakarta Sans",system-ui,sans-serif',
+                'color:#FFFFFF', 'visibility:visible'
+            ].join(';');
+            (document.body || document.documentElement).appendChild(overlay);
+        }
+
+        if (mode === 'loading') {
+            overlay.innerHTML = `
+                <div style="background:#FFFFFF;color:#1E293B;max-width:440px;width:100%;border-radius:12px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);border-top:5px solid #EAAA00;">
+                    <div style="font-size:1.8rem;color:#003366;margin-bottom:12px;">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h2 style="font-size:1.05rem;font-weight:800;color:#003366;margin-bottom:8px;">Vérification de l'autorisation d'accès...</h2>
+                    <p style="font-size:0.84rem;color:#64748B;line-height:1.5;">Contrôle sécurisé de votre compte en cours. Veuillez patienter.</p>
+                </div>`;
+        } else {
+            overlay.innerHTML = `
+                <div style="background:#FFFFFF;color:#1E293B;max-width:480px;width:100%;border-radius:12px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);border-top:5px solid #DC2626;">
+                    <div style="font-size:2rem;color:#DC2626;margin-bottom:12px;">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h2 style="font-size:1.08rem;font-weight:800;color:#991B1B;margin-bottom:10px;">Vérification des accès indisponible</h2>
+                    <p style="font-size:0.86rem;color:#334155;line-height:1.6;margin-bottom:20px;">${String(message || SERVICE_UNAVAILABLE_MESSAGE)}</p>
+                    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                        <button type="button" id="btnFciRetryLicense" style="padding:10px 18px;border:none;border-radius:7px;background:#003366;color:#FFFFFF;font-family:inherit;font-size:0.85rem;font-weight:700;cursor:pointer;">
+                            Réessayer
+                        </button>
+                        <button type="button" id="btnFciBackLogin" style="padding:10px 18px;border:1px solid #CBD5E1;border-radius:7px;background:#F8FAFC;color:#334155;font-family:inherit;font-size:0.85rem;font-weight:700;cursor:pointer;">
+                            Retour à la connexion
+                        </button>
+                    </div>
+                </div>`;
+            const btnRetry = document.getElementById('btnFciRetryLicense');
+            const btnBack = document.getElementById('btnFciBackLogin');
+            if (btnRetry && typeof retryCallback === 'function') {
+                btnRetry.addEventListener('click', () => {
+                    showGuardOverlay('loading');
+                    retryCallback();
+                });
+            }
+            if (btnBack) {
+                btnBack.addEventListener('click', () => logout());
+            }
+        }
+    }
+
+    function removeGuardOverlay() {
+        removePrehideStyle();
+        const overlay = document.getElementById('fciLicenseGuardOverlay');
+        if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
     }
 
     function injecterProfilSidebar(user) {
@@ -496,49 +1062,157 @@
             sidebar.appendChild(box);
         }
 
-        document.getElementById('btnFciLogout').addEventListener('click', logout);
+        document.getElementById('btnFciLogout').addEventListener('click', () => logout());
     }
 
-    function masquerReferentielSiNonAdmin(user) {
+    /**
+     * Injecte dynamiquement le lien « 8. Gestion des accès » dans le menu latéral
+     * EXCLUSIVEMENT pour l'administrateur (sans modifier aucune des 7 feuilles HTML existantes).
+     */
+    function injecterLienGestionAccesAdmin(user) {
+        if (!user || !isAdmin(user)) return;
+        try {
+            if (document.querySelector('.sidebar a[href="GestionAcces.html"]')) return;
+            const guideLink = document.querySelector('.sidebar a[href="GuideUtilisation.html"]');
+            const navList = guideLink ? guideLink.closest('ul') : document.querySelector('.sidebar ul');
+            if (!navList) return;
+
+            const li = document.createElement('li');
+            if (window.location.pathname.toLowerCase().endsWith('gestionacces.html')) {
+                li.className = 'active';
+            }
+            li.innerHTML = `<a href="GestionAcces.html" data-fci-admin-only="true"><span>8. Gestion des accès</span><span class="badge-status badge-active badge-actif" style="background:#EAAA00;color:#002244;font-weight:800;">Admin</span></a>`;
+            navList.appendChild(li);
+        } catch (e) {}
+    }
+
+    function masquerPagesAdminSiNonAdmin(user) {
         if (!user || isAdmin(user)) return;
         try {
             const links = document.querySelectorAll('.sidebar a[href]');
             links.forEach(a => {
                 const href = String(a.getAttribute('href') || '').trim().toLowerCase();
-                if (href === 'index.html' || href.endsWith('/index.html')) {
+                if (
+                    href === 'index.html' || href.endsWith('/index.html') ||
+                    href === 'gestionacces.html' || href.endsWith('/gestionacces.html')
+                ) {
                     const li = a.closest('li');
                     if (li) {
-                        li.style.display = 'none';
+                        li.remove();
                     } else {
-                        a.style.display = 'none';
+                        a.remove();
                     }
                 }
             });
         } catch (e) {}
     }
 
+    let licenseMonitorTimer = null;
+    let licenseCheckInFlight = false;
+
+    async function enforceCollaboratorLicense(user, isInitial) {
+        if (!user || isAdmin(user)) return true;
+        if (licenseCheckInFlight) return true;
+        licenseCheckInFlight = true;
+        try {
+            const res = await checkAccountLicense(user.username);
+            if (!res.ok) {
+                injectPrehideStyle();
+                showGuardOverlay('unavailable', res.message || SERVICE_UNAVAILABLE_MESSAGE, () => {
+                    enforceCollaboratorLicense(user, isInitial);
+                });
+                return false;
+            }
+            if (!res.active) {
+                injectPrehideStyle();
+                logout(BLOCKED_ACCOUNT_MESSAGE);
+                return false;
+            }
+            removeGuardOverlay();
+            return true;
+        } finally {
+            licenseCheckInFlight = false;
+        }
+    }
+
+    function startCollaboratorLicenseMonitor(user) {
+        if (!user || isAdmin(user)) return;
+        if (licenseMonitorTimer) clearInterval(licenseMonitorTimer);
+        licenseMonitorTimer = setInterval(() => {
+            if (getCurrentUser()) {
+                enforceCollaboratorLicense(user, false);
+            }
+        }, LICENSE_CHECK_INTERVAL_MS);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && getCurrentUser()) {
+                enforceCollaboratorLicense(user, false);
+            }
+        });
+    }
+
     const pathLower = window.location.pathname.toLowerCase();
     const isLoginPage = pathLower.endsWith('login.html');
     const isReferentielPage = pathLower.endsWith('index.html') || pathLower.endsWith('/');
+    const isGestionAccesPage = pathLower.endsWith('gestionacces.html');
     const currentUser = getCurrentUser();
 
     if (!isLoginPage && !currentUser) {
         window.location.replace('login.html');
-    } else if (!isLoginPage && currentUser && isReferentielPage && !isAdmin(currentUser)) {
+    } else if (!isLoginPage && currentUser && (isReferentielPage || isGestionAccesPage) && !isAdmin(currentUser)) {
+        injectPrehideStyle();
         window.location.replace('Planification.html');
     } else if (!isLoginPage && currentUser) {
-        document.addEventListener('DOMContentLoaded', () => {
-            masquerReferentielSiNonAdmin(currentUser);
+        if (!isAdmin(currentUser)) {
+            // Masquage immédiat avant affichage des données métier tant que Firestore n'a pas confirmé l'accès
+            injectPrehideStyle();
+        }
+        document.addEventListener('DOMContentLoaded', async () => {
+            masquerPagesAdminSiNonAdmin(currentUser);
+            injecterLienGestionAccesAdmin(currentUser);
             injecterProfilSidebar(currentUser);
-            window.dispatchEvent(new CustomEvent('fci-auth-ready', { detail: currentUser }));
+
+            if (isAdmin(currentUser)) {
+                window.dispatchEvent(new CustomEvent('fci-auth-ready', { detail: currentUser }));
+            } else {
+                showGuardOverlay('loading');
+                const allowed = await enforceCollaboratorLicense(currentUser, true);
+                if (allowed) {
+                    startCollaboratorLicenseMonitor(currentUser);
+                    window.dispatchEvent(new CustomEvent('fci-auth-ready', { detail: currentUser }));
+                }
+            }
         });
     }
+
+    window.FCILicenseService = {
+        FIREBASE_CONFIG,
+        FIREBASE_ADMIN_UID,
+        LICENSE_COLLECTION,
+        DEFAULT_COLLAB_ACTIVE,
+        BLOCKED_ACCOUNT_MESSAGE,
+        SERVICE_UNAVAILABLE_MESSAGE,
+        toLicenseDocId,
+        getManagedAccounts,
+        checkAccountLicense,
+        getFirebaseAdminSession,
+        clearFirebaseAdminSession,
+        getSavedFirebaseAdminEmail,
+        signInFirebaseAdmin,
+        fetchAllManagedLicenses,
+        setAccountLicense,
+        initializeMissingLicenses,
+        setAllManagedLicenses,
+        verifyActiveSessionNow: () => enforceCollaboratorLicense(getCurrentUser(), false)
+    };
 
     window.FCIAuth = {
         getCurrentUser,
         getSpace,
         login,
+        loginAsync,
         logout,
+        consumeAccessDeniedNotice,
         isSiege: (u) => isSiegeUser(u),
         isAdmin: (u) => isAdmin(u),
         isDirecteur: (u) => isDirecteur(u),
@@ -557,6 +1231,7 @@
         getAllAssignableUsers,
         getSiegeUsers,
         getChefsDeService,
+        getManagedAccounts,
         getAllUsersCount: () => FCI_USERS.length
     };
 })();

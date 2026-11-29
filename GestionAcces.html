@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCI v1.0 - Feuille 8 : Gestion des accès (Administration)</title>
+    <!-- Protection stricte Administrateur uniquement (redirection immédiate pour tout non-admin) -->
+    <script src="fci-auth.js?v=20261129-access"></script>
+    <!-- FontAwesome v6.4.0 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #003366;
+            --primary-dark: #002244;
+            --primary-light: #EFF6FF;
+            --accent: #EAAA00;
+            --accent-soft: #FEF3C7;
+            --bg-body: #F4F6F9;
+            --bg-card: #FFFFFF;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --success: #059669;
+            --success-bg: #ECFDF5;
+            --success-border: #A7F3D0;
+            --danger: #DC2626;
+            --danger-bg: #FEF2F2;
+            --danger-border: #FECACA;
+            --warning: #D97706;
+            --warning-bg: #FFFBEB;
+            --sidebar-width: 260px;
+            --radius: 10px;
+            --shadow: 0 2px 10px rgba(0, 34, 68, 0.06);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* ==================== SIDEBAR (IDENTIQUE FCI) ==================== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #FFFFFF;
+            position: fixed;
+            inset: 0 auto 0 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 200;
+            box-shadow: 4px 0 18px rgba(0, 0, 0, 0.14);
+            overflow-y: auto;
+            transition: transform 0.25s ease;
+        }
+
+        .sidebar-header {
+            padding: 18px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1.35;
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.78);
+            margin-top: 4px;
+        }
+
+        .sidebar-menu {
+            padding: 10px 0;
+            flex: 1;
+        }
+
+        .sidebar-menu ul {
+            list-style: none;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 11px 16px;
+            color: rgba(255, 255, 255, 0.88);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-left: 3px solid transparent;
+            transition: background 0.18s, border-color 0.18s, color 0.18s;
+        }
+
+        .sidebar-menu li a:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
+        }
+
+        .sidebar-menu li.active a {
+            background: rgba(234, 170, 0, 0.16);
+            border-left-color: var(--accent);
+            color: #FFFFFF;
+            font-weight: 800;
+        }
+
+        .badge-status {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .badge-actif, .badge-active {
+            background: rgba(255, 255, 255, 0.16);
+            color: #F8FAFC;
+        }
+
+        .sidebar-menu li.active .badge-status {
+            background: var(--accent);
+            color: var(--primary-dark);
+        }
+
+        .sidebar-footer {
+            padding: 12px 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            text-align: center;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        /* ==================== MOBILE TOPBAR ==================== */
+        .mobile-topbar {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 54px;
+            background: var(--primary-dark);
+            color: #FFFFFF;
+            z-index: 190;
+            padding: 0 14px;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+        }
+
+        .mobile-menu-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 7px;
+            padding: 7px 11px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 195;
+        }
+
+        .sidebar-backdrop.open { display: block; }
+
+        /* ==================== MAIN CONTENT ==================== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 24px 28px 48px;
+            min-width: 0;
+        }
+
+        .page-hero {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, #004C99 100%);
+            color: #FFFFFF;
+            border-radius: 12px;
+            padding: 22px 26px;
+            border-bottom: 4px solid var(--accent);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .page-hero h1 {
+            font-size: 1.38rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-hero p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.84rem;
+            margin-top: 6px;
+            max-width: 720px;
+        }
+
+        .hero-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .h-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .h-pill-gold {
+            background: var(--accent);
+            color: var(--primary-dark);
+            border-color: var(--accent);
+        }
+
+        .h-pill-green {
+            background: #10B981;
+            color: #FFFFFF;
+            border-color: #10B981;
+        }
+
+        /* ==================== FIREBASE ADMIN UNLOCK CARD ==================== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 18px 20px;
+            margin-bottom: 18px;
+        }
+
+        .auth-panel {
+            border-left: 5px solid var(--accent);
+        }
+
+        .auth-panel.unlocked {
+            border-left-color: var(--success);
+            background: linear-gradient(90deg, #F0FDF4 0%, #FFFFFF 35%);
+        }
+
+        .auth-panel-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .auth-panel-title {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .auth-panel.unlocked .auth-panel-title {
+            color: #065F46;
+        }
+
+        .auth-panel-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .firebase-login-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-end;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 210px;
+        }
+
+        .field-group label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--primary);
+        }
+
+        .input-ctrl, .select-ctrl {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            background: #F8FAFC;
+            outline: none;
+            transition: border-color 0.18s, background 0.18s;
+        }
+
+        .input-ctrl:focus, .select-ctrl:focus {
+            border-color: var(--primary);
+            background: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+        }
+
+        .pass-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .pass-wrap input {
+            padding-right: 36px;
+        }
+
+        .pass-eye {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .alert-inline {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert-inline.error {
+            display: flex;
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: #991B1B;
+        }
+
+        .alert-inline.info {
+            display: flex;
+            background: var(--primary-light);
+            border: 1px solid #BFDBFE;
+            color: var(--primary);
+        }
+
+        /* ==================== BUTTONS ==================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 15px;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .btn-primary { background: var(--primary); color: #FFFFFF; }
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        .btn-gold { background: var(--accent); color: var(--primary-dark); }
+        .btn-gold:hover { background: #D99B00; }
+
+        .btn-outline { background: #FFFFFF; color: var(--primary); border-color: #CBD5E1; }
+        .btn-outline:hover { background: #F8FAFC; border-color: var(--primary); }
+
+        .btn-success { background: var(--success); color: #FFFFFF; }
+        .btn-success:hover { background: #047857; }
+
+        .btn-danger { background: var(--danger); color: #FFFFFF; }
+        .btn-danger:hover { background: #B91C1C; }
+
+        .btn-soft-success { background: var(--success-bg); color: #065F46; border-color: var(--success-border); }
+        .btn-soft-success:hover { background: #D1FAE5; }
+
+        .btn-soft-danger { background: var(--danger-bg); color: #991B1B; border-color: var(--danger-border); }
+        .btn-soft-danger:hover { background: #FEE2E2; }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 0.76rem;
+        }
+
+        /* ==================== KPI GRID ==================== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 15px 18px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary);
+        }
+
+        .kpi-card.kpi-green { border-top-color: var(--success); }
+        .kpi-card.kpi-red { border-top-color: var(--danger); }
+        .kpi-card.kpi-gold { border-top-color: var(--accent); }
+
+        .kpi-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.3px;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin: 4px 0 2px;
+        }
+
+        .kpi-card.kpi-green .kpi-value { color: var(--success); }
+        .kpi-card.kpi-red .kpi-value { color: var(--danger); }
+
+        .kpi-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        /* ==================== TOOLBAR & FILTERS ==================== */
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .filters-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex: 1;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+            max-width: 340px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .search-box input {
+            padding-left: 33px;
+        }
+
+        .bulk-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .table-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        /* ==================== TABLE ==================== */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table.access-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+
+        table.access-table thead th {
+            background: var(--primary);
+            color: #FFFFFF;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            text-align: left;
+            padding: 12px 13px;
+            white-space: nowrap;
+        }
+
+        table.access-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.14s;
+        }
+
+        table.access-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        table.access-table tbody tr:hover {
+            background: #F8FAFC;
+        }
+
+        table.access-table tbody tr.row-disabled {
+            background: #FFFBFB;
+        }
+
+        table.access-table tbody td {
+            padding: 11px 13px;
+            font-size: 0.83rem;
+            vertical-align: middle;
+        }
+
+        .col-num {
+            font-weight: 800;
+            color: var(--text-muted);
+            width: 52px;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .user-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .ident-code {
+            display: inline-block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            border-radius: 5px;
+            padding: 2px 8px;
+        }
+
+        .aff-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .aff-siege {
+            background: var(--accent-soft);
+            color: #92400E;
+            border: 1px solid #FDE68A;
+        }
+
+        .aff-region {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid #BFDBFE;
+        }
+
+        .state-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+
+        .state-actif {
+            background: var(--success-bg);
+            color: #065F46;
+            border: 1px solid var(--success-border);
+        }
+
+        .state-desactive {
+            background: var(--danger-bg);
+            color: #991B1B;
+            border: 1px solid var(--danger-border);
+        }
+
+        .state-meta {
+            display: block;
+            font-size: 0.69rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .action-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        /* ==================== ADMIN EXEMPTION CALLOUT ==================== */
+        .admin-exempt-box {
+            background: var(--primary-light);
+            border: 1px solid #BFDBFE;
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            font-size: 0.81rem;
+            color: #1E3A5F;
+        }
+
+        .admin-exempt-box i {
+            color: var(--primary);
+            font-size: 1.05rem;
+            margin-top: 2px;
+        }
+
+        /* ==================== MODAL & TOAST ==================== */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            max-width: 460px;
+            width: 100%;
+            padding: 22px 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border-top: 4px solid var(--primary);
+        }
+
+        .modal-card h3 {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .modal-card p {
+            font-size: 0.84rem;
+            color: var(--text-main);
+            line-height: 1.55;
+            margin-bottom: 18px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 1100;
+            background: var(--primary-dark);
+            color: #FFFFFF;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            display: none;
+            align-items: center;
+            gap: 9px;
+            max-width: 420px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .toast.show { display: flex; }
+        .toast.toast-success { border-left-color: #10B981; }
+        .toast.toast-error { background: #7F1D1D; border-left-color: #FCA5A5; }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1080px) {
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 860px) {
+            .mobile-topbar { display: flex; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .main-content {
+                margin-left: 0;
+                padding: 72px 14px 36px;
+            }
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-topbar">
+        <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Ouvrir le menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <strong style="font-size:0.88rem;color:#EAAA00;">8. Gestion des accès (Admin)</strong>
+        <span style="width:36px;"></span>
+    </div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar" id="mainSidebar">
+        <div class="sidebar-header">
+            <h2>Direction Contrôle Générale</h2>
+            <p>Division Contrôle Permanent<br>Barid Al-Maghrib</p>
+        </div>
+        <div class="sidebar-menu">
+            <ul>
+                <li><a href="index.html"><span>1. Référentiel de contrôle</span><span class="badge-status badge-actif">Actif</span></a></li>
+                <li><a href="Planification.html"><span>2. Planification &amp; Suivi</span><span class="badge-status badge-actif">Actif</span></a></li>
+                <li><a href="FicheControle.html"><span>3. Fiche de Contrôle (FC)</span><span class="badge-status badge-actif">Actif</span></a></li>
+                <li><a href="FicheEncaisses.html"><span>4. Fiche Vérification Encaisses</span><span class="badge-status badge-actif">Actif</span></a></li>
+                <li><a href="BDD.html"><span>5. Base de Données (BDD)</span><span class="badge-status badge-actif">Disponible</span></a></li>
+                <li><a href="TDB.html"><span>6. Analyse &amp; Pilotage</span><span class="badge-status badge-actif">Disponible</span></a></li>
+                <li><a href="GuideUtilisation.html"><span>7. Guide d'utilisation</span><span class="badge-status badge-actif">Disponible</span></a></li>
+                <li class="active"><a href="GestionAcces.html" data-fci-admin-only="true"><span>8. Gestion des accès</span><span class="badge-status badge-actif">Admin</span></a></li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            Fiche de contrôle intelligente (FCI)<br><br>v1.0 © 2026 - 2027
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-hero">
+            <div>
+                <h1><i class="fa-solid fa-user-lock" style="color:var(--accent);"></i> Gestion des accès</h1>
+                <p>Espace privé réservé exclusivement à l'administrateur pour activer ou désactiver individuellement l'accès des 40 comptes collaborateurs (Siège et Régions) via Firebase Firestore.</p>
+                <div class="hero-pills">
+                    <span class="h-pill h-pill-gold"><i class="fa-solid fa-shield-halved"></i> Administration privée</span>
+                    <span class="h-pill"><i class="fa-solid fa-users-gear"></i> 40 comptes gérés (hors Administrateur)</span>
+                    <span class="h-pill" id="heroSyncPill"><i class="fa-solid fa-database"></i> Firebase : fci-audit-auth</span>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn btn-gold" id="btnRefreshLicenses">
+                    <i class="fa-solid fa-rotate"></i> Actualiser depuis Firestore
+                </button>
+            </div>
+        </header>
+
+        <!-- PANNEAU D'AUTHENTIFICATION ADMIN FIREBASE -->
+        <section class="card auth-panel" id="firebaseAuthPanel">
+            <div class="auth-panel-head">
+                <div>
+                    <div class="auth-panel-title" id="firebasePanelTitle">
+                        <i class="fa-solid fa-key"></i> Déverrouillage Administrateur Firebase (fci-audit-auth)
+                    </div>
+                    <div class="auth-panel-desc" id="firebasePanelDesc">
+                        Authentifiez votre compte Administrateur Firebase pour prouver votre identité côté serveur (Règles Firestore) et autoriser les actions Activer / Désactiver.
+                    </div>
+                </div>
+                <div id="firebaseUnlockedActions" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <span class="h-pill h-pill-green" id="firebaseEmailBadge"><i class="fa-solid fa-circle-check"></i> Connecté</span>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnLockFirebase">
+                        <i class="fa-solid fa-lock"></i> Verrouiller
+                    </button>
+                </div>
+            </div>
+
+            <form class="firebase-login-form" id="firebaseAdminForm" autocomplete="off">
+                <div class="field-group">
+                    <label for="fbAdminEmail">Adresse e-mail Administrateur Firebase</label>
+                    <input type="email" class="input-ctrl" id="fbAdminEmail" placeholder="admin-siege@fci-audit..." required>
+                </div>
+                <div class="field-group">
+                    <label for="fbAdminPass">Mot de passe Firebase</label>
+                    <div class="pass-wrap">
+                        <input type="password" class="input-ctrl" id="fbAdminPass" placeholder="Mot de passe du compte Firebase" required>
+                        <button type="button" class="pass-eye" id="btnToggleFbPass" title="Afficher / Masquer">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="btnUnlockFirebase">
+                    <i class="fa-solid fa-unlock-keyhole"></i> Déverrouiller la gestion
+                </button>
+            </form>
+
+            <div class="alert-inline" id="firebaseAuthAlert"></div>
+        </section>
+
+        <!-- SYNTHÈSE KPI -->
+        <section class="kpi-grid" aria-label="Indicateurs de gestion des accès">
+            <div class="kpi-card">
+                <div class="kpi-label">Comptes collaborateurs gérés</div>
+                <div class="kpi-value" id="kpiTotal">40</div>
+                <div class="kpi-sub">Compte Administrateur exclu</div>
+            </div>
+            <div class="kpi-card kpi-green">
+                <div class="kpi-label">Comptes actifs</div>
+                <div class="kpi-value" id="kpiActifs">—</div>
+                <div class="kpi-sub">Accès autorisé après connexion</div>
+            </div>
+            <div class="kpi-card kpi-red">
+                <div class="kpi-label">Comptes désactivés</div>
+                <div class="kpi-value" id="kpiDesactives">—</div>
+                <div class="kpi-sub">Accès bloqué (état par défaut)</div>
+            </div>
+            <div class="kpi-card kpi-gold">
+                <div class="kpi-label">Répartition des 40 comptes</div>
+                <div class="kpi-value" id="kpiRepartition">6 / 34</div>
+                <div class="kpi-sub">6 Siège · 34 Directions Régionales</div>
+            </div>
+        </section>
+
+        <!-- LISTE CENTRALISÉE DES 40 COMPTES -->
+        <section class="card">
+            <div class="toolbar-row">
+                <div class="filters-group">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" class="input-ctrl" id="searchAccountInput" placeholder="Rechercher utilisateur, identifiant, région...">
+                    </div>
+                    <select class="select-ctrl" id="filterAffectation" style="width:auto;min-width:190px;">
+                        <option value="ALL">Toutes les affectations</option>
+                    </select>
+                    <select class="select-ctrl" id="filterState" style="width:auto;min-width:155px;">
+                        <option value="ALL">Tous les états</option>
+                        <option value="ACTIF">Actif</option>
+                        <option value="DESACTIVE">Désactivé</option>
+                    </select>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnResetFilters">
+                        <i class="fa-solid fa-eraser"></i> Réinitialiser
+                    </button>
+                </div>
+
+                <div class="bulk-actions">
+                    <button type="button" class="btn btn-outline btn-sm" id="btnInitMissing" disabled title="Déverrouillez Firebase pour initialiser">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Initialiser manquants
+                    </button>
+                    <button type="button" class="btn btn-soft-success btn-sm" id="btnActivateAll" disabled title="Déverrouillez Firebase pour activer">
+                        <i class="fa-solid fa-check-double"></i> Tout activer
+                    </button>
+                    <button type="button" class="btn btn-soft-danger btn-sm" id="btnDeactivateAll" disabled title="Déverrouillez Firebase pour désactiver">
+                        <i class="fa-solid fa-ban"></i> Tout désactiver
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-meta">
+                <span id="tableCountInfo">Chargement des 40 comptes collaborateurs...</span>
+                <span id="lastSyncInfo">Dernière lecture : —</span>
+            </div>
+
+            <div class="table-wrap">
+                <table class="access-table" id="accessTable">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Utilisateur</th>
+                            <th>Identifiant</th>
+                            <th>Affectation</th>
+                            <th>État du compte</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accessTableBody">
+                        <tr>
+                            <td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted);">
+                                <i class="fa-solid fa-spinner fa-spin"></i> Chargement de l'état des licences depuis Firebase Firestore...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- RÈGLE PERMANENTE ADMINISTRATEUR -->
+        <section class="admin-exempt-box">
+            <i class="fa-solid fa-shield-halved"></i>
+            <div>
+                <strong>Exception permanente du compte Administrateur (<code>admin-siege</code>) :</strong>
+                le compte Administrateur reste toujours actif, est totalement exclu de cette liste de 40 comptes gérés, et conserve son accès en permanence même si l'ensemble des 40 comptes collaborateurs sont désactivés. Aucun mot de passe n'est affiché ni stocké dans Firestore.
+            </div>
+        </section>
+    </main>
+
+    <!-- MODALE DE CONFIRMATION ACTIONS GLOBALES -->
+    <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+        <div class="modal-card">
+            <h3 id="confirmModalTitle">Confirmer l'action</h3>
+            <p id="confirmModalText"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" id="btnCancelModal">Annuler</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmModal">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Double sécurité côté client : bloquer immédiatement tout non-administrateur
+            if (!window.FCIAuth || !window.FCIAuth.isAdmin()) {
+                window.location.replace('Planification.html');
+                return;
+            }
+
+            const LS = window.FCILicenseService;
+            let allLicenses = [];
+            let busyUsernames = new Set();
+            let bulkBusy = false;
+            let pendingModalAction = null;
+
+            function esc(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            let toastTimer = null;
+            function showToast(msg, type = 'info') {
+                const el = document.getElementById('toastBox');
+                el.className = 'toast show' + (type === 'success' ? ' toast-success' : type === 'error' ? ' toast-error' : '');
+                const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+                el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${esc(msg)}</span>`;
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => { el.classList.remove('show'); }, 4200);
+            }
+
+            function setAuthAlert(type, message) {
+                const el = document.getElementById('firebaseAuthAlert');
+                if (!message) {
+                    el.className = 'alert-inline';
+                    el.innerHTML = '';
+                    return;
+                }
+                const icon = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+                el.className = `alert-inline ${type}`;
+                el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${esc(message)}</span>`;
+            }
+
+            function formatDateFr(iso) {
+                if (!iso) return 'Par défaut (non modifié)';
+                try {
+                    const d = new Date(iso);
+                    if (isNaN(d.getTime())) return iso;
+                    return d.toLocaleString('fr-FR', {
+                        day: '2-digit', month: '2-digit', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    });
+                } catch (e) {
+                    return iso;
+                }
+            }
+
+            function isFirebaseUnlocked() {
+                const sess = LS.getFirebaseAdminSession();
+                return Boolean(sess && sess.idToken);
+            }
+
+            function updateFirebasePanelUI() {
+                const panel = document.getElementById('firebaseAuthPanel');
+                const form = document.getElementById('firebaseAdminForm');
+                const unlockedBox = document.getElementById('firebaseUnlockedActions');
+                const title = document.getElementById('firebasePanelTitle');
+                const desc = document.getElementById('firebasePanelDesc');
+                const emailBadge = document.getElementById('firebaseEmailBadge');
+                const unlocked = isFirebaseUnlocked();
+                const sess = LS.getFirebaseAdminSession();
+
+                if (unlocked) {
+                    panel.classList.add('unlocked');
+                    form.style.display = 'none';
+                    unlockedBox.style.display = 'flex';
+                    title.innerHTML = '<i class="fa-solid fa-shield-check"></i> Session Administrateur Firebase active (fci-audit-auth)';
+                    desc.textContent = "Les actions Activer / Désactiver sont synchronisées en temps réel avec Cloud Firestore et protégées côté serveur.";
+                    emailBadge.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${esc(sess.email || 'Admin Firebase')}`;
+                } else {
+                    panel.classList.remove('unlocked');
+                    form.style.display = 'flex';
+                    unlockedBox.style.display = 'none';
+                    title.innerHTML = '<i class="fa-solid fa-key"></i> Déverrouillage Administrateur Firebase (fci-audit-auth)';
+                    desc.textContent = "Authentifiez votre compte Administrateur Firebase pour prouver votre identité côté serveur (Règles Firestore) et autoriser les actions Activer / Désactiver.";
+                }
+
+                const canBulk = unlocked && !bulkBusy;
+                document.getElementById('btnInitMissing').disabled = !canBulk;
+                document.getElementById('btnActivateAll').disabled = !canBulk;
+                document.getElementById('btnDeactivateAll').disabled = !canBulk;
+            }
+
+            function populateAffectationFilter() {
+                const sel = document.getElementById('filterAffectation');
+                const current = sel.value || 'ALL';
+                const unique = Array.from(new Set(allLicenses.map(a => a.affectation)));
+                sel.innerHTML = '<option value="ALL">Toutes les affectations (40)</option>' +
+                    unique.map(aff => {
+                        const cnt = allLicenses.filter(a => a.affectation === aff).length;
+                        return `<option value="${esc(aff)}">${esc(aff)} (${cnt})</option>`;
+                    }).join('');
+                if (unique.includes(current)) sel.value = current;
+            }
+
+            function updateKPIs() {
+                const total = allLicenses.length;
+                const actifs = allLicenses.filter(a => a.active).length;
+                const desactives = total - actifs;
+                const siege = allLicenses.filter(a => a.region === 'SIEGE').length;
+                const regions = total - siege;
+
+                document.getElementById('kpiTotal').textContent = String(total);
+                document.getElementById('kpiActifs').textContent = String(actifs);
+                document.getElementById('kpiDesactives').textContent = String(desactives);
+                document.getElementById('kpiRepartition').textContent = `${siege} / ${regions}`;
+            }
+
+            function renderTable() {
+                const tbody = document.getElementById('accessTableBody');
+                const search = String(document.getElementById('searchAccountInput').value || '').trim().toLowerCase();
+                const affFilter = document.getElementById('filterAffectation').value;
+                const stateFilter = document.getElementById('filterState').value;
+                const unlocked = isFirebaseUnlocked();
+
+                const filtered = allLicenses.filter(item => {
+                    if (affFilter !== 'ALL' && item.affectation !== affFilter) return false;
+                    if (stateFilter === 'ACTIF' && !item.active) return false;
+                    if (stateFilter === 'DESACTIVE' && item.active) return false;
+                    if (search) {
+                        const hay = `${item.num} ${item.fonction} ${item.username} ${item.affectation} ${item.region}`.toLowerCase();
+                        if (!hay.includes(search)) return false;
+                    }
+                    return true;
+                });
+
+                document.getElementById('tableCountInfo').textContent =
+                    `Affichage : ${filtered.length} / ${allLicenses.length} comptes collaborateurs (compte Administrateur exclu)`;
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align:center;padding:26px;color:var(--text-muted);">
+                                Aucun compte ne correspond aux filtres sélectionnés.
+                            </td>
+                        </tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(item => {
+                    const isBusy = busyUsernames.has(item.username) || bulkBusy;
+                    const affClass = item.region === 'SIEGE' ? 'aff-siege' : 'aff-region';
+                    const affIcon = item.region === 'SIEGE' ? 'fa-building-columns' : 'fa-map-location-dot';
+                    const stateClass = item.active ? 'state-actif' : 'state-desactive';
+                    const stateLabel = item.active ? 'Actif' : 'Désactivé';
+                    const stateIcon = item.active ? 'fa-circle-check' : 'fa-circle-xmark';
+
+                    const disableActivate = !unlocked || isBusy || item.active;
+                    const disableDeactivate = !unlocked || isBusy || !item.active;
+                    const lockTip = !unlocked ? 'Déverrouillez la session Administrateur Firebase en haut de page' : '';
+
+                    return `
+                        <tr class="${item.active ? '' : 'row-disabled'}" data-username="${esc(item.username)}">
+                            <td class="col-num">${item.num}</td>
+                            <td>
+                                <div class="user-name">${esc(item.fonction)}</div>
+                                <div class="user-sub">${item.region === 'SIEGE' ? 'Collaborateur Siège' : 'Collaborateur Régional'}</div>
+                            </td>
+                            <td><span class="ident-code">${esc(item.username)}</span></td>
+                            <td>
+                                <span class="aff-badge ${affClass}">
+                                    <i class="fa-solid ${affIcon}"></i> ${esc(item.affectation)}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="state-pill ${stateClass}">
+                                    <i class="fa-solid ${stateIcon}"></i> ${stateLabel}
+                                </span>
+                                <span class="state-meta">${esc(formatDateFr(item.updatedAt))}</span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <button type="button" class="btn btn-success btn-sm btn-activate"
+                                        data-username="${esc(item.username)}"
+                                        ${disableActivate ? 'disabled' : ''}
+                                        title="${esc(lockTip || (item.active ? 'Compte déjà actif' : 'Activer ce compte'))}">
+                                        ${isBusy && !item.active ? '<i class="fa-solid fa-spinner fa-spin"></i>' : '<i class="fa-solid fa-check"></i>'} Activer
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-sm btn-deactivate"
+                                        data-username="${esc(item.username)}"
+                                        ${disableDeactivate ? 'disabled' : ''}
+                                        title="${esc(lockTip || (!item.active ? 'Compte déjà désactivé' : 'Désactiver ce compte'))}">
+                                        ${isBusy && item.active ? '<i class="fa-solid fa-spinner fa-spin"></i>' : '<i class="fa-solid fa-ban"></i>'} Désactiver
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                }).join('');
+            }
+
+            async function loadLicenses(showSuccessToast = false) {
+                const refreshBtn = document.getElementById('btnRefreshLicenses');
+                refreshBtn.disabled = true;
+                try {
+                    allLicenses = await LS.fetchAllManagedLicenses();
+                    populateAffectationFilter();
+                    updateKPIs();
+                    renderTable();
+                    document.getElementById('lastSyncInfo').textContent =
+                        'Dernière lecture Firestore : ' + new Date().toLocaleTimeString('fr-FR');
+                    if (showSuccessToast) {
+                        showToast('État des 40 comptes actualisé depuis Firebase Firestore.', 'success');
+                    }
+                } catch (err) {
+                    setAuthAlert('error', err && err.message ? err.message : 'Erreur lors du chargement Firestore.');
+                    showToast(err && err.message ? err.message : 'Erreur Firestore.', 'error');
+                    updateFirebasePanelUI();
+                    renderTable();
+                } finally {
+                    refreshBtn.disabled = false;
+                }
+            }
+
+            async function handleToggleAccount(username, targetActive) {
+                if (!isFirebaseUnlocked()) {
+                    setAuthAlert('error', 'Veuillez d\'abord déverrouiller la session Administrateur Firebase.');
+                    return;
+                }
+                busyUsernames.add(username);
+                renderTable();
+                try {
+                    const res = await LS.setAccountLicense(username, targetActive);
+                    const idx = allLicenses.findIndex(a => a.username === username);
+                    if (idx !== -1) {
+                        allLicenses[idx].active = res.active;
+                        allLicenses[idx].syncedInFirestore = true;
+                        allLicenses[idx].updatedAt = res.updatedAt;
+                        allLicenses[idx].updatedBy = res.updatedBy;
+                    }
+                    updateKPIs();
+                    showToast(
+                        targetActive
+                            ? `Compte « ${username} » activé avec succès dans Firestore.`
+                            : `Compte « ${username} » désactivé. L'accès est désormais bloqué.`,
+                        'success'
+                    );
+                } catch (err) {
+                    showToast(err && err.message ? err.message : 'Échec de la mise à jour Firestore.', 'error');
+                    setAuthAlert('error', err && err.message ? err.message : 'Échec de la mise à jour Firestore.');
+                    updateFirebasePanelUI();
+                } finally {
+                    busyUsernames.delete(username);
+                    renderTable();
+                }
+            }
+
+            function openConfirmModal(title, text, confirmBtnClass, confirmLabel, onConfirm) {
+                document.getElementById('confirmModalTitle').textContent = title;
+                document.getElementById('confirmModalText').textContent = text;
+                const btn = document.getElementById('btnConfirmModal');
+                btn.className = `btn ${confirmBtnClass}`;
+                btn.textContent = confirmLabel;
+                pendingModalAction = onConfirm;
+                document.getElementById('confirmModal').classList.add('open');
+            }
+
+            function closeConfirmModal() {
+                document.getElementById('confirmModal').classList.remove('open');
+                pendingModalAction = null;
+            }
+
+            async function runBulkOperation(fn, label) {
+                bulkBusy = true;
+                updateFirebasePanelUI();
+                renderTable();
+                setAuthAlert('info', `${label} en cours...`);
+                try {
+                    const res = await fn((done, total, uname) => {
+                        setAuthAlert('info', `${label} : ${done}/${total} (${uname})...`);
+                    });
+                    setAuthAlert('', '');
+                    await loadLicenses(false);
+                    showToast(res.summary || `${label} terminé avec succès.`, 'success');
+                } catch (err) {
+                    const msg = err && err.message ? err.message : 'Erreur lors de l\'opération globale.';
+                    setAuthAlert('error', msg);
+                    showToast(msg, 'error');
+                } finally {
+                    bulkBusy = false;
+                    updateFirebasePanelUI();
+                    renderTable();
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                // Pré-remplir uniquement l'adresse e-mail admin (jamais de mot de passe)
+                const savedEmail = LS.getSavedFirebaseAdminEmail();
+                if (savedEmail) {
+                    document.getElementById('fbAdminEmail').value = savedEmail;
+                }
+
+                updateFirebasePanelUI();
+                loadLicenses(false);
+
+                // Toggle visibilité mot de passe Firebase
+                document.getElementById('btnToggleFbPass').addEventListener('click', function () {
+                    const input = document.getElementById('fbAdminPass');
+                    const icon = this.querySelector('i');
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.replace('fa-eye', 'fa-eye-slash');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.replace('fa-eye-slash', 'fa-eye');
+                    }
+                });
+
+                // Connexion Administrateur Firebase
+                document.getElementById('firebaseAdminForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    setAuthAlert('', '');
+                    const emailEl = document.getElementById('fbAdminEmail');
+                    const passEl = document.getElementById('fbAdminPass');
+                    const btn = document.getElementById('btnUnlockFirebase');
+                    const orig = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connexion Firebase...';
+                    try {
+                        const res = await LS.signInFirebaseAdmin(emailEl.value, passEl.value);
+                        if (res.success) {
+                            passEl.value = '';
+                            updateFirebasePanelUI();
+                            showToast('Authentification Administrateur Firebase réussie.', 'success');
+                            await loadLicenses(false);
+                        } else {
+                            setAuthAlert('error', res.message || 'Échec de la connexion Firebase.');
+                        }
+                    } finally {
+                        btn.disabled = false;
+                        btn.innerHTML = orig;
+                    }
+                });
+
+                // Verrouillage session Firebase Admin
+                document.getElementById('btnLockFirebase').addEventListener('click', () => {
+                    LS.clearFirebaseAdminSession();
+                    updateFirebasePanelUI();
+                    renderTable();
+                    showToast('Session d\'écriture Firebase verrouillée.', 'info');
+                });
+
+                // Actualiser
+                document.getElementById('btnRefreshLicenses').addEventListener('click', () => loadLicenses(true));
+
+                // Filtres
+                document.getElementById('searchAccountInput').addEventListener('input', renderTable);
+                document.getElementById('filterAffectation').addEventListener('change', renderTable);
+                document.getElementById('filterState').addEventListener('change', renderTable);
+                document.getElementById('btnResetFilters').addEventListener('click', () => {
+                    document.getElementById('searchAccountInput').value = '';
+                    document.getElementById('filterAffectation').value = 'ALL';
+                    document.getElementById('filterState').value = 'ALL';
+                    renderTable();
+                });
+
+                // Délégation clics Activer / Désactiver
+                document.getElementById('accessTableBody').addEventListener('click', (e) => {
+                    const btnAct = e.target.closest('.btn-activate');
+                    if (btnAct && !btnAct.disabled) {
+                        handleToggleAccount(btnAct.getAttribute('data-username'), true);
+                        return;
+                    }
+                    const btnDeact = e.target.closest('.btn-deactivate');
+                    if (btnDeact && !btnDeact.disabled) {
+                        handleToggleAccount(btnDeact.getAttribute('data-username'), false);
+                    }
+                });
+
+                // Initialiser les comptes manquants à l'état Désactivé (sans toucher aux comptes existants)
+                document.getElementById('btnInitMissing').addEventListener('click', () => {
+                    const missingCount = allLicenses.filter(a => !a.syncedInFirestore).length;
+                    if (missingCount === 0) {
+                        showToast('Les 40 comptes sont déjà enregistrés dans Firestore.', 'info');
+                        return;
+                    }
+                    openConfirmModal(
+                        'Initialiser les comptes manquants dans Firestore',
+                        `Enregistrer ${missingCount} compte(s) non encore présent(s) dans Firestore à l'état « Désactivé » par défaut ? Les comptes déjà enregistrés conserveront leur état actuel.`,
+                        'btn-primary',
+                        'Initialiser',
+                        () => runBulkOperation(async (onProg) => {
+                            const r = await LS.initializeMissingLicenses(onProg);
+                            return { summary: `${r.initialized} compte(s) initialisé(s) à « Désactivé » dans Firestore.` };
+                        }, 'Initialisation Firestore')
+                    );
+                });
+
+                // Tout activer (40 comptes)
+                document.getElementById('btnActivateAll').addEventListener('click', () => {
+                    openConfirmModal(
+                        'Activer les 40 comptes collaborateurs ?',
+                        "Les 40 comptes du Siège et des Régions passeront à l'état « Actif » dans Firebase Firestore et pourront se connecter avec leurs identifiants.",
+                        'btn-success',
+                        'Tout activer',
+                        () => runBulkOperation(async (onProg) => {
+                            const r = await LS.setAllManagedLicenses(true, onProg);
+                            return { summary: `${r.updated} comptes collaborateurs activés dans Firestore.` };
+                        }, 'Activation globale')
+                    );
+                });
+
+                // Tout désactiver (40 comptes — admin-siege reste toujours actif)
+                document.getElementById('btnDeactivateAll').addEventListener('click', () => {
+                    openConfirmModal(
+                        'Désactiver les 40 comptes collaborateurs ?',
+                        "Tous les 40 comptes collaborateurs (Siège et Régions) seront immédiatement bloqués. Le compte Administrateur (admin-siege) reste toujours actif et accessible.",
+                        'btn-danger',
+                        'Tout désactiver',
+                        () => runBulkOperation(async (onProg) => {
+                            const r = await LS.setAllManagedLicenses(false, onProg);
+                            return { summary: `${r.updated} comptes collaborateurs désactivés. Le compte Administrateur reste actif.` };
+                        }, 'Désactivation globale')
+                    );
+                });
+
+                // Modale
+                document.getElementById('btnCancelModal').addEventListener('click', closeConfirmModal);
+                document.getElementById('confirmModal').addEventListener('click', (e) => {
+                    if (e.target.id === 'confirmModal') closeConfirmModal();
+                });
+                document.getElementById('btnConfirmModal').addEventListener('click', () => {
+                    const action = pendingModalAction;
+                    closeConfirmModal();
+                    if (typeof action === 'function') action();
+                });
+
+                // Mobile sidebar drawer
+                const sidebar = document.getElementById('mainSidebar');
+                const backdrop = document.getElementById('sidebarBackdrop');
+                const toggleDrawer = (open) => {
+                    sidebar.classList.toggle('mobile-open', open);
+                    backdrop.classList.toggle('open', open);
+                };
+                document.getElementById('btnMobileMenu').addEventListener('click', () => toggleDrawer(!sidebar.classList.contains('mobile-open')));
+                backdrop.addEventListener('click', () => toggleDrawer(false));
+            });
+        })();
+    </script>
+</body>
+</html>

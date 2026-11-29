@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdminFCI() {
+      return request.auth != null && (
+        request.auth.uid == 'Ma7nq1ZbgxQpGeLczBPEZApWRMr1' ||
+        (exists(/databases/$(database)/documents/utilisateurs/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/utilisateurs/$(request.auth.uid)).data.role == 'ADMIN' &&
+         get(/databases/$(database)/documents/utilisateurs/$(request.auth.uid)).data.actif == true)
+      );
+    }
+
+    // Collection des 40 licences collaborateurs (aucun mot de passe stocké)
+    match /access_licenses/{accountId} {
+      // Vérification unitaire du statut à la connexion et pendant la session
+      allow get: if true;
+      // Liste complète et actions Activer/Désactiver STRICTEMENT réservées à l'Administrateur authentifié
+      allow list, create, update, delete: if isAdminFCI();
+    }
+
+    // Collection utilisateurs existante : protégée et réservée à l'Administrateur
+    match /utilisateurs/{uid} {
+      allow read, write: if isAdminFCI();
+    }
+
+    // Tout le reste bloqué par défaut
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
