@@ -769,41 +769,38 @@
         }
         .tdb-cat-buttons-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-            gap: 9px;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 10px;
         }
         .tdb-blue-btn {
             border: 1.5px solid #004C99;
-            background: linear-gradient(135deg, #004C99 0%, #003366 100%);
+            background: linear-gradient(135deg, #0056B3 0%, #003366 100%);
             color: #FFFFFF;
             border-radius: 8px;
-            padding: 9px 12px;
+            padding: 10px 10px;
+            min-height: 60px;
             cursor: pointer;
             font-family: inherit;
-            text-align: left;
+            text-align: center;
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
             transition: all 0.18s ease;
-            box-shadow: 0 2px 5px rgba(0, 51, 102, 0.14);
+            box-shadow: 0 2px 6px rgba(0, 51, 102, 0.16);
         }
         .tdb-blue-btn:hover {
-            background: linear-gradient(135deg, #0369A1 0%, #004C99 100%);
+            background: linear-gradient(135deg, #0284C7 0%, #004C99 100%);
             transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(0, 76, 153, 0.25);
+            box-shadow: 0 4px 12px rgba(0, 76, 153, 0.28);
         }
-        .tdb-blue-btn .cat-kicker {
-            font-size: 0.65rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            color: rgba(255, 255, 255, 0.78);
-            display: flex;
-            align-items: center;
-            gap: 5px;
+        .tdb-blue-btn i {
+            font-size: 0.95rem;
+            color: #BAE6FD;
         }
         .tdb-blue-btn .cat-label {
-            font-size: 0.81rem;
+            font-size: 0.78rem;
             font-weight: 800;
             color: #FFFFFF;
             line-height: 1.25;
@@ -811,33 +808,31 @@
         .tdb-blue-btn.active {
             background: linear-gradient(135deg, #002244 0%, #003366 100%);
             border-color: var(--accent-gold);
-            box-shadow: 0 0 0 2.5px rgba(234, 170, 0, 0.45), 0 4px 12px rgba(0, 34, 68, 0.25);
+            box-shadow: 0 0 0 2.5px rgba(234, 170, 0, 0.55), 0 4px 12px rgba(0, 34, 68, 0.28);
         }
-        .tdb-blue-btn.active .cat-kicker {
+        .tdb-blue-btn.active i {
             color: var(--accent-gold);
         }
-        .tdb-all-btn {
-            border: 1.5px solid #004C99;
-            background: #EFF6FF;
-            color: var(--primary-blue);
-            border-radius: 7px;
-            padding: 6px 12px;
-            font-family: inherit;
-            font-size: 0.77rem;
-            font-weight: 800;
-            cursor: pointer;
+        .niveau-actif-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            transition: all 0.18s ease;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 7px;
+            background: var(--primary-blue);
+            color: #FFFFFF;
+            font-size: 0.84rem;
+            font-weight: 800;
+            border-left: 4px solid var(--accent-gold);
         }
-        .tdb-all-btn:hover {
-            background: #DBEAFE;
+        .niveau-actif-badge i {
+            color: var(--accent-gold);
         }
-        .tdb-all-btn.active {
-            background: var(--accent-gold);
-            border-color: #D99B00;
-            color: var(--dark-blue);
+        @media (max-width: 1360px) {
+            .tdb-cat-buttons-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+        @media (max-width: 860px) {
+            .tdb-cat-buttons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
         /* BANDEAU DE HIÉRARCHIE VISUELLE DES SECTIONS */
@@ -1020,19 +1015,12 @@
             </div>
         </header>
 
-        <!-- BARRE DE SELECTION DU NIVEAU & FILTRES DYNAMIQUES EN CASCADE -->
+        <!-- BARRE DE FILTRES DYNAMIQUES EN CASCADE (NIVEAU PILOTÉ DEPUIS LE MENU LATÉRAL) -->
         <section class="pilotage-panel">
             <div class="niveau-tabs-bar">
-                <div class="niveau-tabs no-print" role="tablist">
-                    <button type="button" class="niveau-tab" id="tabCentre" onclick="changerNiveau('CENTRE')">
-                        <i class="fa-solid fa-building"></i> Niveau Centre / Site
-                    </button>
-                    <button type="button" class="niveau-tab" id="tabRegional" onclick="changerNiveau('REGIONAL')">
-                        <i class="fa-solid fa-map-location-dot"></i> Niveau Régional
-                    </button>
-                    <button type="button" class="niveau-tab active" id="tabNational" onclick="changerNiveau('NATIONAL')">
-                        <i class="fa-solid fa-globe"></i> Niveau National
-                    </button>
+                <div class="niveau-actif-badge" id="niveauActifBadge">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>Analyse nationale</span>
                 </div>
 
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1124,22 +1112,17 @@
             </div>
         </section>
 
-        <!-- NAVIGATION THÉMATIQUE PAR BOUTONS BLEUS (CENTRE / RÉGION / NATIONAL) -->
+        <!-- NAVIGATION THÉMATIQUE : 7 BOUTONS BLEUS COMMUNS AUX 3 NIVEAUX -->
         <section class="tdb-category-panel no-print" id="tdbCategoryNavPanel" aria-label="Catégories d'analyse du Tableau de Bord">
             <div class="tdb-cat-header">
                 <div>
                     <div class="tdb-cat-title" id="tdbCatPanelTitle">
                         <i class="fa-solid fa-layer-group" style="color: var(--accent-gold);"></i>
-                        <span>Analyse nationale — Catégories d'indicateurs</span>
+                        <span>Analyse nationale</span>
                     </div>
-                    <div class="tdb-cat-subtitle" id="tdbCatPanelSubtitle">Cliquez sur un bouton bleu pour afficher directement la catégorie souhaitée ou affichez la vue complète.</div>
+                    <div class="tdb-cat-subtitle" id="tdbCatPanelSubtitle">Sélectionnez l'une des 7 thématiques ci-dessous pour afficher les tableaux, graphiques et indicateurs associés.</div>
                 </div>
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <span class="scope-indicator" id="tdbActiveCatBadge" style="font-size:0.74rem;">Vue active : Vue complète</span>
-                    <button type="button" class="tdb-all-btn active" id="btnTdbCatTout" onclick="selectionnerCategorieTDB('TOUT')">
-                        <i class="fa-solid fa-border-all"></i> Vue complète (Tout afficher)
-                    </button>
-                </div>
+                <span class="scope-indicator" id="tdbActiveCatBadge" style="font-size:0.74rem;">Catégorie active : Vue d'ensemble</span>
             </div>
             <div class="tdb-cat-buttons-grid" id="tdbCatButtonsContainer"></div>
         </section>
@@ -1769,7 +1752,7 @@
         const TOTAL_CENTRES_NATIONAL = LISTE_10_REGIONS.reduce((acc, r) => acc + REFERENTIEL_CENTRES_PAR_REGION[r].length, 0);
 
         let niveauActif = 'NATIONAL'; // 'CENTRE' | 'REGIONAL' | 'NATIONAL'
-        let categorieActiveTDB = 'TOUT'; // 'TOUT' | 'VUE' | 'ACTIVITE' | 'RESULTATS' | 'RISQUES' | 'RECOMMANDATIONS' | 'SUIVI' | 'COMPARAISON' | 'PERFORMANCE'
+        let categorieActiveTDB = 'VUE'; // 'VUE' | 'ACTIVITE' | 'RESULTATS' | 'RISQUES' | 'RECOMMANDATIONS' | 'SUIVI' | 'PERFORMANCE'
         let toutesLesDonnees = [];
         let toutesLesMissions = [];
         let toutesLesPlanifications = [];
@@ -2489,8 +2472,10 @@
             const tabNat = document.getElementById('tabNational');
             const sideNat = document.getElementById('sideNavNational');
             if (!isSiegeUser) {
-                tabNat.disabled = true;
-                tabNat.title = "Accès réservé à l'Espace Siège";
+                if (tabNat) {
+                    tabNat.disabled = true;
+                    tabNat.title = "Accès réservé à l'Espace Siège";
+                }
                 if (sideNat) {
                     sideNat.disabled = true;
                     sideNat.title = "Accès réservé à l'Espace Siège";
@@ -2499,8 +2484,10 @@
                     niveauActif = 'REGIONAL';
                 }
             } else {
-                tabNat.disabled = false;
-                tabNat.title = "";
+                if (tabNat) {
+                    tabNat.disabled = false;
+                    tabNat.title = "";
+                }
                 if (sideNat) {
                     sideNat.disabled = false;
                     sideNat.title = "";
@@ -2736,9 +2723,12 @@
         function appliquerEtatNiveau() {
             const isSiegeUser = estUtilisateurSiege();
             const regionsAutorisees = getRegionsAutoriseesUtilisateur();
-            document.getElementById('tabCentre').classList.toggle('active', niveauActif === 'CENTRE');
-            document.getElementById('tabRegional').classList.toggle('active', niveauActif === 'REGIONAL');
-            document.getElementById('tabNational').classList.toggle('active', niveauActif === 'NATIONAL');
+            const tabCentre = document.getElementById('tabCentre');
+            const tabRegional = document.getElementById('tabRegional');
+            const tabNational = document.getElementById('tabNational');
+            if (tabCentre) tabCentre.classList.toggle('active', niveauActif === 'CENTRE');
+            if (tabRegional) tabRegional.classList.toggle('active', niveauActif === 'REGIONAL');
+            if (tabNational) tabNational.classList.toggle('active', niveauActif === 'NATIONAL');
 
             const sideCentre = document.getElementById('sideNavCentre');
             const sideReg = document.getElementById('sideNavRegional');
@@ -2746,6 +2736,17 @@
             if (sideCentre) sideCentre.classList.toggle('active', niveauActif === 'CENTRE');
             if (sideReg) sideReg.classList.toggle('active', niveauActif === 'REGIONAL');
             if (sideNat) sideNat.classList.toggle('active', niveauActif === 'NATIONAL');
+
+            const niveauBadge = document.getElementById('niveauActifBadge');
+            if (niveauBadge) {
+                if (niveauActif === 'CENTRE') {
+                    niveauBadge.innerHTML = '<i class="fa-solid fa-building"></i> <span>Analyse par centre</span>';
+                } else if (niveauActif === 'REGIONAL') {
+                    niveauBadge.innerHTML = '<i class="fa-solid fa-map-location-dot"></i> <span>Analyse par région</span>';
+                } else {
+                    niveauBadge.innerHTML = '<i class="fa-solid fa-globe"></i> <span>Analyse nationale</span>';
+                }
+            }
 
             rendreNavigationCategoriesTDB();
 
@@ -5032,181 +5033,58 @@
         }
 
         // =========================================================================
-        // NAVIGATION PAR SOUS-ONGLETS LATÉRAUX & BOUTONS BLEUS THÉMATIQUES
+        // NAVIGATION PAR SOUS-ONGLETS LATÉRAUX & 7 BOUTONS BLEUS UNIFORMES
         // =========================================================================
+
+        const TDB_SEPT_BOUTONS_UNIFORMES = [
+            { id: 'VUE',             label: "Vue d'ensemble",            icon: 'fa-gauge-high' },
+            { id: 'ACTIVITE',        label: 'Activité du contrôle',      icon: 'fa-calendar-check' },
+            { id: 'RESULTATS',       label: 'Résultats du contrôle',     icon: 'fa-shield-check' },
+            { id: 'RISQUES',         label: 'Gestion des risques',       icon: 'fa-triangle-exclamation' },
+            { id: 'RECOMMANDATIONS', label: 'Suivi des recommandations', icon: 'fa-list-check' },
+            { id: 'SUIVI',           label: 'Suivi des améliorations',   icon: 'fa-arrow-trend-up' },
+            { id: 'PERFORMANCE',     label: 'Performance',               icon: 'fa-ranking-star' }
+        ];
 
         const TDB_CATEGORIES_CONFIG = {
             CENTRE: {
-                titre: 'Analyse par centre — Espaces thématiques',
-                sousTitre: 'Sélectionnez une catégorie (bouton bleu) pour afficher les indicateurs, tableaux et graphiques du centre sélectionné.',
-                categories: [
-                    {
-                        id: 'VUE',
-                        categorie: "Vue d'ensemble",
-                        label: 'Synthèse du centre',
-                        icon: 'fa-gauge-high',
-                        blocks: ['sec-kpis', 'sec-description', 'sec-benchmark', 'sec-alertes']
-                    },
-                    {
-                        id: 'ACTIVITE',
-                        categorie: 'Activité de contrôle',
-                        label: 'Contrôles réalisés',
-                        icon: 'fa-calendar-check',
-                        blocks: ['sec-kpis', 'sec-planif', 'sec-table-detail']
-                    },
-                    {
-                        id: 'RESULTATS',
-                        categorie: 'Résultats des contrôles',
-                        label: 'Taux de conformité',
-                        icon: 'fa-shield-check',
-                        blocks: ['sec-kpis', 'sec-chart-comparatif', 'sec-chart-evolution', 'sec-classement-principal', 'sec-mini-types']
-                    },
-                    {
-                        id: 'RISQUES',
-                        categorie: 'Gestion des risques',
-                        label: 'Cartographie des risques',
-                        icon: 'fa-triangle-exclamation',
-                        blocks: ['sec-alertes', 'sec-chart-processus', 'sec-mini-processus', 'sec-classement-principal']
-                    },
-                    {
-                        id: 'RECOMMANDATIONS',
-                        categorie: 'Suivi des recommandations',
-                        label: 'État des recommandations',
-                        icon: 'fa-list-check',
-                        blocks: ['sec-kpis', 'sec-chart-statuts', 'sec-table-detail']
-                    },
-                    {
-                        id: 'SUIVI',
-                        categorie: 'Suivi des améliorations',
-                        label: 'Évolution des taux de conformité',
-                        icon: 'fa-arrow-trend-up',
-                        blocks: ['sec-suivi', 'sec-chart-evolution', 'sec-description']
-                    },
-                    {
-                        id: 'PERFORMANCE',
-                        categorie: 'Performance',
-                        label: 'Indicateurs de performance',
-                        icon: 'fa-ranking-star',
-                        blocks: ['sec-kpis', 'sec-benchmark', 'sec-table-secondaire', 'sec-participation', 'sec-mini-types']
-                    }
-                ]
+                titre: 'Analyse par centre',
+                sousTitre: 'Sélectionnez l’une des 7 catégories bleues pour consulter les tableaux, graphiques et indicateurs du centre sélectionné.',
+                blocksByCat: {
+                    VUE:             ['sec-kpis', 'sec-description', 'sec-benchmark'],
+                    ACTIVITE:        ['sec-planif', 'sec-participation'],
+                    RESULTATS:       ['sec-chart-comparatif', 'sec-classement-principal', 'sec-mini-types', 'sec-table-detail'],
+                    RISQUES:         ['sec-alertes', 'sec-chart-processus', 'sec-mini-processus'],
+                    RECOMMANDATIONS: ['sec-chart-statuts', 'sec-table-detail'],
+                    SUIVI:           ['sec-suivi', 'sec-chart-evolution'],
+                    PERFORMANCE:     ['sec-benchmark', 'sec-table-secondaire', 'sec-participation']
+                }
             },
             REGIONAL: {
-                titre: 'Analyse par région — Espaces thématiques',
-                sousTitre: 'Sélectionnez une catégorie (bouton bleu) pour analyser les centres et indicateurs de la région sélectionnée.',
-                categories: [
-                    {
-                        id: 'VUE',
-                        categorie: "Vue d'ensemble",
-                        label: 'Synthèse régionale',
-                        icon: 'fa-gauge-high',
-                        blocks: ['sec-kpis', 'sec-description', 'sec-benchmark', 'sec-alertes']
-                    },
-                    {
-                        id: 'ACTIVITE',
-                        categorie: 'Activité de contrôle',
-                        label: 'Contrôles par centre',
-                        icon: 'fa-calendar-check',
-                        blocks: ['sec-kpis', 'sec-planif', 'sec-chart-couverture', 'sec-table-couverture', 'sec-table-detail']
-                    },
-                    {
-                        id: 'RESULTATS',
-                        categorie: 'Résultats des contrôles',
-                        label: 'Taux de conformité régional',
-                        icon: 'fa-shield-check',
-                        blocks: ['sec-kpis', 'sec-chart-comparatif', 'sec-chart-evolution', 'sec-classement-principal', 'sec-mini-types']
-                    },
-                    {
-                        id: 'RISQUES',
-                        categorie: 'Gestion des risques',
-                        label: 'Risques par centre',
-                        icon: 'fa-triangle-exclamation',
-                        blocks: ['sec-alertes', 'sec-chart-processus', 'sec-mini-processus', 'sec-classement-principal']
-                    },
-                    {
-                        id: 'RECOMMANDATIONS',
-                        categorie: 'Suivi des recommandations',
-                        label: 'État des recommandations',
-                        icon: 'fa-list-check',
-                        blocks: ['sec-kpis', 'sec-chart-statuts', 'sec-table-detail']
-                    },
-                    {
-                        id: 'SUIVI',
-                        categorie: 'Suivi des améliorations',
-                        label: 'Évolution des taux de conformité',
-                        icon: 'fa-arrow-trend-up',
-                        blocks: ['sec-suivi', 'sec-chart-evolution', 'sec-description']
-                    },
-                    {
-                        id: 'COMPARAISON',
-                        categorie: 'Comparaison',
-                        label: 'Comparaison des centres',
-                        icon: 'fa-scale-balanced',
-                        blocks: ['sec-benchmark', 'sec-chart-comparatif', 'sec-chart-class-reg', 'sec-chart-class-centre', 'sec-classement-principal', 'sec-table-secondaire', 'sec-participation']
-                    }
-                ]
+                titre: 'Analyse par région',
+                sousTitre: 'Sélectionnez l’une des 7 catégories bleues pour consulter les tableaux, graphiques et indicateurs de la région sélectionnée.',
+                blocksByCat: {
+                    VUE:             ['sec-kpis', 'sec-description', 'sec-benchmark'],
+                    ACTIVITE:        ['sec-planif', 'sec-chart-couverture', 'sec-table-couverture', 'sec-participation'],
+                    RESULTATS:       ['sec-chart-comparatif', 'sec-classement-principal', 'sec-mini-types', 'sec-table-detail'],
+                    RISQUES:         ['sec-alertes', 'sec-chart-processus', 'sec-mini-processus'],
+                    RECOMMANDATIONS: ['sec-chart-statuts', 'sec-table-detail'],
+                    SUIVI:           ['sec-suivi', 'sec-chart-evolution'],
+                    PERFORMANCE:     ['sec-benchmark', 'sec-chart-class-reg', 'sec-chart-class-centre', 'sec-table-secondaire', 'sec-participation']
+                }
             },
             NATIONAL: {
-                titre: 'Analyse nationale — Espaces thématiques',
-                sousTitre: 'Sélectionnez une catégorie (bouton bleu) pour explorer les données consolidées de l’ensemble des régions et centres.',
-                categories: [
-                    {
-                        id: 'VUE',
-                        categorie: "Vue d'ensemble",
-                        label: 'Tableau de bord national',
-                        icon: 'fa-globe',
-                        blocks: ['sec-kpis', 'sec-description', 'sec-benchmark', 'sec-alertes']
-                    },
-                    {
-                        id: 'ACTIVITE',
-                        categorie: 'Activité de contrôle',
-                        label: 'Activité nationale des contrôles',
-                        icon: 'fa-calendar-check',
-                        blocks: ['sec-kpis', 'sec-planif', 'sec-chart-couverture', 'sec-table-couverture', 'sec-table-detail']
-                    },
-                    {
-                        id: 'RESULTATS',
-                        categorie: 'Résultats des contrôles',
-                        label: 'Taux de conformité national',
-                        icon: 'fa-shield-check',
-                        blocks: ['sec-kpis', 'sec-chart-comparatif', 'sec-chart-evolution', 'sec-classement-principal', 'sec-mini-types']
-                    },
-                    {
-                        id: 'RISQUES',
-                        categorie: 'Gestion des risques',
-                        label: 'Cartographie nationale des risques',
-                        icon: 'fa-triangle-exclamation',
-                        blocks: ['sec-alertes', 'sec-chart-processus', 'sec-mini-processus', 'sec-classement-principal']
-                    },
-                    {
-                        id: 'RECOMMANDATIONS',
-                        categorie: 'Suivi des recommandations',
-                        label: 'Situation nationale des recommandations',
-                        icon: 'fa-list-check',
-                        blocks: ['sec-kpis', 'sec-chart-statuts', 'sec-table-detail']
-                    },
-                    {
-                        id: 'SUIVI',
-                        categorie: 'Suivi des améliorations',
-                        label: 'Évolution nationale des résultats',
-                        icon: 'fa-arrow-trend-up',
-                        blocks: ['sec-suivi', 'sec-chart-evolution', 'sec-description']
-                    },
-                    {
-                        id: 'COMPARAISON',
-                        categorie: 'Comparaison',
-                        label: 'Comparaison des régions',
-                        icon: 'fa-scale-balanced',
-                        blocks: ['sec-benchmark', 'sec-chart-comparatif', 'sec-chart-class-reg', 'sec-chart-class-centre', 'sec-classement-principal', 'sec-table-secondaire']
-                    },
-                    {
-                        id: 'PERFORMANCE',
-                        categorie: 'Performance',
-                        label: 'Indicateurs de performance nationale',
-                        icon: 'fa-ranking-star',
-                        blocks: ['sec-kpis', 'sec-benchmark', 'sec-participation', 'sec-mini-types', 'sec-mini-processus']
-                    }
-                ]
+                titre: 'Analyse nationale',
+                sousTitre: 'Sélectionnez l’une des 7 catégories bleues pour consulter les tableaux, graphiques et indicateurs consolidés au niveau national.',
+                blocksByCat: {
+                    VUE:             ['sec-kpis', 'sec-description', 'sec-benchmark'],
+                    ACTIVITE:        ['sec-planif', 'sec-chart-couverture', 'sec-table-couverture', 'sec-participation'],
+                    RESULTATS:       ['sec-chart-comparatif', 'sec-classement-principal', 'sec-mini-types', 'sec-table-detail'],
+                    RISQUES:         ['sec-alertes', 'sec-chart-processus', 'sec-mini-processus'],
+                    RECOMMANDATIONS: ['sec-chart-statuts', 'sec-table-detail'],
+                    SUIVI:           ['sec-suivi', 'sec-chart-evolution'],
+                    PERFORMANCE:     ['sec-benchmark', 'sec-chart-class-reg', 'sec-chart-class-centre', 'sec-table-secondaire', 'sec-participation']
+                }
             }
         };
 
@@ -5224,9 +5102,9 @@
             const container = document.getElementById('tdbCatButtonsContainer');
             if (!container) return;
 
-            const validIds = new Set(cfg.categories.map(c => c.id));
-            if (categorieActiveTDB !== 'TOUT' && !validIds.has(categorieActiveTDB)) {
-                categorieActiveTDB = 'TOUT';
+            const validIds = new Set(TDB_SEPT_BOUTONS_UNIFORMES.map(c => c.id));
+            if (!validIds.has(categorieActiveTDB)) {
+                categorieActiveTDB = 'VUE';
             }
 
             if (titleEl) {
@@ -5236,52 +5114,46 @@
                 subEl.textContent = cfg.sousTitre;
             }
 
-            container.innerHTML = cfg.categories.map(cat => `
+            container.innerHTML = TDB_SEPT_BOUTONS_UNIFORMES.map(cat => `
                 <button type="button"
                     class="tdb-blue-btn ${categorieActiveTDB === cat.id ? 'active' : ''}"
                     data-cat="${cat.id}"
                     onclick="selectionnerCategorieTDB('${cat.id}')">
-                    <span class="cat-kicker"><i class="fa-solid ${cat.icon}"></i> ${escapeHTML(cat.categorie)}</span>
+                    <i class="fa-solid ${cat.icon}"></i>
                     <span class="cat-label">${escapeHTML(cat.label)}</span>
                 </button>
             `).join('');
 
-            const btnTout = document.getElementById('btnTdbCatTout');
-            if (btnTout) btnTout.classList.toggle('active', categorieActiveTDB === 'TOUT');
-
             const badgeEl = document.getElementById('tdbActiveCatBadge');
             if (badgeEl) {
-                if (categorieActiveTDB === 'TOUT') {
-                    badgeEl.textContent = 'Vue active : Vue complète (toutes catégories)';
-                } else {
-                    const activeObj = cfg.categories.find(c => c.id === categorieActiveTDB);
-                    badgeEl.textContent = activeObj ? `Vue active : ${activeObj.label}` : 'Vue active : Vue complète';
-                }
+                const activeObj = TDB_SEPT_BOUTONS_UNIFORMES.find(c => c.id === categorieActiveTDB);
+                badgeEl.textContent = activeObj ? `Catégorie active : ${activeObj.label}` : "Catégorie active : Vue d'ensemble";
             }
         }
 
         function selectionnerCategorieTDB(catId) {
-            categorieActiveTDB = catId || 'TOUT';
+            categorieActiveTDB = catId || 'VUE';
             rendreNavigationCategoriesTDB();
             appliquerVisibiliteCategorieTDB();
         }
 
         function appliquerVisibiliteCategorieTDB() {
             const cfg = TDB_CATEGORIES_CONFIG[niveauActif] || TDB_CATEGORIES_CONFIG.NATIONAL;
-            const isAll = (categorieActiveTDB === 'TOUT');
-            const activeObj = isAll ? null : cfg.categories.find(c => c.id === categorieActiveTDB);
-            const allowed = activeObj ? new Set(activeObj.blocks) : null;
+            const blocksList = (cfg.blocksByCat && cfg.blocksByCat[categorieActiveTDB])
+                ? cfg.blocksByCat[categorieActiveTDB]
+                : cfg.blocksByCat.VUE;
+            const allowed = new Set(blocksList);
 
-            // Visibilité des blocs individuels
+            // Visibilité stricte des blocs de la catégorie sélectionnée
             document.querySelectorAll('[data-tdb-block]').forEach(el => {
                 const blockId = el.getAttribute('data-tdb-block');
-                const show = isAll || (allowed && allowed.has(blockId));
+                const show = allowed.has(blockId);
                 el.classList.toggle('tdb-cat-hidden', !show);
             });
 
-            // Diviseurs hiérarchiques : visibles uniquement en Vue complète
+            // Diviseurs hiérarchiques masqués en mode focus par catégorie
             document.querySelectorAll('[data-tdb-divider]').forEach(div => {
-                div.classList.toggle('tdb-cat-hidden', !isAll);
+                div.classList.add('tdb-cat-hidden');
             });
 
             // Conteneurs composites : masquer si 0 enfant visible, passer en 1 colonne si 1 seul enfant visible
