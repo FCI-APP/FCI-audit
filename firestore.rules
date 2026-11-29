@@ -4,7 +4,7 @@ service cloud.firestore {
 
     function isAdminFCI() {
       return request.auth != null && (
-        request.auth.uid == 'Ma7nq1ZbgxQpGeLczBPEZApWRMr1' ||
+        request.auth.uid in ['Ma7nq1ZbgxQpGeLczBPEZApWRMr1', 'p0EWIjwjCSMdROeJayVMpaF1Tf92'] ||
         (exists(/databases/$(database)/documents/utilisateurs/$(request.auth.uid)) &&
          get(/databases/$(database)/documents/utilisateurs/$(request.auth.uid)).data.role == 'ADMIN' &&
          get(/databases/$(database)/documents/utilisateurs/$(request.auth.uid)).data.actif == true)

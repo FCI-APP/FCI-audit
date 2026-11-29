@@ -432,6 +432,7 @@
         appId: "1:270808708:web:cf9ed710bb843ada7534d1"
     };
     const FIREBASE_ADMIN_UID = 'Ma7nq1ZbgxQpGeLczBPEZApWRMr1';
+    const FIREBASE_ADMIN_UIDS = ['Ma7nq1ZbgxQpGeLczBPEZApWRMr1', 'p0EWIjwjCSMdROeJayVMpaF1Tf92'];
     const LICENSE_COLLECTION = 'access_licenses';
     const DEFAULT_COLLAB_ACTIVE = false;
     const FIREBASE_ADMIN_SESSION_KEY = 'fci_firebase_admin_session_v1';
@@ -666,7 +667,7 @@
             }
 
             // Vérification stricte de l'identité Administrateur (UID ou document utilisateurs/{uid})
-            let isAuthorizedAdmin = data.localId === FIREBASE_ADMIN_UID;
+            let isAuthorizedAdmin = FIREBASE_ADMIN_UIDS.includes(data.localId);
             if (!isAuthorizedAdmin && data.localId && data.idToken) {
                 try {
                     const checkDocResp = await fetchWithTimeout(
@@ -719,7 +720,11 @@
             });
             if (resp.status === 401 || resp.status === 403) {
                 clearFirebaseAdminSession();
-                throw new Error("Autorisation Firebase expirée ou refusée. Veuillez déverrouiller à nouveau.");
+                throw new Error(
+                    resp.status === 403
+                        ? "Accès refusé par les Règles Firestore (403 PERMISSION_DENIED sur access_licenses). Vérifiez que les Règles Firestore contenant votre UID sont bien publiées dans Firebase → Firestore → Règles."
+                        : "Session Firebase expirée (401). Veuillez déverrouiller à nouveau."
+                );
             }
             if (!resp.ok) {
                 throw new Error(`Erreur Firestore (${resp.status}) lors de la lecture des licences.`);
