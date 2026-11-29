@@ -13,8 +13,8 @@
 
     window.FCIGuideData = {
         meta: {
-            version: '1.0',
-            dateMiseAJour: '28 novembre 2026',
+            version: '1.1',
+            dateMiseAJour: '29 novembre 2026',
             application: 'Fiche de Contrôle Intelligente (FCI) v1.0',
             organisme: 'Direction Contrôle Générale — Division Contrôle Permanent · Barid Al-Maghrib',
             nbComptes: 41
@@ -91,7 +91,7 @@
                     titre: 'Analyse & Pilotage (TDB)',
                     icone: 'fa-chart-line',
                     couleur: '#B45309',
-                    description: 'La Feuille 6 (TDB) consolide les indicateurs de conformité pondérés, la clôture, la couverture territoriale (10 régions, 135 centres), la participation des contrôleurs et les alertes automatiques (< 75 %).'
+                    description: 'La Feuille 6 (TDB) est pilotée depuis 3 sous-onglets permanents du menu latéral (Analyse par centre, Analyse par région, Analyse nationale) et organisée en 7 catégories bleues uniformes, incluant le tableau « Suivi des améliorations » (TC avant / TC après / Variation / Sens de l’évolution), la couverture territoriale (10 régions, 135 centres), la participation et les alertes (< 75 %).'
                 }
             ],
             avantagesValeurAjoutee: {
@@ -115,8 +115,8 @@
                             texte: 'Permet d’affecter n’importe lequel des 34 contrôleurs régionaux ou 5 Chefs de service sur n’importe quelle région, avec suivi en temps réel de l’état d’avancement (Planifiée, En cours, Réalisée / Clôturée).'
                         },
                         {
-                            cle: 'Pilotage décisionnel et détection proactive',
-                            texte: 'Calcule automatiquement le Taux de Conformité pondéré (ΣOK / ΣÉchantillon × 100), déclenche jusqu’à 4 alertes prioritaires sous le seuil de 75 %, compare les 3 niveaux (Centre / Régional / National), mesure la participation des contrôleurs et génère un classeur Excel consolidé (6 à 7 onglets).'
+                            cle: 'Pilotage décisionnel et mesure de l’efficacité des suivis',
+                            texte: 'Organise le TDB en 3 niveaux latéraux et 7 catégories bleues uniformes : TC pondéré (ΣOK / ΣÉchantillon × 100), alertes prioritaires (< 75 %), tableau « Suivi des améliorations » (TC avant / TC après / Variation / Amélioration-Dégradation-Stable), participation des contrôleurs et export Excel consolidé (7 à 8 onglets).'
                         },
                         {
                             cle: 'Centralisation unifiée et archivage pérenne',
@@ -139,8 +139,8 @@
                             texte: 'Permet de lancer des contrôles directs régionaux (Feuille 2) et d’évaluer chaque PC avec calcul instantané des KO, du Taux de Conformité %, des KPI et de l’avis global du centre, éliminant les erreurs manuelles de calcul.'
                         },
                         {
-                            cle: 'Historisation claire entre correction et suivi',
-                            texte: 'Offre un traitement PC par PC permettant de distinguer simplement une correction (« Modifier ») d’un contrôle de suivi ultérieur (« Suivi »), qui conserve intacte la ligne initiale.'
+                            cle: 'Historisation claire et mesure des améliorations après suivi',
+                            texte: 'Offre un traitement PC par PC distinguant une correction (« Modifier ») d’un suivi (« Suivi »), puis mesure automatiquement l’impact des actions correctives dans le tableau « Suivi des améliorations » du TDB (TC avant, TC après, Variation et Sens de l’évolution).'
                         },
                         {
                             cle: 'Cloisonnement sécurisé et visibilité interrégionale',
@@ -148,7 +148,7 @@
                         },
                         {
                             cle: 'Suivi et pilotage local autonome',
-                            texte: 'Donne à chaque contrôleur sa Base de Données filtrable sur 8 axes (exports Excel et PDF) ainsi qu’un Tableau de Bord aux niveaux Régional et Centre / Site pour suivre la clôture des constats et la couverture des agences.'
+                            texte: 'Donne à chaque contrôleur sa Base de Données filtrable sur 8 axes (exports Excel et PDF) ainsi qu’un Tableau de Bord structuré en 7 catégories bleues aux niveaux « Analyse par région » et « Analyse par centre ».'
                         }
                     ]
                 },
@@ -173,7 +173,7 @@
                 { fonction: 'Feuille 3 : Fiche de Contrôle (FC) — Missions diffusées & onglets processus', admin: 'Saisie / Modif BDD globale', directeur: 'Saisie / Modif BDD globale', chef: 'Saisie / Modif BDD globale', controleur: 'Auto-préchargement missions Siège + onglets processus + BDD régionale' },
                 { fonction: 'Feuille 4 : Workflow FV 2 étapes & lancement vérification', admin: 'Étape 1 & 2 + Lecture Directeur', directeur: 'Étape 1 & 2 + Espace Directeur complet', chef: 'Étape 1 & 2 (ses campagnes)', controleur: 'Notifications lancement + Tableau suivi + Saisie' },
                 { fonction: 'Feuille 5 : Base de Données (BDD)', admin: 'Globale (Siège + 10 régions)', directeur: 'Globale (Siège + 10 régions)', chef: 'Globale (Siège + 10 régions)', controleur: 'Sa région + missions interrégionales (Siège masqué)' },
-                { fonction: 'Feuille 6 : Tableau de Bord (TDB) — Niveau National', admin: 'Actif (défaut)', directeur: 'Actif (défaut)', chef: 'Actif (défaut)', controleur: 'Désactivé (Niveau Régional & Centre uniquement)' },
+                { fonction: 'Feuille 6 : Tableau de Bord (TDB) — Sous-onglet « Analyse nationale »', admin: 'Actif (défaut)', directeur: 'Actif (défaut)', chef: 'Actif (défaut)', controleur: 'Verrouillé (Analyse par région & Analyse par centre uniquement)' },
                 { fonction: 'Feuille 7 : Guide d’utilisation', admin: 'Accès universel (lecture seule)', directeur: 'Accès universel (lecture seule)', chef: 'Accès universel (lecture seule)', controleur: 'Accès universel (lecture seule)' },
                 { fonction: 'Portée des boutons « Vider » sur les feuilles opérationnelles', admin: 'Suppression physique globale (41 comptes)', directeur: 'Masquage isolé à son compte uniquement', chef: 'Masquage isolé à son compte uniquement', controleur: 'Masquage isolé à son compte uniquement' }
             ],
@@ -213,7 +213,7 @@
                     actions: [
                         'Vérifiez en Feuille 2 (Planification) ou en Feuille 3 (Fiche de Contrôle) si le Siège vous a diffusé des missions de contrôle : elles apparaissent automatiquement dans « Mes Missions Planifiées & Diffusées par le Siège ».',
                         'Consultez en Feuille 4 (Vérification Encaisses) la bannière de notifications et votre tableau de suivi pour repérer toute vérification d’encaisses lancée par le Siège.',
-                        'Pour suivre vos résultats et vos constats déjà archivés, ouvrez la Feuille 5 (BDD) et la Feuille 6 (TDB — onglets Niveau Régional et Niveau Centre / Site).'
+                        'Pour suivre vos résultats et vos améliorations après suivi, ouvrez la Feuille 5 (BDD) et la Feuille 6 (TDB — sous-onglets « Analyse par région » et « Analyse par centre » dans le menu latéral, puis les 7 boutons bleus).'
                     ]
                 },
                 CHEF_SERVICE: {
@@ -231,7 +231,7 @@
                     actions: [
                         'Vérifiez les compteurs de campagnes en attente de validation en Feuille 2 (FC) et en Feuille 4 (FV).',
                         'Ajustez si besoin en ligne les centres, contrôleurs ou dates, puis cliquez sur « Valider la planification » et « Notifier les collaborateurs ».',
-                        'Ouvrez la Feuille 6 (TDB — Niveau National actif par défaut) pour suivre le taux de conformité pondéré, les alertes (< 75 %) et la couverture des 10 régions.'
+                        'Ouvrez la Feuille 6 (TDB — sous-onglet « Analyse nationale » actif par défaut dans le menu latéral) et explorez les 7 catégories bleues, dont « Suivi des améliorations » et « Gestion des risques ».'
                     ]
                 },
                 ADMIN: {
@@ -256,7 +256,7 @@
                 { num: '3', nom: 'Fiche de Contrôle (FC)', fichier: 'FicheControle.html', profils: ['ALL'], desc: 'Saisie terrain des constats FC point par point, calcul des taux de conformité, archivage, modification, suivi et suppression.' },
                 { num: '4', nom: 'Fiche Vérification Encaisses', fichier: 'FicheEncaisses.html', profils: ['ALL'], desc: 'Workflow Siège 2 étapes FV + exécution terrain des vérifications d’encaisses (Encaisses.json), archivage, modification et suivi.' },
                 { num: '5', nom: 'Base de Données (BDD)', fichier: 'BDD.html', profils: ['ALL'], desc: 'Consultation unifiée de tous les constats FC & FV accessibles, filtrage 8 axes, exports Excel/PDF/JSON et synchronisation GitHub.' },
-                { num: '6', nom: 'Tableau de Bord / Analyse & Pilotage', fichier: 'TDB.html', profils: ['ALL'], desc: 'Pilotage multi-niveaux (Centre, Régional, National pour Siège), KPI, alertes, graphiques, couverture territoriale et participation.' },
+                { num: '6', nom: 'Tableau de Bord / Analyse & Pilotage', fichier: 'TDB.html', profils: ['ALL'], desc: 'Pilotage permanent via 3 sous-onglets latéraux (Analyse par centre, Analyse par région, Analyse nationale pour Siège) et 7 catégories bleues uniformes incluant le « Suivi des améliorations ».' },
                 { num: '7', nom: 'Guide d’utilisation', fichier: 'GuideUtilisation.html', profils: ['ALL'], desc: 'Manuel interactif en consultation seule, disponible dans les 41 comptes sans restriction de profil ni de licence.' }
             ],
             badgesLegende: [
@@ -796,20 +796,19 @@
                 fichier: 'TDB.html',
                 icone: 'fa-chart-line',
                 profils: ['ALL'],
-                badgeAcces: 'Tous profils (National = Siège seul)',
+                badgeAcces: 'Tous profils (Analyse nationale = Siège seul)',
                 badgeClass: 'badge-prof-all',
-                objectif: 'Fournir un pilotage décisionnel multi-niveaux (Centre / Site, Régional, National) consolidant les performances de conformité (FC & FV), la clôture, l’avancement des planifications, la couverture territoriale des 135 centres sur 10 régions, la participation des contrôleurs et les alertes automatiques sous le seuil de 75 %.',
+                objectif: 'Fournir un pilotage décisionnel ergonomique structuré autour de 3 sous-onglets permanents dans le menu latéral (Analyse par centre, Analyse par région, Analyse nationale) et de 7 boutons bleus thématiques identiques dans les trois espaces, consolidant la conformité (FC & FV), la planification, la couverture (10 régions / 135 centres), la participation, les alertes (< 75 %) et le tableau spécifique « Suivi des améliorations » (TC avant / TC après / Variation / Sens de l’évolution).',
                 utilisateurs: [
-                    { profil: 'Siège (Admin, Directeur, Chefs de service)', droits: 'Accès aux 3 niveaux (Niveau National actif par défaut), visibilité complète Siège + 10 régions, badge Rang National, export Excel complet (colonne Espace incluse) et export JSON complet.' },
-                    { profil: 'Contrôleur Régional', droits: 'L’onglet « Niveau National » est désactivé ; la page s’ouvre automatiquement sur « Niveau Régional ». Le filtre Région est verrouillé sur sa région d’affectation (ou limité à ses régions en cas de missions interrégionales). Données internes Siège strictement masquées.' }
+                    { profil: 'Siège (Admin, Directeur, Chefs de service)', droits: 'Accès aux 3 sous-onglets latéraux (« Analyse nationale » actif par défaut), visibilité complète Siège + 10 régions, badge Rang National, export Excel complet (7 à 8 onglets incluant colonne Espace et 8_Suivi_Ameliorations) et export JSON complet.' },
+                    { profil: 'Contrôleur Régional', droits: 'Le sous-onglet latéral « Analyse nationale » est verrouillé ; la page s’ouvre automatiquement sur « Analyse par région » et donne accès à « Analyse par centre ». Le filtre Région est verrouillé sur sa région d’affectation (ou limité à ses régions en cas de missions interrégionales). Données internes Siège strictement masquées.' }
                 ],
                 interfaceZones: [
-                    { zone: 'Barre de pilotage (3 onglets + 10 filtres globaux)', desc: 'Onglets Centre / Site, Régional, National (Siège seul), indicateur de périmètre, bouton Réinitialiser et 10 filtres croisés.' },
-                    { zone: '5 cartes KPI & Descriptions analytiques', desc: 'Volume (FC/FV), Taux de Conformité Pondéré, Taux de Clôture, Anomalies (KO), et Évolution / Taux de Couverture + synthèse textuelle auto-générée.' },
-                    { zone: 'Synthèse Consolidée Planification FC & FV', desc: '5 filtres dédiés, 4 mini-KPI, 2 barres d’avancement séparées (FC vs FV) et tableau consolidé 9 colonnes.' },
-                    { zone: 'Benchmark 3 niveaux & Détection d’Alertes', desc: 'Comparaison Sélection vs Moyenne Régionale vs Moyenne Nationale/Référence + jusqu’à 4 alertes automatiques (seuil TC < 75 %).' },
-                    { zone: '4 Graphiques principaux + Section Couverture & Classements', desc: 'Chart.js : Comparatif TC, Processus/PC, Statuts (doughnut), Évolution TC & KO (bi-axe). En Régional/National uniquement : Graphique Couverture, Classement Régions, Top 12 Centres et Tableau nominal de Couverture (avec 3 filtres propres par défaut sur l’année civile en cours).' },
-                    { zone: 'Tableaux détaillés (Classement, Participation, Croisé, Constats)', desc: 'Classement & Évolution, Analyse de la Participation des Contrôleurs, Synthèse par Type & Top 6 Processus sensibles, et Table détaillée des constats (14 colonnes).' }
+                    { zone: 'Menu latéral permanent (3 sous-onglets sous « 6. Analyse & Pilotage »)', desc: 'Affiche en permanence « Analyse par centre », « Analyse par région » et « Analyse nationale » (verrouillé pour les contrôleurs), permettant de changer de niveau à tout moment sans quitter la vue.' },
+                    { zone: 'Barre de filtres en cascade (10 filtres + badge niveau actif)', desc: 'Indique le niveau actif sélectionné dans le menu latéral, le périmètre courant, le bouton « Réinitialiser » et les 10 filtres croisés (les boutons de niveau en doublon ont été retirés de la zone centrale).' },
+                    { zone: 'Espace de navigation thématique (7 boutons bleus uniformes)', desc: 'Présente exclusivement 7 boutons bleus homogènes identiques dans les 3 niveaux : « Vue d’ensemble », « Activité du contrôle », « Résultats du contrôle », « Gestion des risques », « Suivi des recommandations », « Suivi des améliorations » et « Performance ». Chaque clic affiche uniquement les tableaux, graphiques et indicateurs de sa catégorie.' },
+                    { zone: 'Tableau « Suivi des Améliorations » (catégorie Suivi des améliorations)', desc: 'Mesure automatiquement l’efficacité des suivis FC & FV (TC avant, TC après, Variation du TC = TC après − TC avant, Sens de l’évolution : 🟢 Amélioration / 🔴 Dégradation / 🟡 Stable), accompagné de 4 mini-KPI, 4 filtres dédiés et du graphique d’évolution chronologique.' },
+                    { zone: 'Répartition des indicateurs, graphiques et tableaux par bouton bleu', desc: 'Vue d’ensemble : 5 KPI, description analytique et benchmark 3 niveaux · Activité du contrôle : planification FC/FV, couverture (Région/National) et participation · Résultats du contrôle : graphique comparatif TC, classement principal, synthèse par type et détail des constats · Gestion des risques : alertes (< 75 %), graphique processus et Top 6 sensibles · Suivi des recommandations : graphique statuts et table détaillée · Suivi des améliorations : tableau avant/après et courbe d’évolution · Performance : benchmark, classements régions/centres (Région/National), tableau secondaire et participation.' }
                 ],
                 illustration: {
                     code: 'CAP-06',
@@ -817,47 +816,61 @@
                     imageSrc: '',
                     layoutType: 'tdb',
                     markers: [
-                        { num: 1, x: 75, y: 11, label: 'Actions d’export & Actualiser', detail: 'Télécharger Excel (6 à 7 onglets), Imprimer PDF (A4 paysage), Actualiser, Exporter JSON (prudence sur Vider TDB).' },
-                        { num: 2, x: 45, y: 26, label: 'Onglets 3 niveaux & 10 filtres globaux', detail: 'Centre / Site, Régional, National (verrouillé pour les contrôleurs) + filtres en cascade.' },
-                        { num: 3, x: 50, y: 42, label: '5 KPI clés & Synthèse Planification FC/FV', detail: 'TC pondéré = ΣOK / ΣEch × 100, Taux clôture, KO, Couverture et avancement des missions planifiées.' },
-                        { num: 4, x: 50, y: 63, label: 'Alertes (< 75 %) & Graphiques Chart.js', detail: 'Comparatif, Processus, Statuts, Évolution chronologique et Classements.' },
-                        { num: 5, x: 50, y: 84, label: 'Couverture territoriale (filtres dédiés) & Participation', detail: 'Liste nominale des centres contrôlés (FC), vérifiés (FV) et non contrôlés + participation des contrôleurs.' }
+                        { num: 1, x: 76, y: 11, label: 'Actions d’export & Actualiser', detail: 'Télécharger Excel (7 à 8 onglets dont 8_Suivi_Ameliorations), Imprimer PDF (A4 paysage), Actualiser, Exporter JSON (prudence sur Vider TDB).' },
+                        { num: 2, x: 32, y: 27, label: 'Menu latéral (3 sous-onglets) & 10 filtres globaux', detail: 'Pilotage du niveau depuis le menu latéral permanent (Centre / Région / National) + badge niveau actif et 10 filtres croisés.' },
+                        { num: 3, x: 50, y: 46, label: '7 boutons bleus thématiques uniformes', detail: 'Vue d’ensemble, Activité, Résultats, Risques, Recommandations, Suivi des améliorations et Performance — identiques aux 3 niveaux.' },
+                        { num: 4, x: 50, y: 66, label: 'Tableau « Suivi des améliorations » (TC avant / après)', detail: 'Calcule Variation du TC = TC après − TC avant et affiche Amélioration, Dégradation ou Stable avec 4 mini-KPI et 4 filtres dédiés.' },
+                        { num: 5, x: 50, y: 86, label: 'Graphiques Chart.js, Couverture & Tableaux de la catégorie active', detail: 'Affiche uniquement les indicateurs, graphiques et classements correspondant au bouton bleu sélectionné.' }
                     ]
                 },
                 boutons: [
-                    { nom: 'Niveau Centre / Site · Niveau Régional · Niveau National', zone: 'Barre de pilotage', profils: ['ALL'], conditions: 'Niveau National réservé au Siège', effet: 'Adapte les filtres actifs, les KPI, les graphiques, la section Couverture (masquée en Centre) et les colonnes des tableaux.' },
-                    { nom: 'Réinitialiser (Barre globale)', zone: 'Barre de pilotage', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Remet tous les filtres globaux, planification et couverture à leurs valeurs par défaut (en conservant le verrouillage région si contrôleur mono-région).' },
-                    { nom: 'Réinitialiser (Synthèse Planification)', zone: 'Section Planification', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Remet les 5 filtres propres de la synthèse planification sur « Tous ».' },
-                    { nom: 'Année en cours', zone: 'Section Couverture', profils: ['ALL'], conditions: 'Niveaux Régional & National uniquement', effet: 'Réinitialise les filtres de couverture sur du 01/01 au 31/12 de l’année en cours et tous types.' },
-                    { nom: 'Télécharger Excel', zone: 'En-tête', profils: ['ALL'], conditions: 'Bibliothèque SheetJS chargée', effet: 'Génère un classeur multi-onglets (FCI_Analyse_Pilotage_<NIVEAU>_<DATE>.xlsx) de 6 à 7 feuilles (KPIs, Classements, Couverture, Participation, Détail, Planifications).' },
-                    { nom: 'Imprimer PDF', zone: 'En-tête', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Ouvre l’impression navigateur mise en page en format A4 paysage.' },
+                    { nom: 'Analyse par centre · Analyse par région · Analyse nationale', zone: 'Menu latéral permanent (sous 6. Analyse & Pilotage)', profils: ['ALL'], conditions: 'Analyse nationale réservée au Siège', effet: 'Bascule instantanément le périmètre et les filtres (Région/Centre), met à jour le badge de niveau actif et recalcule les données pour les 7 catégories bleues.' },
+                    { nom: '7 boutons bleus : Vue d’ensemble · Activité du contrôle · Résultats du contrôle · Gestion des risques · Suivi des recommandations · Suivi des améliorations · Performance', zone: 'Espace thématique central', profils: ['ALL'], conditions: 'Toujours actifs (communs aux 3 niveaux)', effet: 'Affiche strictement les tableaux, graphiques et indicateurs de la catégorie sélectionnée et redimensionne automatiquement les graphiques Chart.js.' },
+                    { nom: 'Réinitialiser (Barre globale)', zone: 'Barre de filtres', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Remet tous les filtres globaux, planification, couverture et suivi des améliorations à leurs valeurs par défaut (en conservant le verrouillage région si contrôleur mono-région).' },
+                    { nom: 'Réinitialiser (Suivi des Améliorations)', zone: 'Tableau Suivi des Améliorations', profils: ['ALL'], conditions: 'Catégorie Suivi des améliorations', effet: 'Remet les 4 filtres propres du tableau de suivi (Sens, Processus, Source FC/FV, Tri) sur leurs valeurs par défaut.' },
+                    { nom: 'Réinitialiser (Synthèse Planification)', zone: 'Catégorie Activité du contrôle', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Remet les 5 filtres propres de la synthèse planification sur « Tous ».' },
+                    { nom: 'Année en cours', zone: 'Section Couverture (Activité du contrôle)', profils: ['ALL'], conditions: 'Analyse par région & Analyse nationale uniquement', effet: 'Réinitialise les filtres de couverture sur du 01/01 au 31/12 de l’année en cours et tous types.' },
+                    { nom: 'Télécharger Excel', zone: 'En-tête', profils: ['ALL'], conditions: 'Bibliothèque SheetJS chargée', effet: 'Génère un classeur multi-onglets (FCI_Analyse_Pilotage_<NIVEAU>_<DATE>.xlsx) de 7 à 8 feuilles : KPIs, Classements, Couverture, Participation, Détail, Planifications et 8_Suivi_Ameliorations.' },
+                    { nom: 'Imprimer PDF', zone: 'En-tête', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Ouvre l’impression navigateur en format A4 paysage (inclut l’ensemble des sections du rapport).' },
                     { nom: 'Exporter (JSON)', zone: 'En-tête', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Exporte la base JSON accessible (complet Siège ou 4 collections Régional).' },
                     { nom: 'Actualiser', zone: 'En-tête', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Recharge entièrement la page et ses données.' },
                     { nom: 'Vider TDB', zone: 'En-tête', profils: ['ALL'], conditions: 'Confirmation obligatoire', effet: 'ATTENTION CRITIQUE : ce bouton appelle le vidage global ALL de la BDD (suppression définitive 41 comptes en Admin, ou masquage sur TOUTES les feuilles en non-Admin) et ne se limite pas à l’affichage du TDB.' }
                 ],
                 champs: [
-                    { nom: '10 filtres globaux en cascade', type: '10 listes déroulantes', obligatoire: 'Facultatif', valeurs: 'Région, Centre/Site (actif en Centre uniquement), Date début, Date fin, Type, Processus, Contrôle, PC, Statut, Contrôleur', regles: 'Comme en BDD, « Date début » seule filtre la date exacte. Ces filtres n’affectent pas les sections autonomes Planification (sauf Région/Centre) ni Couverture.' },
+                    { nom: '10 filtres globaux en cascade', type: '10 listes déroulantes', obligatoire: 'Facultatif', valeurs: 'Région, Centre/Site (actif en Analyse par centre uniquement), Date début, Date fin, Type, Processus, Contrôle, PC, Statut, Contrôleur', regles: 'Comme en BDD, « Date début » seule filtre la date exacte. Pilotent l’ensemble des 7 catégories bleues.' },
+                    { nom: '4 filtres dédiés « Suivi des Améliorations »', type: '4 listes déroulantes', obligatoire: 'Facultatif', valeurs: 'Sens de l’évolution (Tous / Amélioration / Dégradation / Stable), Processus, Source (FC & FV / FC / FV), Tri (Meilleure amélioration / Plus forte dégradation / Date récente / Région-Centre)', regles: 'Affinent et classent uniquement le tableau comparatif avant/après suivi.' },
                     { nom: '5 filtres Synthèse Planification', type: '5 listes déroulantes', obligatoire: 'Facultatif', valeurs: 'Région, Centre/Site, Contrôleur, Nature (FC / FV), État (En cours / Clôturé)', regles: 'Pilotent uniquement les 4 mini-KPI, les 2 barres FC/FV et le tableau de planification.' },
                     { nom: '3 filtres dédiés Couverture', type: '2 Dates + 1 Liste', obligatoire: 'Facultatif (défaut année en cours)', valeurs: 'Date début (01/01), Date fin (31/12), Type (Tous / Thématique / Systématique / Vérification)', regles: 'Pilotent uniquement le graphique et le tableau nominal de couverture (10 régions / 135 centres).' },
-                    { nom: 'Formules de calcul clés', type: 'Indicateurs calculés', obligatoire: 'Automatique', valeurs: 'TC pondéré = (ΣOK / ΣEch) × 100 ; Clôture = (Clôturés / Total) × 100 ; Évolution = TC dernière date − TC dates antérieures ; Alerte si TC < 75 %', regles: 'Criticité : Critique (TC < 60 ou KO ≥ 10), Élevé (TC < 80 ou KO ≥ 5), Modéré (TC < 95), Faible (TC ≥ 95 et KO < 5).' }
+                    { nom: 'Formules de calcul clés (dont Suivi des Améliorations)', type: 'Indicateurs calculés', obligatoire: 'Automatique', valeurs: 'TC pondéré = (ΣOK / ΣEch) × 100 ; Clôture = (Clôturés / Total) × 100 ; Variation du TC = TC après − TC avant (> 0 Amélioration, < 0 Dégradation, = 0 Stable) ; Alerte si TC < 75 %', regles: 'Criticité : Critique (TC < 60 ou KO ≥ 10), Élevé (TC < 80 ou KO ≥ 5), Modéré (TC < 95), Faible (TC ≥ 95 et KO < 5).' }
                 ],
                 procedures: [
                     {
-                        titre: 'Analyser les performances et exporter un reporting Excel/PDF',
+                        titre: 'Analyser les performances via les 3 niveaux latéraux et les 7 boutons bleus',
                         profils: ['ALL'],
                         etapes: [
-                            'Choisissez le niveau d’analyse souhaité (Centre / Site, Régional, ou National pour le Siège).',
-                            'Affinez les filtres (période Date début + Date fin, Région, Centre, Processus ou Type de contrôle).',
-                            'Consultez les 5 KPI, les alertes automatiques (< 75 %), le benchmark, les graphiques et le tableau de couverture.',
-                            'Cliquez sur « Télécharger Excel » (classeur 6 à 7 onglets) ou « Imprimer PDF » (A4 paysage).'
+                            'Dans le menu latéral permanent (sous « 6. Analyse & Pilotage »), cliquez sur « Analyse par centre », « Analyse par région » ou « Analyse nationale » (Siège seul).',
+                            'Affinez si nécessaire vos critères dans les 10 filtres globaux (Région, Centre, Période, Type, Processus, Contrôleur).',
+                            'Cliquez sur l’un des 7 boutons bleus thématiques (« Vue d’ensemble », « Activité du contrôle », « Résultats du contrôle », « Gestion des risques », « Suivi des recommandations », « Suivi des améliorations », « Performance ») pour afficher uniquement les indicateurs, graphiques et tableaux associés.',
+                            'Cliquez sur « Télécharger Excel » (classeur 7 à 8 onglets) ou « Imprimer PDF » (A4 paysage).'
                         ],
-                        resultat: 'Vous obtenez un rapport consolidé chiffré prêt pour diffusion ou comité de pilotage.'
+                        resultat: 'Navigation fluide sans doublon et rapport consolidé chiffré prêt pour diffusion ou comité de pilotage.'
+                    },
+                    {
+                        titre: 'Mesurer l’efficacité des actions correctives dans « Suivi des améliorations »',
+                        profils: ['ALL'],
+                        etapes: [
+                            'Sélectionnez le niveau souhaité dans le menu latéral (Centre, Région ou National) puis cliquez sur le bouton bleu « Suivi des améliorations ».',
+                            'Consultez les 4 mini-KPI (Suivis comparés, Variation moyenne, Améliorations, Dégradations, Stables) et le tableau 9 colonnes (TC avant, TC après, Variation du TC et Sens de l’évolution).',
+                            'Utilisez les 4 filtres dédiés (ex. Sens de l’évolution = « Dégradation » ou Tri = « Meilleure amélioration ») pour cibler les priorités.'
+                        ],
+                        resultat: 'Identification immédiate des points de contrôle améliorés, dégradés ou stables après suivi, avec export disponible dans l’onglet Excel 8_Suivi_Ameliorations.'
                     }
                 ],
                 erreursPrecautions: [
-                    { type: 'precaution', titre: 'AVERTISSEMENT IMPORTANT : ne pas utiliser « Vider TDB » pour effacer les filtres', detail: 'Malgré son infobulle, le bouton « Vider TDB » déclenche un vidage/masquage complet de toute la base de données (y compris BDD et Planification).', solution: 'Pour remettre les filtres du Tableau de Bord à zéro, utilisez exclusivement le bouton « Réinitialiser » situé dans la barre de pilotage.' },
-                    { type: 'limite', titre: 'Écart possible entre la carte KPI Couverture et le Tableau de Couverture', detail: 'La 5e carte KPI applique les 10 filtres globaux, tandis que le Tableau et le Graphique de Couverture utilisent leurs 3 filtres autonomes (initialisés sur l’année civile en cours).', solution: 'Alignez les dates entre la barre globale et la barre Couverture si vous souhaitez comparer les deux valeurs sur la même période.' },
-                    { type: 'limite', titre: 'Pas de drill-down au clic sur les graphiques', detail: 'Cliquer sur une barre ou un secteur ne change pas de niveau automatiquement.', solution: 'Utilisez les 3 onglets de niveau et les listes Région / Centre pour descendre au niveau détaillé.' },
+                    { type: 'precaution', titre: 'AVERTISSEMENT IMPORTANT : ne pas utiliser « Vider TDB » pour effacer les filtres', detail: 'Malgré son infobulle, le bouton « Vider TDB » déclenche un vidage/masquage complet de toute la base de données (y compris BDD et Planification).', solution: 'Pour remettre les filtres du Tableau de Bord à zéro, utilisez exclusivement le bouton « Réinitialiser » situé dans la barre de filtres.' },
+                    { type: 'limite', titre: 'Tableau « Suivi des améliorations » vide', detail: 'Une ligne comparative apparaît uniquement lorsqu’un constat initial a fait l’objet d’un enregistrement via le bouton « Suivi » en Feuille 3 (FC) ou Feuille 4 (FV) sur le même point de contrôle.', solution: 'Utilisez toujours « Suivi » (et non « Modifier ») lorsque vous réalisez un contrôle de suivi ultérieur afin d’alimenter automatiquement la comparaison avant/après.' },
+                    { type: 'limite', titre: 'Écart possible entre la carte KPI Couverture et le Tableau de Couverture', detail: 'La 5e carte KPI (Vue d’ensemble) applique les 10 filtres globaux, tandis que le Tableau et le Graphique de Couverture (Activité du contrôle) utilisent leurs 3 filtres autonomes (année civile en cours).', solution: 'Alignez les dates entre la barre globale et la barre Couverture si vous souhaitez comparer les deux valeurs sur la même période.' },
+                    { type: 'limite', titre: 'Pas de drill-down au clic sur les graphiques', detail: 'Cliquer sur une barre ou un secteur ne change pas de niveau automatiquement.', solution: 'Utilisez les 3 sous-onglets du menu latéral permanent (« Analyse par centre », « Analyse par région », « Analyse nationale ») et les 7 boutons bleus.' },
                     { type: 'erreur', titre: 'Alerte « La bibliothèque Excel (SheetJS) n’est pas chargée. »', detail: 'Connexion Internet absente empêchant le chargement du CDN SheetJS.', solution: 'Vérifiez votre accès réseau puis cliquez sur « Actualiser » avant de relancer l’export Excel.' }
                 ]
             }
@@ -878,7 +891,7 @@
                     { num: 2, feuille: 'Feuille 2 — Planification', acteur: 'Directeur (directeur-001)', action: 'Contrôlez ou ajustez les affectations dans l’Espace Directeur, cliquez sur « Valider la planification » puis sur « Notifier les collaborateurs ».', resultat: 'Campagne VALIDEE et notification officielle reçue par les 7 comptes Siège.' },
                     { num: 3, feuille: 'Feuille 2 — Planification', acteur: 'Chef de service auteur (ou Directeur/Admin)', action: 'Ouvrez l’onglet « 2 — Diffusion de la planification validée » et cliquez sur « Diffuser les missions ».', resultat: 'Chaque contrôleur désigné reçoit sa mission individuellement (statut DIFFUSEE).' },
                     { num: 4, feuille: 'Feuille 3 — Fiche de Contrôle', acteur: 'Contrôleur désigné', action: 'Ouvrez la mission (préchargée automatiquement ou via « Exécuter FC »), saisissez chaque PC (Pop, Ech, OK, Statut, Constat, Recommandation) puis cliquez sur « Archiver » PC par PC.', resultat: 'Constats enregistrés en BDD et retirés un à un de la fiche.' },
-                    { num: 5, feuille: 'Feuilles 5 & 6 — BDD & TDB', acteur: 'Contrôleur & Siège', action: 'Vérifiez les constats dans la BDD (Feuille 5) et analysez les indicateurs dans le TDB (Feuille 6).', resultat: 'Taux de conformité, clôture, couverture et participation mis à jour automatiquement.' }
+                    { num: 5, feuille: 'Feuilles 5 & 6 — BDD & TDB', acteur: 'Contrôleur & Siège', action: 'Vérifiez les constats dans la BDD (Feuille 5) et analysez les indicateurs dans le TDB (Feuille 6) via les 3 sous-onglets latéraux et les 7 boutons bleus.', resultat: 'Taux de conformité, clôture, couverture, participation et suivi des améliorations mis à jour automatiquement.' }
                 ]
             },
             {
@@ -915,7 +928,7 @@
                 etapes: [
                     { num: 1, feuille: 'Feuille 3 (FC) ou Feuille 4 (FV)', acteur: 'Tous profils autorisés', action: 'Dans « Espace Modification / Suivi & Suppression (Source BDD) », filtrez précisément par Date, Région, Site et Processus puis cliquez sur « Charger depuis BDD ».', resultat: 'Le ou les constats recherchés s’affichent dans la fiche avec le statut « Chargé depuis BDD ».' },
                     { num: 2, feuille: 'Feuille 3 (FC) ou Feuille 4 (FV)', acteur: 'Tous profils autorisés', action: 'Modifiez les champs concernés (date, statut, chiffres ou texte) jusqu’à voir le badge « Modifié (Prêt pour Modifier ou Suivi) ».', resultat: 'Modification détectée par la fiche.' },
-                    { num: 3, feuille: 'Feuille 3 (FC) ou Feuille 4 (FV)', acteur: 'Tous profils autorisés', action: 'Cliquez sur « Modifier » pour corriger la ligne initiale en place (tag Modifié), OU cliquez sur « Suivi » pour conserver la ligne initiale intacte et créer une nouvelle ligne de suivi datée (tag Suivi).', resultat: 'Mise à jour immédiate en BDD et retrait du PC de la fiche.' }
+                    { num: 3, feuille: 'Feuille 3 (FC) ou Feuille 4 (FV)', acteur: 'Tous profils autorisés', action: 'Cliquez sur « Modifier » pour corriger la ligne initiale en place (tag Modifié), OU cliquez sur « Suivi » pour conserver la ligne initiale intacte et créer une nouvelle ligne de suivi datée (tag Suivi).', resultat: 'Mise à jour immédiate en BDD, retrait du PC de la fiche, et comparaison automatique avant/après disponible dans la catégorie « Suivi des améliorations » du TDB (cas Suivi).' }
                 ]
             },
             {
@@ -935,11 +948,11 @@
                 code: 'Parcours F',
                 titre: 'Produire un reporting décisionnel depuis le Tableau de Bord',
                 profils: ['ALL'],
-                resume: 'Filtrer le TDB par niveau, contrôler la couverture territoriale et exporter le classeur Excel consolidé.',
+                resume: 'Piloter le TDB depuis les 3 sous-onglets latéraux et les 7 boutons bleus, analyser les suivis d’amélioration et exporter le classeur Excel consolidé.',
                 etapes: [
-                    { num: 1, feuille: 'Feuille 6 — TDB', acteur: 'Tous profils', action: 'Sélectionnez l’onglet de niveau adapté (Centre / Site, Régional, ou National pour le Siège) puis appliquez vos filtres de période, région, processus ou type.', resultat: 'KPIs, alertes, graphiques et tableaux se recalculent instantanément.' },
-                    { num: 2, feuille: 'Feuille 6 — TDB', acteur: 'Tous profils', action: 'En Régional/National, vérifiez les 3 filtres dédiés de la section Couverture (par défaut année civile en cours) pour identifier les centres non encore contrôlés.', resultat: 'Liste nominale des centres contrôlés (FC), vérifiés (FV) et non touchés.' },
-                    { num: 3, feuille: 'Feuille 6 — TDB', acteur: 'Tous profils', action: 'Cliquez sur « Télécharger Excel » pour obtenir le rapport multi-onglets ou sur « Imprimer PDF » (format A4 paysage).', resultat: 'Fichier .xlsx (6 à 7 onglets) ou impression PDF prête à diffuser.' }
+                    { num: 1, feuille: 'Feuille 6 — TDB', acteur: 'Tous profils', action: 'Dans le menu latéral permanent (sous « 6. Analyse & Pilotage »), cliquez sur « Analyse par centre », « Analyse par région » ou « Analyse nationale » (Siège seul), puis appliquez vos filtres globaux.', resultat: 'Le périmètre actif, les indicateurs et les 7 catégories bleues se mettent à jour instantanément.' },
+                    { num: 2, feuille: 'Feuille 6 — TDB', acteur: 'Tous profils', action: 'Parcourez les 7 boutons bleus selon votre besoin : « Vue d’ensemble » (KPI), « Activité du contrôle » (Planification & Couverture), « Résultats du contrôle », « Gestion des risques » (Alertes < 75 %), « Suivi des recommandations », « Suivi des améliorations » (TC avant/après) et « Performance ».', resultat: 'Affichage ciblé et clair de chaque thématique sans surcharge visuelle.' },
+                    { num: 3, feuille: 'Feuille 6 — TDB', acteur: 'Tous profils', action: 'Cliquez sur « Télécharger Excel » pour obtenir le rapport multi-onglets ou sur « Imprimer PDF » (format A4 paysage).', resultat: 'Fichier .xlsx (7 à 8 onglets incluant 8_Suivi_Ameliorations) ou impression PDF prête à diffuser.' }
                 ]
             }
         ],
@@ -957,8 +970,8 @@
             {
                 cat: 'Accès & Profils',
                 profils: ['CONTROLEUR'],
-                q: 'Pourquoi l’onglet « Niveau National » est-il grisé dans le Tableau de Bord (TDB) ?',
-                r: 'L’analyse nationale consolidée sur les 10 régions est réservée aux 7 comptes de l’Espace Siège. En tant que Contrôleur Régional, vous accédez aux onglets « Niveau Régional » (ouvert par défaut) et « Niveau Centre / Site » sur votre périmètre autorisé.'
+                q: 'Pourquoi le sous-onglet « Analyse nationale » est-il grisé dans le menu latéral du Tableau de Bord (TDB) ?',
+                r: 'L’analyse nationale consolidée sur les 10 régions est réservée aux 7 comptes de l’Espace Siège. En tant que Contrôleur Régional, vous accédez depuis le menu latéral permanent aux sous-onglets « Analyse par région » (ouvert par défaut) et « Analyse par centre », avec les 7 mêmes catégories bleues sur votre périmètre autorisé.'
             },
             {
                 cat: 'Accès & Profils',
@@ -970,7 +983,7 @@
                 cat: 'Saisie FC & FV',
                 profils: ['ALL'],
                 q: 'Quelle est la différence entre « Archiver », « Modifier » et « Suivi » sur un Point de Contrôle ?',
-                r: '« Archiver » enregistre un nouveau constat (ou sauvegarde un PC) dans la BDD. « Modifier » met à jour sur place un constat déjà archivé (chargé depuis la BDD) en ajoutant le badge « Modifié ». « Suivi » conserve la ligne initiale intacte dans la BDD et crée une NOUVELLE ligne distincte datée (badge « Suivi ») pour tracer l’évolution dans le temps.'
+                r: '« Archiver » enregistre un nouveau constat (ou sauvegarde un PC) dans la BDD. « Modifier » met à jour sur place un constat déjà archivé (chargé depuis la BDD) en ajoutant le badge « Modifié ». « Suivi » conserve la ligne initiale intacte dans la BDD et crée une NOUVELLE ligne distincte datée (badge « Suivi ») pour tracer l’évolution dans le temps et alimenter le tableau « Suivi des améliorations » du TDB.'
             },
             {
                 cat: 'Saisie FC & FV',
@@ -1023,6 +1036,12 @@
             {
                 cat: 'TDB & Indicateurs',
                 profils: ['ALL'],
+                q: 'Comment fonctionne le tableau « Suivi des améliorations » dans le Tableau de Bord ?',
+                r: 'Accessible via le bouton bleu « Suivi des améliorations » dans les 3 niveaux (Centre, Région, National), il compare automatiquement chaque constat enregistré via le bouton « Suivi » (FC ou FV) avec son taux de conformité initial (TC avant). Il calcule Variation du TC = TC après − TC avant et affiche immédiatement le « Sens de l’évolution » : 🟢 Amélioration (positif), 🔴 Dégradation (négatif) ou 🟡 Stable (nul).'
+            },
+            {
+                cat: 'TDB & Indicateurs',
+                profils: ['ALL'],
                 q: 'Comment est calculé le Taux de Conformité Pondéré dans le TDB ?',
                 r: 'Il est calculé par la formule (Somme des OK ÷ Somme des Échantillons) × 100 sur les constats filtrés (et par la moyenne simple des taux individuels si la somme des échantillons vaut 0).'
             },
@@ -1030,7 +1049,7 @@
                 cat: 'TDB & Indicateurs',
                 profils: ['ALL'],
                 q: 'Pourquoi le Taux de Couverture de la carte KPI 5 diffère-t-il parfois du Tableau de Couverture ?',
-                r: 'La 5e carte KPI reflète les 10 filtres globaux du haut de page, alors que la section Couverture (graphique et tableau nominal) possède ses 3 propres filtres (initialisés sur l’année civile en cours).'
+                r: 'La 5e carte KPI (bouton bleu « Vue d’ensemble ») reflète les 10 filtres globaux du haut de page, alors que la section Couverture (bouton bleu « Activité du contrôle ») possède ses 3 propres filtres (initialisés sur l’année civile en cours).'
             },
             {
                 cat: 'Sécurité & Données',

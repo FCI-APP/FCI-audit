@@ -11,7 +11,7 @@
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Données structurées du Guide (indépendantes de la BDD métier — consultation seule) -->
-    <script src="guide-data.js?v=20261128-guide2"></script>
+    <script src="guide-data.js?v=20261129-tdb"></script>
 
     <style>
         :root {
@@ -466,6 +466,7 @@
                     <div class="header-badges">
                         <span class="h-pill h-pill-gold"><i class="fa-solid fa-users"></i> Commun aux 41 comptes (Accès universel)</span>
                         <span class="h-pill h-pill-readonly"><i class="fa-solid fa-lock"></i> Consultation seule · Zéro modification BDD</span>
+                        <span class="h-pill" id="guideVersionPill"><i class="fa-solid fa-clock-rotate-left"></i> Guide v1.1</span>
                         <span class="h-pill" id="connectedProfilePill"><i class="fa-solid fa-user-check"></i> Chargement du profil...</span>
                     </div>
                 </div>
@@ -720,17 +721,25 @@
                 }
                 return `
                     <div class="schematic-canvas">
-                        <div class="sch-bar"><span>Feuille 6 : Analyse &amp; Pilotage (TDB)</span><span>[Excel 6-7 onglets] [PDF A4] [Actualiser] [JSON]</span></div>
-                        <div class="sch-box sch-box-info">Onglets : [Centre / Site] [Régional] [National (Siège)] + 10 Filtres globaux + [Réinitialiser]</div>
+                        <div class="sch-bar"><span>Feuille 6 : Analyse &amp; Pilotage (TDB)</span><span>[Excel 7-8 onglets] [PDF A4] [Actualiser] [JSON]</span></div>
                         <div class="sch-row">
-                            <div class="sch-box sch-box-green">5 KPI (Volume, TC Pondéré, Clôture, KO, Couverture)</div>
-                            <div class="sch-box sch-box-accent">Synthèse Planification FC/FV (5 filtres propres)</div>
+                            <div class="sch-box sch-box-info">Menu latéral permanent : [Analyse par centre] [Analyse par région] [Analyse nationale (Siège)]</div>
+                            <div class="sch-box">Badge niveau actif + 10 Filtres globaux + [Réinitialiser]</div>
                         </div>
-                        <div class="sch-row">
-                            <div class="sch-box">Benchmark 3 niveaux + Alertes (&lt; 75 %)</div>
-                            <div class="sch-box">4 Graphiques Chart.js + Classements</div>
+                        <div class="sch-box" style="background:#EFF6FF;border-color:#004C99;">
+                            <strong>7 boutons bleus uniformes (communs aux 3 niveaux) :</strong>
+                            <div style="margin-top:4px;">
+                                <span class="sch-tag" style="background:#003366;color:#FFF;">Vue d'ensemble</span>
+                                <span class="sch-tag" style="background:#004C99;color:#FFF;">Activité du contrôle</span>
+                                <span class="sch-tag" style="background:#004C99;color:#FFF;">Résultats du contrôle</span>
+                                <span class="sch-tag" style="background:#004C99;color:#FFF;">Gestion des risques</span>
+                                <span class="sch-tag" style="background:#004C99;color:#FFF;">Suivi des recommandations</span>
+                                <span class="sch-tag" style="background:#004C99;color:#FFF;">Suivi des améliorations</span>
+                                <span class="sch-tag" style="background:#004C99;color:#FFF;">Performance</span>
+                            </div>
                         </div>
-                        <div class="sch-box">Section Couverture (3 filtres année en cours) + Participation Contrôleurs + Table détaillée</div>
+                        <div class="sch-box sch-box-green">Tableau « Suivi des améliorations » : Région | Centre | Processus | Contrôle | PC | TC avant | TC après | Variation | Sens (Amélioration / Dégradation / Stable)</div>
+                        <div class="sch-box">KPI, Planification, Couverture, Alertes (&lt; 75 %), Graphiques Chart.js &amp; Classements affichés selon le bouton bleu actif</div>
                     </div>`;
             }
 
@@ -1518,6 +1527,11 @@
                 currentUser = (window.FCIAuth && typeof window.FCIAuth.getCurrentUser === 'function')
                     ? window.FCIAuth.getCurrentUser()
                     : null;
+
+                const verPill = document.getElementById('guideVersionPill');
+                if (verPill && DATA.meta) {
+                    verPill.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> Guide v${esc(DATA.meta.version)} · MàJ ${esc(DATA.meta.dateMiseAJour)}`;
+                }
 
                 const pill = document.getElementById('connectedProfilePill');
                 if (currentUser) {
