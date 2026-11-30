@@ -2659,6 +2659,75 @@
         return docs.sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || ''))).slice(0, 50);
     }
 
+    /**
+     * Vide proprement l'ensemble des données de test affichées dans l'onglet
+     * « 2. Sauvegarde & Restauration BDD » (collections métier Firestore, masques individuels,
+     * points de sauvegarde snapshots, journal d'audit et caches locaux) afin de livrer une
+     * version vierge et à jour à l'administration.
+     * Préserve intégralement les 40 comptes Firebase Auth, les profils utilisateurs et les 40 licences.
+     */
+    async function viderDonneesTestSauvegardeRestauration() {
+        if (!isAdminUser()) {
+            throw new Error("Opération refusée : vidage réservé exclusivement à l'administrateur.");
+        }
+        const token = await getActiveFirebaseIdToken();
+        if (!token) {
+            throw new Error("Jeton Administrateur Firebase requis pour vider les données cloud.");
+        }
+
+        const deleteEntireCollection = async (fsCol) => {
+            const docs = await fsListCollectionAll(fsCol, token);
+            let deleted = 0;
+            for (const d of docs) {
+                const docId = d && d.__fsDocId ? d.__fsDocId : '';
+                if (!docId) continue;
+                const resp = await fetch(`${getFirestoreBaseUrl()}/${fsCol}/${encodeURIComponent(docId)}`, {
+                    method: 'DELETE',
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (resp.ok || resp.status === 404) {
+                    deleted++;
+                } else {
+                    throw new Error(`Échec de suppression dans ${fsCol} (${resp.status}).`);
+                }
+            }
+            return deleted;
+        };
+
+        let deletedBusiness = 0;
+        for (const fsCol of Object.values(FS_COLLECTIONS)) {
+            deletedBusiness += await deleteEntireCollection(fsCol);
+        }
+        const deletedMasks = await deleteEntireCollection(FS_USER_HIDDEN_COL);
+        const deletedBackups = await deleteEntireCollection(FS_BACKUPS_COL);
+        const deletedLogs = await deleteEntireCollection(FS_AUDIT_LOGS_COL);
+
+        // Réinitialiser intégralement le cache local (IndexedDB + localStorage + brouillons de planification)
+        const emptyDb = getDefaultSchema();
+        emptyDb.lastSync = new Date().toISOString();
+        memoryRawDb = emptyDb;
+        await idbSet(IDB_RECORD_KEY, emptyDb).catch(() => {});
+        persistRawDatabase(emptyDb, true);
+
+        try {
+            localStorage.removeItem('fci_planification_pc');
+            localStorage.removeItem('fci_planification_active');
+            localStorage.removeItem('fci_selected_points');
+            localStorage.removeItem('fci_current_mission');
+        } catch (e) {}
+
+        window.dispatchEvent(new CustomEvent('fci-db-synced', { detail: getDB() }));
+
+        return {
+            success: true,
+            deletedBusiness,
+            deletedMasks,
+            deletedBackups,
+            deletedLogs,
+            totalDeleted: deletedBusiness + deletedMasks + deletedBackups + deletedLogs
+        };
+    }
+
     window.FCIDatabase = {
         ready: readyPromise,
         init: () => hydraterDepuisIndexedDB(false),
@@ -2704,6 +2773,7 @@
         restaurerDonneesUtilisateur,
         telechargerBackupUtilisateur,
         listerJournalAudit,
+        viderDonneesTestSauvegardeRestauration,
         canAccessRecord: canAccess,
         canAccessPlanification: canAccessPlan
     };

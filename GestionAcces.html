@@ -6,7 +6,7 @@
     <title>FCI v1.0 - Feuille 8 : Gestion des accès &amp; Administration</title>
     <!-- Protection stricte Administrateur uniquement (redirection immédiate pour tout non-admin) -->
     <script src="fci-auth.js?v=20261130-cloud"></script>
-    <script src="fci-db-manager.js?v=20261130-cloud2"></script>
+    <script src="fci-db-manager.js?v=20261130-cloud3"></script>
     <!-- SheetJS pour exports Excel (sauvegardes individuelles & fiche confidentielle provisionnement) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- FontAwesome v6.4.0 -->
@@ -771,6 +771,9 @@
                         </button>
                         <button type="button" class="btn btn-outline" id="btnReloadBackups">
                             <i class="fa-solid fa-rotate"></i> Actualiser la liste
+                        </button>
+                        <button type="button" class="btn btn-danger" id="btnViderTabBackups" title="Vider toutes les données de test, points de sauvegarde, masques et journal d'audit pour livrer une base vierge à l'administration">
+                            <i class="fa-solid fa-trash-can"></i> Vider
                         </button>
                     </div>
                 </div>
@@ -1598,6 +1601,43 @@
                 });
 
                 document.getElementById('btnReloadBackups').addEventListener('click', () => loadBackupsTab());
+
+                document.getElementById('btnViderTabBackups').addEventListener('click', () => {
+                    if (!isFirebaseUnlocked()) {
+                        setInlineAlert('backupUserAlert', 'error', "Veuillez d'abord déverrouiller la session Administrateur Firebase.");
+                        return;
+                    }
+                    openConfirmModal(
+                        'Vider les données de test de l’onglet Sauvegarde & Restauration ?',
+                        "Cette action supprime définitivement toutes les données métier de test (missions, constats FC/FV, planifications, campagnes, notifications), les masques « Vider », les points de sauvegarde (snapshots) et le journal d'audit afin de préparer une version vierge et à jour pour l'administration.\n\nLes 40 comptes Firebase Auth, leurs licences d'accès et le compte Administrateur restent intacts.",
+                        'btn-danger',
+                        'Vider tout maintenant',
+                        async () => {
+                            const btn = document.getElementById('btnViderTabBackups');
+                            const orig = btn.innerHTML;
+                            btn.disabled = true;
+                            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Vidage...';
+                            setInlineAlert('backupUserAlert', '', '');
+                            try {
+                                const res = await DB.viderDonneesTestSauvegardeRestauration();
+                                await loadBackupsTab();
+                                setInlineAlert(
+                                    'backupUserAlert',
+                                    'success',
+                                    `Page et base de données vidées avec succès (${res.deletedBusiness} donnée(s) métier, ${res.deletedBackups} snapshot(s), ${res.deletedMasks} masque(s), ${res.deletedLogs} entrée(s) d'audit supprimés). Les 40 comptes et licences sont préservés.`
+                                );
+                                showToast('Données de test, sauvegardes et journal d’audit vidés. La version est vierge et prête.', 'success');
+                            } catch (err) {
+                                const msg = err?.message || 'Erreur lors du vidage des données de test.';
+                                setInlineAlert('backupUserAlert', 'error', msg);
+                                showToast(msg, 'error');
+                            } finally {
+                                btn.disabled = false;
+                                btn.innerHTML = orig;
+                            }
+                        }
+                    );
+                });
 
                 document.getElementById('snapshotsTableBody').addEventListener('click', async (e) => {
                     const btnDl = e.target.closest('.btn-dl-snap');
