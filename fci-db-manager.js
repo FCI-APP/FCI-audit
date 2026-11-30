@@ -548,16 +548,32 @@
 
         const fullRawDb = readRawDatabase();
         const allCols = ['missions', 'constatsControle', 'constatsEncaisses', 'planifications', 'campagnesPlanification', 'notifications'];
+        const removedByCol = {};
+        const hiddenByCol = {};
         let countAffected = 0;
 
         if (admin) {
-            // Administrateur : suppression globale sur tous les comptes (Siège + Régions)
+            // Administrateur : snapshot de sécurité automatique + suppression globale (Siège + Régions)
+            const snapshotBeforeWipe = JSON.parse(JSON.stringify(fullRawDb));
             allCols.forEach(colName => {
                 const list = Array.isArray(fullRawDb[colName]) ? fullRawDb[colName] : [];
-                const kept = list.filter(item => !matchScopeForVider(colName, item, scope));
-                countAffected += (list.length - kept.length);
+                const removed = [];
+                const kept = [];
+                list.forEach(item => {
+                    if (matchScopeForVider(colName, item, scope)) {
+                        removed.push(item);
+                    } else {
+                        kept.push(item);
+                    }
+                });
+                if (removed.length > 0) removedByCol[colName] = removed;
+                countAffected += removed.length;
                 fullRawDb[colName] = kept;
             });
+
+            if (countAffected > 0 && typeof syncAdminWipeToFirestore === 'function') {
+                syncAdminWipeToFirestore(removedByCol, label, snapshotBeforeWipe).catch(() => {});
+            }
 
             const sc = String(scope || 'ALL').toUpperCase();
             if (sc === 'ALL' || sc === 'PLANIFICATION_FC' || sc === 'PLANIFICATIONS_ALL' || sc === 'SUIVI_PLANIF_FC') {
@@ -575,9 +591,10 @@
                 } catch (e) {}
             }
         } else {
-            // Compte non-admin (Directeur, Chef de service, Contrôleur) : vidage strictement isolé au compte connecté
+            // Compte non-admin (Directeur, Chef de service, Contrôleur) : vidage strictement isolé au compte connecté (fci_user_hidden)
             allCols.forEach(colName => {
                 const list = Array.isArray(fullRawDb[colName]) ? fullRawDb[colName] : [];
+                const newlyHiddenIds = [];
                 fullRawDb[colName] = list.map(item => {
                     if (!matchScopeForVider(colName, item, scope)) return item;
                     let visiblePourCompte = false;
@@ -592,9 +609,16 @@
                     }
                     if (!visiblePourCompte) return item;
                     countAffected++;
+                    const recId = getRecordPrimaryId(colName, item);
+                    if (recId) newlyHiddenIds.push(recId);
                     return markItemHiddenForUser(item, uKey);
                 });
+                if (newlyHiddenIds.length > 0) hiddenByCol[colName] = newlyHiddenIds;
             });
+
+            if (countAffected > 0 && typeof syncUserHiddenMaskToFirestore === 'function') {
+                syncUserHiddenMaskToFirestore(user, hiddenByCol).catch(() => {});
+            }
         }
 
         fullRawDb.lastSync = new Date().toISOString();
@@ -1405,8 +1429,9 @@
 
         db.missions = missions;
         const saved = saveDB(db);
+        pushRecordToFirestore('missions', taggedMission).catch(() => {});
 
-        if (syncGitHub) {
+        if (syncGitHub && getGitHubToken()) {
             const entite = taggedMission.entite || taggedMission.site || taggedMission.agence || 'Mission';
             const ghRes = await archiverSurGitHub('PLAN', entite, taggedMission.idMission, { missions: [taggedMission] });
             saved._githubArchive = ghRes;
@@ -1419,8 +1444,9 @@
         const user = getCurrentUser();
         const db = getDB();
 
-        const taggedLot = lotConstats.map(item => tagRecord({
+        const taggedLot = lotConstats.map((item, idx) => tagRecord({
             ...item,
+            idConstat: item.idConstat || item.id || (`FC-${Date.now()}-${idx}`),
             sourceFeuille: 'FC',
             site: item.site || site,
             idMission: item.idMission || idMission
@@ -1441,8 +1467,9 @@
 
         db.constatsControle = existants;
         const saved = saveDB(db);
+        Promise.all(taggedLot.map(item => pushRecordToFirestore('constatsControle', item))).catch(() => {});
 
-        if (syncGitHub && taggedLot.length > 0) {
+        if (syncGitHub && taggedLot.length > 0 && getGitHubToken()) {
             const premier = taggedLot[0];
             const entiteCible = site || premier.entite || premier.site || 'Controle';
             const missionCible = idMission || premier.idMission || premier.idConstat || Date.now();
@@ -1461,8 +1488,9 @@
         const user = getCurrentUser();
         const db = getDB();
 
-        const taggedLot = lotEncaisses.map(item => tagRecord({
+        const taggedLot = lotEncaisses.map((item, idx) => tagRecord({
             ...item,
+            idEncaisse: item.idEncaisse || item.id || (`FV-${Date.now()}-${idx}`),
             sourceFeuille: 'FV',
             site: item.site || site,
             idMission: item.idMission || idMission
@@ -1483,8 +1511,9 @@
 
         db.constatsEncaisses = existants;
         const saved = saveDB(db);
+        Promise.all(taggedLot.map(item => pushRecordToFirestore('constatsEncaisses', item))).catch(() => {});
 
-        if (syncGitHub && taggedLot.length > 0) {
+        if (syncGitHub && taggedLot.length > 0 && getGitHubToken()) {
             const premier = taggedLot[0];
             const siteCible = site || premier.site || premier.entite || 'Encaisse';
             const missionCible = idMission || premier.idMission || premier.idEncaisse || Date.now();
@@ -1501,7 +1530,7 @@
 
     /**
      * Enregistre ou met à jour une ligne de planification (FC Contrôle ou FV Vérification)
-     * avec diffusion ciblée aux contrôleurs désignés + archivage mensuel GitHub.
+     * avec diffusion ciblée aux contrôleurs désignés + synchronisation Cloud Firestore.
      */
     async function enregistrerPlanification(plan, syncGitHub = true) {
         if (!plan || typeof plan !== 'object') return getDB();
@@ -1529,8 +1558,9 @@
 
         db.planifications = plans;
         const saved = saveDB(db);
+        pushRecordToFirestore('planifications', taggedPlan).catch(() => {});
 
-        if (syncGitHub) {
+        if (syncGitHub && getGitHubToken()) {
             const entite = taggedPlan.entite || taggedPlan.site || taggedPlan.centre || 'Planification';
             const ghRes = await archiverSurGitHub('PLAN', entite, taggedPlan.idPlanification, { planifications: [taggedPlan] });
             saved._githubArchive = ghRes;
@@ -1539,7 +1569,7 @@
     }
 
     /**
-     * Supprime une planification autorisée par son identifiant (+ synchronisation archive GitHub si token actif).
+     * Supprime une planification autorisée par son identifiant (+ sync Firestore / archive GitHub si token actif).
      */
     function supprimerPlanification(idPlanification) {
         if (!idPlanification) return getDB();
@@ -1547,6 +1577,9 @@
         const cible = (db.planifications || []).find(p => p.idPlanification === idPlanification);
         db.planifications = (db.planifications || []).filter(p => p.idPlanification !== idPlanification);
         const saved = saveDB(db);
+        if (isAdminUser()) {
+            deleteRecordFromFirestore('planifications', idPlanification).catch(() => {});
+        }
 
         if (cible && getGitHubToken()) {
             supprimerDeArchiveGitHub('PLAN', [idPlanification], cible).catch(() => {});
@@ -1574,6 +1607,7 @@
             fullRawDb.lastSync = new Date().toISOString();
             persistRawDatabase(fullRawDb, true);
             window.dispatchEvent(new CustomEvent('fci-db-synced', { detail: getDB() }));
+            pushRecordToFirestore('planifications', maj).catch(() => {});
 
             if (getGitHubToken()) {
                 const entite = maj.entite || maj.site || maj.centre || 'Planification';
@@ -1610,6 +1644,7 @@
 
         db.campagnesPlanification = list;
         const saved = saveDB(db);
+        pushRecordToFirestore('campagnesPlanification', item).catch(() => {});
 
         if (syncGitHub && getGitHubToken()) {
             const label = item.titre || item.idCampagne;
@@ -1623,6 +1658,9 @@
         if (!idCampagne) return getDB();
         const db = getDB();
         db.campagnesPlanification = (db.campagnesPlanification || []).filter(c => c.idCampagne !== idCampagne);
+        if (isAdminUser()) {
+            deleteRecordFromFirestore('campagnesPlanification', idCampagne).catch(() => {});
+        }
         return saveDB(db);
     }
 
@@ -1656,6 +1694,7 @@
         fullRawDb.lastSync = nowIso;
         persistRawDatabase(fullRawDb, true);
         window.dispatchEvent(new CustomEvent('fci-db-synced', { detail: getDB() }));
+        pushRecordToFirestore('notifications', item).catch(() => {});
 
         if (syncGitHub && getGitHubToken()) {
             archiverSurGitHub('PLAN', 'Notification', item.idNotification, { notifications: [item] }).catch(() => {});
@@ -1681,6 +1720,7 @@
                 fullRawDb.lastSync = new Date().toISOString();
                 persistRawDatabase(fullRawDb, true);
                 window.dispatchEvent(new CustomEvent('fci-db-synced', { detail: getDB() }));
+                pushRecordToFirestore('notifications', list[idx]).catch(() => {});
             }
         }
         return getDB();
@@ -1793,9 +1833,808 @@
         };
     }
 
+    // =========================================================================
+    // MOTEUR CLOUD FIRESTORE TEMPS RÉEL & SAUVEGARDE / RESTAURATION ADMIN
+    // =========================================================================
+
+    const FS_COLLECTIONS = {
+        missions: 'fci_missions',
+        constatsControle: 'fci_constats_controle',
+        constatsEncaisses: 'fci_constats_encaisses',
+        planifications: 'fci_planifications',
+        campagnesPlanification: 'fci_campagnes',
+        notifications: 'fci_notifications'
+    };
+    const FS_KEY_FIELDS = {
+        missions: 'idMission',
+        constatsControle: 'idConstat',
+        constatsEncaisses: 'idEncaisse',
+        planifications: 'idPlanification',
+        campagnesPlanification: 'idCampagne',
+        notifications: 'idNotification'
+    };
+    const FS_USER_HIDDEN_COL = 'fci_user_hidden';
+    const FS_BACKUPS_COL = 'fci_backups';
+    const FS_AUDIT_LOGS_COL = 'fci_audit_logs';
+    const FS_BG_SYNC_INTERVAL_MS = 45000;
+
+    function getFirestoreBaseUrl() {
+        if (window.FCILicenseService && window.FCILicenseService.FIRESTORE_BASE_URL) {
+            return window.FCILicenseService.FIRESTORE_BASE_URL;
+        }
+        return 'https://firestore.googleapis.com/v1/projects/fci-audit-auth/databases/(default)/documents';
+    }
+
+    async function getActiveFirebaseIdToken() {
+        if (window.FCIAuth && typeof window.FCIAuth.ensureValidUserIdToken === 'function') {
+            try { return await window.FCIAuth.ensureValidUserIdToken(); } catch (e) { return null; }
+        }
+        return null;
+    }
+
+    function getRecordPrimaryId(colName, item) {
+        if (!item || typeof item !== 'object') return '';
+        const kf = FS_KEY_FIELDS[colName];
+        const raw = (kf && item[kf]) || item.id || '';
+        return String(raw || '').trim();
+    }
+
+    function sanitizeFirestoreDocId(rawId) {
+        return String(rawId || ('DOC-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)))
+            .trim()
+            .replace(/\//g, '_')
+            .slice(0, 140);
+    }
+
+    function toFsValue(val) {
+        if (val === null || val === undefined) return { nullValue: null };
+        if (typeof val === 'boolean') return { booleanValue: val };
+        if (typeof val === 'number') {
+            if (!Number.isFinite(val)) return { nullValue: null };
+            return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+        }
+        if (typeof val === 'string') return { stringValue: val };
+        if (Array.isArray(val)) {
+            return { arrayValue: { values: val.map(v => toFsValue(v)) } };
+        }
+        if (typeof val === 'object') {
+            const fields = {};
+            Object.keys(val).forEach(k => {
+                if (val[k] !== undefined && typeof val[k] !== 'function') {
+                    fields[k] = toFsValue(val[k]);
+                }
+            });
+            return { mapValue: { fields } };
+        }
+        return { stringValue: String(val) };
+    }
+
+    function fromFsValue(fv) {
+        if (!fv || typeof fv !== 'object') return null;
+        if ('nullValue' in fv) return null;
+        if ('booleanValue' in fv) return Boolean(fv.booleanValue);
+        if ('integerValue' in fv) return Number(fv.integerValue);
+        if ('doubleValue' in fv) return Number(fv.doubleValue);
+        if ('stringValue' in fv) return fv.stringValue;
+        if ('timestampValue' in fv) return fv.timestampValue;
+        if ('arrayValue' in fv) {
+            const vals = Array.isArray(fv.arrayValue.values) ? fv.arrayValue.values : [];
+            return vals.map(fromFsValue);
+        }
+        if ('mapValue' in fv) {
+            const out = {};
+            const fields = fv.mapValue.fields || {};
+            Object.keys(fields).forEach(k => { out[k] = fromFsValue(fields[k]); });
+            return out;
+        }
+        return null;
+    }
+
+    function docToJsObject(doc) {
+        if (!doc || !doc.fields) return null;
+        const out = {};
+        Object.keys(doc.fields).forEach(k => { out[k] = fromFsValue(doc.fields[k]); });
+        return out;
+    }
+
+    function prepareRecordForFirestore(colName, item) {
+        const user = getCurrentUser();
+        const copy = { ...item };
+        const recId = sanitizeFirestoreDocId(getRecordPrimaryId(colName, copy));
+        const kf = FS_KEY_FIELDS[colName];
+        if (kf && !copy[kf]) copy[kf] = recId;
+
+        // Normalisation des champs de sécurité pour firestore.rules
+        const normReg = (r) => (window.FCIAuth && typeof window.FCIAuth.normaliserRegion === 'function')
+            ? window.FCIAuth.normaliserRegion(r)
+            : String(r || '').toUpperCase().trim();
+
+        const rawReg = copy.region || copy.regionCentre || copy.regionSite || (user ? user.region : 'SIEGE');
+        copy.region = normReg(rawReg) || 'SIEGE';
+        if (!copy.espaceSaisie) {
+            copy.espaceSaisie = copy.region === 'SIEGE' ? 'SIEGE' : 'REGIONAL';
+        }
+        if (!copy.creePar && user && user.username) {
+            copy.creePar = user.username;
+        }
+        if (!copy.controleur) {
+            copy.controleur = copy.controleurAssigne || copy.controleurCible || copy.creePar || '';
+        }
+        if (colName === 'notifications' && !copy.destinataire) {
+            copy.destinataire = String(copy.destinataire || copy.controleurCible || copy.destinataires || '');
+        }
+        copy.updatedAt = copy.updatedAt || new Date().toISOString();
+        return { docId: recId, record: copy };
+    }
+
+    async function pushRecordToFirestore(colName, item) {
+        const fsCol = FS_COLLECTIONS[colName];
+        if (!fsCol || !item) return { ok: false, skipped: true };
+        const token = await getActiveFirebaseIdToken();
+        if (!token) return { ok: false, skipped: true };
+
+        const { docId, record } = prepareRecordForFirestore(colName, item);
+        const fields = {};
+        Object.keys(record).forEach(k => {
+            if (record[k] !== undefined && typeof record[k] !== 'function') {
+                fields[k] = toFsValue(record[k]);
+            }
+        });
+
+        const url = `${getFirestoreBaseUrl()}/${fsCol}/${encodeURIComponent(docId)}`;
+        const resp = await fetch(url, {
+            method: 'PATCH',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fields })
+        });
+        return { ok: resp.ok, status: resp.status, docId };
+    }
+
+    async function deleteRecordFromFirestore(colName, rawId) {
+        const fsCol = FS_COLLECTIONS[colName];
+        if (!fsCol || !rawId || !isAdminUser()) return { ok: false, skipped: true };
+        const token = await getActiveFirebaseIdToken();
+        if (!token) return { ok: false, skipped: true };
+
+        const docId = sanitizeFirestoreDocId(rawId);
+        const url = `${getFirestoreBaseUrl()}/${fsCol}/${encodeURIComponent(docId)}`;
+        const resp = await fetch(url, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        return { ok: resp.ok || resp.status === 404, status: resp.status };
+    }
+
+    async function fsListCollectionAll(fsCol, token) {
+        const results = [];
+        let pageToken = '';
+        for (let page = 0; page < 20; page++) {
+            const q = pageToken ? `?pageSize=300&pageToken=${encodeURIComponent(pageToken)}` : '?pageSize=300';
+            const resp = await fetch(`${getFirestoreBaseUrl()}/${fsCol}${q}`, {
+                method: 'GET',
+                cache: 'no-store',
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!resp.ok) break;
+            const json = await resp.json();
+            const docs = Array.isArray(json.documents) ? json.documents : [];
+            docs.forEach(d => {
+                const obj = docToJsObject(d);
+                if (obj) {
+                    const parts = String(d.name || '').split('/');
+                    obj.__fsDocId = decodeURIComponent(parts[parts.length - 1] || '');
+                    results.push(obj);
+                }
+            });
+            if (!json.nextPageToken) break;
+            pageToken = json.nextPageToken;
+        }
+        return results;
+    }
+
+    async function fsRunQuery(fsCol, whereClause, token) {
+        const body = {
+            structuredQuery: {
+                from: [{ collectionId: fsCol }],
+                where: whereClause,
+                limit: 500
+            }
+        };
+        const resp = await fetch(`${getFirestoreBaseUrl()}:runQuery`, {
+            method: 'POST',
+            cache: 'no-store',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        if (!resp.ok) return [];
+        const rows = await resp.json();
+        if (!Array.isArray(rows)) return [];
+        const out = [];
+        rows.forEach(r => {
+            if (r && r.document) {
+                const obj = docToJsObject(r.document);
+                if (obj) {
+                    const parts = String(r.document.name || '').split('/');
+                    obj.__fsDocId = decodeURIComponent(parts[parts.length - 1] || '');
+                    out.push(obj);
+                }
+            }
+        });
+        return out;
+    }
+
+    function fieldEq(fieldPath, value) {
+        return {
+            fieldFilter: {
+                field: { fieldPath },
+                op: 'EQUAL',
+                value: { stringValue: String(value || '') }
+            }
+        };
+    }
+
+    async function fetchUserHiddenDocFromFirestore(uid, token) {
+        if (!uid || !token) return null;
+        try {
+            const resp = await fetch(`${getFirestoreBaseUrl()}/${FS_USER_HIDDEN_COL}/${encodeURIComponent(uid)}`, {
+                method: 'GET',
+                cache: 'no-store',
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!resp.ok) return null;
+            return docToJsObject(await resp.json());
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function syncUserHiddenMaskToFirestore(user, newlyHiddenByCol) {
+        if (!user || !user.uid || isAdminUser(user)) return { ok: false, skipped: true };
+        const token = await getActiveFirebaseIdToken();
+        if (!token) return { ok: false, skipped: true };
+
+        const existing = (await fetchUserHiddenDocFromFirestore(user.uid, token)) || {};
+        const hiddenIds = {
+            missions: [],
+            constatsControle: [],
+            constatsEncaisses: [],
+            planifications: [],
+            campagnesPlanification: [],
+            notifications: [],
+            ...(existing.hiddenIds && typeof existing.hiddenIds === 'object' ? existing.hiddenIds : {})
+        };
+
+        Object.keys(newlyHiddenByCol || {}).forEach(col => {
+            const prev = Array.isArray(hiddenIds[col]) ? hiddenIds[col] : [];
+            const add = Array.isArray(newlyHiddenByCol[col]) ? newlyHiddenByCol[col] : [];
+            hiddenIds[col] = Array.from(new Set([...prev, ...add]));
+        });
+
+        const payload = {
+            uid: user.uid,
+            username: user.username,
+            region: user.region || '',
+            hiddenIds,
+            updatedAt: new Date().toISOString()
+        };
+        const fields = {};
+        Object.keys(payload).forEach(k => { fields[k] = toFsValue(payload[k]); });
+
+        const resp = await fetch(`${getFirestoreBaseUrl()}/${FS_USER_HIDDEN_COL}/${encodeURIComponent(user.uid)}`, {
+            method: 'PATCH',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fields })
+        });
+        return { ok: resp.ok };
+    }
+
+    async function appendAuditLog(action, targetUser, details = {}) {
+        if (!isAdminUser()) return;
+        const token = await getActiveFirebaseIdToken();
+        if (!token) return;
+        const user = getCurrentUser();
+        const logId = `LOG-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const entry = {
+            logId,
+            action: String(action || ''),
+            operator: user ? user.username : 'admin-siege',
+            targetUser: String(targetUser || 'ALL'),
+            details: typeof details === 'string' ? details : JSON.stringify(details),
+            timestamp: new Date().toISOString()
+        };
+        const fields = {};
+        Object.keys(entry).forEach(k => { fields[k] = toFsValue(entry[k]); });
+        await fetch(`${getFirestoreBaseUrl()}/${FS_AUDIT_LOGS_COL}/${encodeURIComponent(logId)}`, {
+            method: 'PATCH',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fields })
+        }).catch(() => {});
+    }
+
+    async function syncAdminWipeToFirestore(removedByCol, label, snapshotBeforeWipe) {
+        if (!isAdminUser()) return;
+        try {
+            await creerSnapshotBackup(`Auto-snapshot avant Vider (${label})`, snapshotBeforeWipe);
+        } catch (e) {}
+        for (const colName of Object.keys(removedByCol || {})) {
+            const list = removedByCol[colName] || [];
+            for (const item of list) {
+                const recId = getRecordPrimaryId(colName, item);
+                if (recId) {
+                    await deleteRecordFromFirestore(colName, recId).catch(() => {});
+                }
+            }
+        }
+        await appendAuditLog('ADMIN_WIPE', 'ALL', { label, cols: Object.keys(removedByCol || {}) });
+    }
+
+    let firestoreSyncInFlight = false;
+    let firestoreMonitorTimer = null;
+
+    async function hydraterDepuisFirestore(forceNotify = true) {
+        if (firestoreSyncInFlight) return getDB();
+        const user = getCurrentUser();
+        if (!user) return getDB();
+        const token = await getActiveFirebaseIdToken();
+        if (!token) return getDB();
+
+        firestoreSyncInFlight = true;
+        try {
+            const siege = isSiegeUser(user);
+            const fetched = {
+                missions: [],
+                constatsControle: [],
+                constatsEncaisses: [],
+                planifications: [],
+                campagnesPlanification: [],
+                notifications: []
+            };
+
+            if (siege) {
+                const [m, fc, fv, pl, cp, nt] = await Promise.all([
+                    fsListCollectionAll(FS_COLLECTIONS.missions, token),
+                    fsListCollectionAll(FS_COLLECTIONS.constatsControle, token),
+                    fsListCollectionAll(FS_COLLECTIONS.constatsEncaisses, token),
+                    fsListCollectionAll(FS_COLLECTIONS.planifications, token),
+                    fsListCollectionAll(FS_COLLECTIONS.campagnesPlanification, token),
+                    fsListCollectionAll(FS_COLLECTIONS.notifications, token)
+                ]);
+                fetched.missions = m;
+                fetched.constatsControle = fc;
+                fetched.constatsEncaisses = fv;
+                fetched.planifications = pl;
+                fetched.campagnesPlanification = cp;
+                fetched.notifications = nt;
+            } else {
+                const normReg = (window.FCIAuth && typeof window.FCIAuth.normaliserRegion === 'function')
+                    ? window.FCIAuth.normaliserRegion(user.region)
+                    : String(user.region || '').toUpperCase().trim();
+                const uname = user.username;
+
+                const queryScopedCol = async (colName) => {
+                    const fsCol = FS_COLLECTIONS[colName];
+                    const regFilter = {
+                        compositeFilter: {
+                            op: 'AND',
+                            filters: [fieldEq('region', normReg), fieldEq('espaceSaisie', 'REGIONAL')]
+                        }
+                    };
+                    const [byReg, byCreator, byCtrl] = await Promise.all([
+                        fsRunQuery(fsCol, regFilter, token),
+                        fsRunQuery(fsCol, fieldEq('creePar', uname), token),
+                        fsRunQuery(fsCol, fieldEq('controleur', uname), token)
+                    ]);
+                    const kf = FS_KEY_FIELDS[colName];
+                    return mergeCollectionArrays(mergeCollectionArrays(byReg, byCreator, kf), byCtrl, kf);
+                };
+
+                const [m, fc, fv, pl, nDest, nReg] = await Promise.all([
+                    queryScopedCol('missions'),
+                    queryScopedCol('constatsControle'),
+                    queryScopedCol('constatsEncaisses'),
+                    queryScopedCol('planifications'),
+                    fsRunQuery(FS_COLLECTIONS.notifications, fieldEq('destinataire', uname), token),
+                    fsRunQuery(FS_COLLECTIONS.notifications, fieldEq('region', normReg), token)
+                ]);
+                fetched.missions = m;
+                fetched.constatsControle = fc;
+                fetched.constatsEncaisses = fv;
+                fetched.planifications = pl;
+                fetched.notifications = mergeCollectionArrays(nDest, nReg, 'idNotification');
+            }
+
+            // Appliquer le masque personnel fci_user_hidden/{uid} pour les comptes non-admin
+            const hiddenDoc = (!isAdminUser(user) && user.uid)
+                ? await fetchUserHiddenDocFromFirestore(user.uid, token)
+                : null;
+            const hiddenMap = hiddenDoc && hiddenDoc.hiddenIds ? hiddenDoc.hiddenIds : {};
+            const uKey = String(user.username || '').toLowerCase();
+
+            const fullRawDb = normalizeDbObject(readRawDatabase());
+            const cols = ['missions', 'constatsControle', 'constatsEncaisses', 'planifications', 'campagnesPlanification', 'notifications'];
+            cols.forEach(col => {
+                const kf = FS_KEY_FIELDS[col];
+                const merged = mergeCollectionArrays(fullRawDb[col] || [], fetched[col] || [], kf);
+                if (!isAdminUser(user) && uKey) {
+                    const hiddenSet = new Set((Array.isArray(hiddenMap[col]) ? hiddenMap[col] : []).map(String));
+                    fullRawDb[col] = merged.map(item => {
+                        const rid = getRecordPrimaryId(col, item);
+                        const existingHidden = Array.isArray(item.hiddenForUsers) ? item.hiddenForUsers.map(x => String(x).toLowerCase()) : [];
+                        if (hiddenSet.has(rid)) {
+                            return markItemHiddenForUser(item, uKey);
+                        }
+                        // Si l'admin a réinitialisé le masque cloud, ré-afficher la ligne localement
+                        if (hiddenDoc && existingHidden.includes(uKey) && !hiddenSet.has(rid)) {
+                            return { ...item, hiddenForUsers: existingHidden.filter(x => x !== uKey) };
+                        }
+                        return item;
+                    });
+                } else {
+                    fullRawDb[col] = merged;
+                }
+            });
+
+            fullRawDb.lastSync = new Date().toISOString();
+            persistRawDatabase(fullRawDb, false);
+            if (forceNotify) {
+                window.dispatchEvent(new CustomEvent('fci-db-synced', { detail: getDB() }));
+            }
+        } catch (e) {
+            console.warn('[FCI Firestore] Synchronisation ignorée (mode cache local actif) :', e);
+        } finally {
+            firestoreSyncInFlight = false;
+        }
+        return getDB();
+    }
+
+    function startFirestoreSyncMonitor() {
+        if (firestoreMonitorTimer) clearInterval(firestoreMonitorTimer);
+        firestoreMonitorTimer = setInterval(() => {
+            if (getCurrentUser()) hydraterDepuisFirestore(true);
+        }, FS_BG_SYNC_INTERVAL_MS);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && getCurrentUser()) {
+                hydraterDepuisFirestore(true);
+            }
+        });
+    }
+
+    if (typeof window !== 'undefined') {
+        window.addEventListener('fci-auth-ready', () => {
+            hydraterDepuisFirestore(true);
+            startFirestoreSyncMonitor();
+        });
+    }
+
+    // --- API CENTRALISÉE ADMIN : SAUVEGARDE & RESTAURATION PAR COMPTE ---
+
+    function recordBelongsToUser(colName, item, targetUsername) {
+        if (!item || typeof item !== 'object') return false;
+        const target = String(targetUsername || '').trim().toLowerCase();
+        if (!target) return false;
+        const candidates = [
+            item.creePar,
+            item.controleur,
+            item.controleurAssigne,
+            item.controleurCible,
+            item.auteur,
+            item.soumisPar,
+            item.diffusePar,
+            item.destinataire,
+            item.username,
+            item.identifiant
+        ];
+        if (candidates.some(v => String(v || '').trim().toLowerCase() === target)) return true;
+        if (colName === 'campagnesPlanification' && Array.isArray(item.affectations)) {
+            if (item.affectations.some(a => String(a.controleur || '').trim().toLowerCase() === target)) return true;
+        }
+        return false;
+    }
+
+    function extraireDonneesUtilisateur(username, sourceDb = null) {
+        if (!isAdminUser()) {
+            throw new Error("Accès refusé : extraction individuelle réservée à l'administrateur.");
+        }
+        const raw = normalizeDbObject(sourceDb || readRawDatabase());
+        const target = String(username || '').trim();
+        const extracted = {
+            targetUser: target,
+            extractedAt: new Date().toISOString(),
+            missions: raw.missions.filter(r => recordBelongsToUser('missions', r, target)),
+            constatsControle: raw.constatsControle.filter(r => recordBelongsToUser('constatsControle', r, target)),
+            constatsEncaisses: raw.constatsEncaisses.filter(r => recordBelongsToUser('constatsEncaisses', r, target)),
+            planifications: raw.planifications.filter(r => recordBelongsToUser('planifications', r, target)),
+            campagnesPlanification: raw.campagnesPlanification.filter(r => recordBelongsToUser('campagnesPlanification', r, target)),
+            notifications: raw.notifications.filter(r => recordBelongsToUser('notifications', r, target))
+        };
+        extracted.totalCount = extracted.missions.length + extracted.constatsControle.length +
+            extracted.constatsEncaisses.length + extracted.planifications.length +
+            extracted.campagnesPlanification.length + extracted.notifications.length;
+        return extracted;
+    }
+
+    async function creerSnapshotBackup(motif = 'Sauvegarde manuelle Administrateur', explicitDb = null) {
+        if (!isAdminUser()) {
+            throw new Error("Opération refusée : création de sauvegarde réservée à l'administrateur.");
+        }
+        const token = await getActiveFirebaseIdToken();
+        if (!token) throw new Error("Jeton Administrateur Firebase requis pour créer une sauvegarde.");
+
+        if (!explicitDb) {
+            await hydraterDepuisFirestore(false);
+        }
+        const raw = normalizeDbObject(explicitDb || readRawDatabase());
+        const nowIso = new Date().toISOString();
+        const backupId = `BKP-${nowIso.replace(/[:.]/g, '-')}`;
+        const jsonPayload = JSON.stringify({
+            missions: raw.missions,
+            constatsControle: raw.constatsControle,
+            constatsEncaisses: raw.constatsEncaisses,
+            planifications: raw.planifications,
+            campagnesPlanification: raw.campagnesPlanification,
+            notifications: raw.notifications
+        });
+
+        const counts = {
+            missions: raw.missions.length,
+            constatsControle: raw.constatsControle.length,
+            constatsEncaisses: raw.constatsEncaisses.length,
+            planifications: raw.planifications.length,
+            campagnesPlanification: raw.campagnesPlanification.length,
+            notifications: raw.notifications.length
+        };
+        const totalRecords = Object.values(counts).reduce((a, b) => a + b, 0);
+
+        // Auto-découpage si le snapshot dépasse 700 Ko (limite Firestore 1 Mo/doc)
+        const CHUNK_SIZE = 650000;
+        const chunks = [];
+        for (let i = 0; i < jsonPayload.length; i += CHUNK_SIZE) {
+            chunks.push(jsonPayload.slice(i, i + CHUNK_SIZE));
+        }
+
+        const metaObj = {
+            backupId,
+            motif: String(motif || 'Sauvegarde manuelle'),
+            createdAt: nowIso,
+            createdBy: getCurrentUser()?.username || 'admin-siege',
+            totalRecords,
+            counts,
+            bytes: jsonPayload.length,
+            chunkCount: chunks.length,
+            payloadJson: chunks.length === 1 ? chunks[0] : ''
+        };
+
+        const metaFields = {};
+        Object.keys(metaObj).forEach(k => { metaFields[k] = toFsValue(metaObj[k]); });
+        const resp = await fetch(`${getFirestoreBaseUrl()}/${FS_BACKUPS_COL}/${encodeURIComponent(backupId)}`, {
+            method: 'PATCH',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fields: metaFields })
+        });
+        if (!resp.ok) {
+            throw new Error(`Échec enregistrement snapshot Firestore (${resp.status}).`);
+        }
+
+        if (chunks.length > 1) {
+            for (let idx = 0; idx < chunks.length; idx++) {
+                const partId = `${backupId}__part_${idx}`;
+                const pf = {
+                    parentBackupId: toFsValue(backupId),
+                    partIndex: toFsValue(idx),
+                    payloadJson: toFsValue(chunks[idx])
+                };
+                await fetch(`${getFirestoreBaseUrl()}/${FS_BACKUPS_COL}/${encodeURIComponent(partId)}`, {
+                    method: 'PATCH',
+                    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fields: pf })
+                });
+            }
+        }
+
+        await appendAuditLog('CREATE_BACKUP', 'ALL', { backupId, motif, totalRecords });
+        return metaObj;
+    }
+
+    async function listerSnapshotsBackup() {
+        if (!isAdminUser()) {
+            throw new Error("Accès refusé : liste des sauvegardes réservée à l'administrateur.");
+        }
+        const token = await getActiveFirebaseIdToken();
+        if (!token) throw new Error("Jeton Administrateur Firebase requis.");
+        const docs = await fsListCollectionAll(FS_BACKUPS_COL, token);
+        return docs
+            .filter(d => d && d.backupId && !d.parentBackupId)
+            .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    }
+
+    async function chargerSnapshotBackup(backupId) {
+        if (!isAdminUser()) throw new Error("Accès refusé.");
+        const token = await getActiveFirebaseIdToken();
+        if (!token) throw new Error("Jeton Administrateur Firebase requis.");
+        const resp = await fetch(`${getFirestoreBaseUrl()}/${FS_BACKUPS_COL}/${encodeURIComponent(backupId)}`, {
+            method: 'GET',
+            cache: 'no-store',
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!resp.ok) throw new Error(`Snapshot introuvable (${resp.status}).`);
+        const meta = docToJsObject(await resp.json());
+        let rawJson = meta.payloadJson || '';
+        if (!rawJson && meta.chunkCount > 1) {
+            const parts = [];
+            for (let i = 0; i < meta.chunkCount; i++) {
+                const pr = await fetch(`${getFirestoreBaseUrl()}/${FS_BACKUPS_COL}/${encodeURIComponent(`${backupId}__part_${i}`)}`, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (pr.ok) {
+                    const pObj = docToJsObject(await pr.json());
+                    parts.push(pObj.payloadJson || '');
+                }
+            }
+            rawJson = parts.join('');
+        }
+        return { meta, data: normalizeDbObject(JSON.parse(rawJson || '{}')) };
+    }
+
+    async function listerMasquesUtilisateurs() {
+        if (!isAdminUser()) throw new Error("Accès refusé.");
+        const token = await getActiveFirebaseIdToken();
+        if (!token) return [];
+        const docs = await fsListCollectionAll(FS_USER_HIDDEN_COL, token);
+        return docs.map(d => {
+            const h = d.hiddenIds || {};
+            const count = Object.values(h).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+            return {
+                uid: d.uid || d.__fsDocId || '',
+                username: d.username || '',
+                region: d.region || '',
+                hiddenIds: h,
+                hiddenCount: count,
+                updatedAt: d.updatedAt || null
+            };
+        });
+    }
+
+    async function reinitialiserMasqueUtilisateur(username) {
+        if (!isAdminUser()) {
+            throw new Error("Opération refusée : restauration de masque réservée à l'administrateur.");
+        }
+        const target = String(username || '').trim();
+        const targetKey = target.toLowerCase();
+        const token = await getActiveFirebaseIdToken();
+        if (!token) throw new Error("Jeton Administrateur Firebase requis.");
+
+        const masks = await listerMasquesUtilisateurs();
+        const match = masks.find(m => String(m.username || '').toLowerCase() === targetKey);
+        if (match && match.uid) {
+            const emptyPayload = {
+                uid: match.uid,
+                username: match.username,
+                region: match.region || '',
+                hiddenIds: {
+                    missions: [],
+                    constatsControle: [],
+                    constatsEncaisses: [],
+                    planifications: [],
+                    campagnesPlanification: [],
+                    notifications: []
+                },
+                updatedAt: new Date().toISOString(),
+                restoredBy: getCurrentUser()?.username || 'admin-siege'
+            };
+            const fields = {};
+            Object.keys(emptyPayload).forEach(k => { fields[k] = toFsValue(emptyPayload[k]); });
+            await fetch(`${getFirestoreBaseUrl()}/${FS_USER_HIDDEN_COL}/${encodeURIComponent(match.uid)}`, {
+                method: 'PATCH',
+                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fields })
+            });
+        }
+
+        // Retirer aussi tout marqueur local hiddenForUsers pour cet utilisateur
+        const fullRawDb = normalizeDbObject(readRawDatabase());
+        const cols = ['missions', 'constatsControle', 'constatsEncaisses', 'planifications', 'campagnesPlanification', 'notifications'];
+        let unmaskedLocal = 0;
+        cols.forEach(col => {
+            fullRawDb[col] = (fullRawDb[col] || []).map(item => {
+                if (Array.isArray(item.hiddenForUsers) && item.hiddenForUsers.some(u => String(u).toLowerCase() === targetKey)) {
+                    unmaskedLocal++;
+                    return { ...item, hiddenForUsers: item.hiddenForUsers.filter(u => String(u).toLowerCase() !== targetKey) };
+                }
+                return item;
+            });
+        });
+        fullRawDb.lastSync = new Date().toISOString();
+        persistRawDatabase(fullRawDb, true);
+        window.dispatchEvent(new CustomEvent('fci-db-synced', { detail: getDB() }));
+
+        await appendAuditLog('UNMASK_USER_DATA', target, { cloudUnmasked: match ? match.hiddenCount : 0, localUnmasked: unmaskedLocal });
+        return { success: true, username: target, restoredHiddenCount: Math.max(match ? match.hiddenCount : 0, unmaskedLocal) };
+    }
+
+    async function restaurerDonneesUtilisateur(username, backupSource) {
+        if (!isAdminUser()) {
+            throw new Error("Opération refusée : restauration individuelle réservée à l'administrateur.");
+        }
+        const target = String(username || '').trim();
+        if (!target) throw new Error("Utilisateur cible requis.");
+        const extracted = extraireDonneesUtilisateur(target, backupSource);
+        const targetKey = target.toLowerCase();
+
+        const fullRawDb = normalizeDbObject(readRawDatabase());
+        const cols = ['missions', 'constatsControle', 'constatsEncaisses', 'planifications', 'campagnesPlanification', 'notifications'];
+        let pushed = 0;
+
+        for (const col of cols) {
+            const kf = FS_KEY_FIELDS[col];
+            const items = (extracted[col] || []).map(item => {
+                const cleaned = { ...item };
+                if (Array.isArray(cleaned.hiddenForUsers)) {
+                    cleaned.hiddenForUsers = cleaned.hiddenForUsers.filter(u => String(u).toLowerCase() !== targetKey);
+                }
+                return cleaned;
+            });
+            if (items.length === 0) continue;
+            fullRawDb[col] = mergeCollectionArrays(fullRawDb[col] || [], items, kf);
+            for (const item of items) {
+                const r = await pushRecordToFirestore(col, item);
+                if (r.ok) pushed++;
+            }
+        }
+
+        fullRawDb.lastSync = new Date().toISOString();
+        persistRawDatabase(fullRawDb, true);
+        await reinitialiserMasqueUtilisateur(target).catch(() => {});
+        window.dispatchEvent(new CustomEvent('fci-db-synced', { detail: getDB() }));
+
+        await appendAuditLog('RESTORE_USER_BACKUP', target, { totalExtracted: extracted.totalCount, pushedToCloud: pushed });
+        return { success: true, username: target, restoredCount: extracted.totalCount, pushedToCloud: pushed };
+    }
+
+    function telechargerBackupUtilisateur(username, format = 'json', sourceDb = null) {
+        const extracted = extraireDonneesUtilisateur(username, sourceDb);
+        const safeName = String(username || 'user').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const dateTag = new Date().toISOString().slice(0, 10);
+
+        if (format === 'xlsx' && typeof XLSX !== 'undefined') {
+            const wb = XLSX.utils.book_new();
+            const addSheet = (name, rows) => {
+                const data = rows.length > 0 ? rows : [{ Info: 'Aucun enregistrement' }];
+                const ws = XLSX.utils.json_to_sheet(data);
+                XLSX.utils.book_append_sheet(wb, ws, name);
+            };
+            addSheet('1_Constats_FC', extracted.constatsControle);
+            addSheet('2_Constats_FV', extracted.constatsEncaisses);
+            addSheet('3_Planifications', extracted.planifications);
+            addSheet('4_Missions', extracted.missions);
+            XLSX.writeFile(wb, `FCI_Backup_${safeName}_${dateTag}.xlsx`);
+            return extracted;
+        }
+
+        const blob = new Blob([JSON.stringify(extracted, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `FCI_Backup_${safeName}_${dateTag}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        return extracted;
+    }
+
+    async function listerJournalAudit() {
+        if (!isAdminUser()) throw new Error("Accès refusé.");
+        const token = await getActiveFirebaseIdToken();
+        if (!token) return [];
+        const docs = await fsListCollectionAll(FS_AUDIT_LOGS_COL, token);
+        return docs.sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || ''))).slice(0, 50);
+    }
+
     window.FCIDatabase = {
         ready: readyPromise,
         init: () => hydraterDepuisIndexedDB(false),
+        syncFromFirestore: (force = true) => hydraterDepuisFirestore(force),
         getDB,
         saveDB,
         viderBDD,
@@ -1828,6 +2667,15 @@
         exporterBDD,
         importerBDD,
         getStorageStats,
+        creerSnapshotBackup,
+        listerSnapshotsBackup,
+        chargerSnapshotBackup,
+        extraireDonneesUtilisateur,
+        listerMasquesUtilisateurs,
+        reinitialiserMasqueUtilisateur,
+        restaurerDonneesUtilisateur,
+        telechargerBackupUtilisateur,
+        listerJournalAudit,
         canAccessRecord: canAccess,
         canAccessPlanification: canAccessPlan
     };

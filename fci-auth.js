@@ -12,70 +12,71 @@
         localStorage.removeItem(SESSION_KEY);
     } catch (e) {}
 
+    // Annuaire des 41 comptes FCI (AUCUN mot de passe stocké dans le code — authentification 100 % Firebase Auth)
     const FCI_USERS = [
         // ================= 7 COMPTES SIÈGE =================
-        { username: 'admin-siege',      password: 'dcp@+2026',            fonction: 'Administrateur',       role: 'ADMIN',        region: 'SIEGE' },
-        { username: 'directeur-001',    password: 'directeur@+2026',      fonction: 'Directeur',            role: 'DIRECTEUR',    region: 'SIEGE' },
-        { username: 'chef service-001', password: 'chef service1@+2026',  fonction: 'Chef de service 1',    role: 'CHEF_SERVICE', region: 'SIEGE' },
-        { username: 'chef service-002', password: 'chef service2@+2026',  fonction: 'Chef de service 2',    role: 'CHEF_SERVICE', region: 'SIEGE' },
-        { username: 'chef service-003', password: 'chef service3@+2026',  fonction: 'Chef de service 3',    role: 'CHEF_SERVICE', region: 'SIEGE' },
-        { username: 'chef service-004', password: 'chef service4@+2026',  fonction: 'Chef de service 4',    role: 'CHEF_SERVICE', region: 'SIEGE' },
-        { username: 'chef service-005', password: 'chef service5@+2026',  fonction: 'Chef de service 5',    role: 'CHEF_SERVICE', region: 'SIEGE' },
+        { username: 'admin-siege',      authEmail: 'aitbaba74@gmail.com',             fonction: 'Administrateur',       role: 'ADMIN',        region: 'SIEGE' },
+        { username: 'directeur-001',    authEmail: 'directeur-001@fci-audit.local',   fonction: 'Directeur',            role: 'DIRECTEUR',    region: 'SIEGE' },
+        { username: 'chef service-001', authEmail: 'chef_service-001@fci-audit.local',fonction: 'Chef de service 1',    role: 'CHEF_SERVICE', region: 'SIEGE' },
+        { username: 'chef service-002', authEmail: 'chef_service-002@fci-audit.local',fonction: 'Chef de service 2',    role: 'CHEF_SERVICE', region: 'SIEGE' },
+        { username: 'chef service-003', authEmail: 'chef_service-003@fci-audit.local',fonction: 'Chef de service 3',    role: 'CHEF_SERVICE', region: 'SIEGE' },
+        { username: 'chef service-004', authEmail: 'chef_service-004@fci-audit.local',fonction: 'Chef de service 4',    role: 'CHEF_SERVICE', region: 'SIEGE' },
+        { username: 'chef service-005', authEmail: 'chef_service-005@fci-audit.local',fonction: 'Chef de service 5',    role: 'CHEF_SERVICE', region: 'SIEGE' },
 
         // ================= 34 COMPTES CONTRÔLEURS RÉGIONAUX =================
         // Casablanca (5)
-        { username: 'CASA-001',         password: 'CASA1@+2026',          fonction: 'Contrôleur Casablanca', role: 'CONTROLEUR',  region: 'CASA' },
-        { username: 'CASA-002',         password: 'CASA2@+2026',          fonction: 'Contrôleur Casablanca', role: 'CONTROLEUR',  region: 'CASA' },
-        { username: 'CASA-003',         password: 'CASA3@+2026',          fonction: 'Contrôleur Casablanca', role: 'CONTROLEUR',  region: 'CASA' },
-        { username: 'CASA-004',         password: 'CASA4@+2026',          fonction: 'Contrôleur Casablanca', role: 'CONTROLEUR',  region: 'CASA' },
-        { username: 'CASA-005',         password: 'CASA5@+2026',          fonction: 'Contrôleur Casablanca', role: 'CONTROLEUR',  region: 'CASA' },
+        { username: 'CASA-001',         authEmail: 'casa-001@fci-audit.local',        fonction: 'Contrôleur Casablanca', role: 'CONTROLEUR',  region: 'CASA' },
+        { username: 'CASA-002',         authEmail: 'casa-002@fci-audit.local',        fonction: 'Contrôleur Casablanca', role: 'CONTROLEUR',  region: 'CASA' },
+        { username: 'CASA-003',         authEmail: 'casa-003@fci-audit.local',        fonction: 'Contrôleur Casablanca', role: 'CONTROLEUR',  region: 'CASA' },
+        { username: 'CASA-004',         authEmail: 'casa-004@fci-audit.local',        fonction: 'Contrôleur Casablanca', role: 'CONTROLEUR',  region: 'CASA' },
+        { username: 'CASA-005',         authEmail: 'casa-005@fci-audit.local',        fonction: 'Contrôleur Casablanca', role: 'CONTROLEUR',  region: 'CASA' },
 
         // Settat (3)
-        { username: 'SETTAT-001',       password: 'SETTAT1@+2026',        fonction: 'Contrôleur Settat',     role: 'CONTROLEUR',  region: 'SETTAT' },
-        { username: 'SETTAT-002',       password: 'SETTAT2@+2026',        fonction: 'Contrôleur Settat',     role: 'CONTROLEUR',  region: 'SETTAT' },
-        { username: 'SETTAT-003',       password: 'SETTAT3@+2026',        fonction: 'Contrôleur Settat',     role: 'CONTROLEUR',  region: 'SETTAT' },
+        { username: 'SETTAT-001',       authEmail: 'settat-001@fci-audit.local',      fonction: 'Contrôleur Settat',     role: 'CONTROLEUR',  region: 'SETTAT' },
+        { username: 'SETTAT-002',       authEmail: 'settat-002@fci-audit.local',      fonction: 'Contrôleur Settat',     role: 'CONTROLEUR',  region: 'SETTAT' },
+        { username: 'SETTAT-003',       authEmail: 'settat-003@fci-audit.local',      fonction: 'Contrôleur Settat',     role: 'CONTROLEUR',  region: 'SETTAT' },
 
         // Rabat (5)
-        { username: 'RABAT-001',        password: 'RABAT1@+2026',         fonction: 'Contrôleur Rabat',      role: 'CONTROLEUR',  region: 'RABAT' },
-        { username: 'RABAT-002',        password: 'RABAT2@+2026',         fonction: 'Contrôleur Rabat',      role: 'CONTROLEUR',  region: 'RABAT' },
-        { username: 'RABAT-003',        password: 'RABAT3@+2026',         fonction: 'Contrôleur Rabat',      role: 'CONTROLEUR',  region: 'RABAT' },
-        { username: 'RABAT-004',        password: 'RABAT4@+2026',         fonction: 'Contrôleur Rabat',      role: 'CONTROLEUR',  region: 'RABAT' },
-        { username: 'RABAT-005',        password: 'RABAT5@+2026',         fonction: 'Contrôleur Rabat',      role: 'CONTROLEUR',  region: 'RABAT' },
+        { username: 'RABAT-001',        authEmail: 'rabat-001@fci-audit.local',       fonction: 'Contrôleur Rabat',      role: 'CONTROLEUR',  region: 'RABAT' },
+        { username: 'RABAT-002',        authEmail: 'rabat-002@fci-audit.local',       fonction: 'Contrôleur Rabat',      role: 'CONTROLEUR',  region: 'RABAT' },
+        { username: 'RABAT-003',        authEmail: 'rabat-003@fci-audit.local',       fonction: 'Contrôleur Rabat',      role: 'CONTROLEUR',  region: 'RABAT' },
+        { username: 'RABAT-004',        authEmail: 'rabat-004@fci-audit.local',       fonction: 'Contrôleur Rabat',      role: 'CONTROLEUR',  region: 'RABAT' },
+        { username: 'RABAT-005',        authEmail: 'rabat-005@fci-audit.local',       fonction: 'Contrôleur Rabat',      role: 'CONTROLEUR',  region: 'RABAT' },
 
         // Tanger (3)
-        { username: 'TANGER-001',       password: 'TANGER1@+2026',        fonction: 'Contrôleur Tanger',     role: 'CONTROLEUR',  region: 'TANGER' },
-        { username: 'TANGER-002',       password: 'TANGER2@+2026',        fonction: 'Contrôleur Tanger',     role: 'CONTROLEUR',  region: 'TANGER' },
-        { username: 'TANGER-003',       password: 'TANGER3@+2026',        fonction: 'Contrôleur Tanger',     role: 'CONTROLEUR',  region: 'TANGER' },
+        { username: 'TANGER-001',       authEmail: 'tanger-001@fci-audit.local',      fonction: 'Contrôleur Tanger',     role: 'CONTROLEUR',  region: 'TANGER' },
+        { username: 'TANGER-002',       authEmail: 'tanger-002@fci-audit.local',      fonction: 'Contrôleur Tanger',     role: 'CONTROLEUR',  region: 'TANGER' },
+        { username: 'TANGER-003',       authEmail: 'tanger-003@fci-audit.local',      fonction: 'Contrôleur Tanger',     role: 'CONTROLEUR',  region: 'TANGER' },
 
         // Marrakech (3)
-        { username: 'MARRAKECH-001',    password: 'MARRAKECH1@+2026',     fonction: 'Contrôleur Marrakech',  role: 'CONTROLEUR',  region: 'MARRAKECH' },
-        { username: 'MARRAKECH-002',    password: 'MARRAKECH2@+2026',     fonction: 'Contrôleur Marrakech',  role: 'CONTROLEUR',  region: 'MARRAKECH' },
-        { username: 'MARRAKECH-003',    password: 'MARRAKECH3@+2026',     fonction: 'Contrôleur Marrakech',  role: 'CONTROLEUR',  region: 'MARRAKECH' },
+        { username: 'MARRAKECH-001',    authEmail: 'marrakech-001@fci-audit.local',   fonction: 'Contrôleur Marrakech',  role: 'CONTROLEUR',  region: 'MARRAKECH' },
+        { username: 'MARRAKECH-002',    authEmail: 'marrakech-002@fci-audit.local',   fonction: 'Contrôleur Marrakech',  role: 'CONTROLEUR',  region: 'MARRAKECH' },
+        { username: 'MARRAKECH-003',    authEmail: 'marrakech-003@fci-audit.local',   fonction: 'Contrôleur Marrakech',  role: 'CONTROLEUR',  region: 'MARRAKECH' },
 
         // Agadir (3)
-        { username: 'AGADIR-001',       password: 'AGADIR1@+2026',        fonction: 'Contrôleur Agadir',     role: 'CONTROLEUR',  region: 'AGADIR' },
-        { username: 'AGADIR-002',       password: 'AGADIR2@+2026',        fonction: 'Contrôleur Agadir',     role: 'CONTROLEUR',  region: 'AGADIR' },
-        { username: 'AGADIR-003',       password: 'AGADIR3@+2026',        fonction: 'Contrôleur Agadir',     role: 'CONTROLEUR',  region: 'AGADIR' },
+        { username: 'AGADIR-001',       authEmail: 'agadir-001@fci-audit.local',      fonction: 'Contrôleur Agadir',     role: 'CONTROLEUR',  region: 'AGADIR' },
+        { username: 'AGADIR-002',       authEmail: 'agadir-002@fci-audit.local',      fonction: 'Contrôleur Agadir',     role: 'CONTROLEUR',  region: 'AGADIR' },
+        { username: 'AGADIR-003',       authEmail: 'agadir-003@fci-audit.local',      fonction: 'Contrôleur Agadir',     role: 'CONTROLEUR',  region: 'AGADIR' },
 
         // Fès (3)
-        { username: 'FES-001',          password: 'FES1@+2026',           fonction: 'Contrôleur Fès',        role: 'CONTROLEUR',  region: 'FES' },
-        { username: 'FES-002',          password: 'FES2@+2026',           fonction: 'Contrôleur Fès',        role: 'CONTROLEUR',  region: 'FES' },
-        { username: 'FES-003',          password: 'FES3@+2026',           fonction: 'Contrôleur Fès',        role: 'CONTROLEUR',  region: 'FES' },
+        { username: 'FES-001',          authEmail: 'fes-001@fci-audit.local',         fonction: 'Contrôleur Fès',        role: 'CONTROLEUR',  region: 'FES' },
+        { username: 'FES-002',          authEmail: 'fes-002@fci-audit.local',         fonction: 'Contrôleur Fès',        role: 'CONTROLEUR',  region: 'FES' },
+        { username: 'FES-003',          authEmail: 'fes-003@fci-audit.local',         fonction: 'Contrôleur Fès',        role: 'CONTROLEUR',  region: 'FES' },
 
         // Meknès (3)
-        { username: 'MEKNES-001',       password: 'MEKNES1@+2026',        fonction: 'Contrôleur Meknès',     role: 'CONTROLEUR',  region: 'MEKNES' },
-        { username: 'MEKNES-002',       password: 'MEKNES2@+2026',        fonction: 'Contrôleur Meknès',     role: 'CONTROLEUR',  region: 'MEKNES' },
-        { username: 'MEKNES-003',       password: 'MEKNES3@+2026',        fonction: 'Contrôleur Meknès',     role: 'CONTROLEUR',  region: 'MEKNES' },
+        { username: 'MEKNES-001',       authEmail: 'meknes-001@fci-audit.local',      fonction: 'Contrôleur Meknès',     role: 'CONTROLEUR',  region: 'MEKNES' },
+        { username: 'MEKNES-002',       authEmail: 'meknes-002@fci-audit.local',      fonction: 'Contrôleur Meknès',     role: 'CONTROLEUR',  region: 'MEKNES' },
+        { username: 'MEKNES-003',       authEmail: 'meknes-003@fci-audit.local',      fonction: 'Contrôleur Meknès',     role: 'CONTROLEUR',  region: 'MEKNES' },
 
         // Laâyoune (3)
-        { username: 'LAYOUNE-001',      password: 'LAYOUNE1@+2026',       fonction: 'Contrôleur Laâyoune',   role: 'CONTROLEUR',  region: 'LAAYOUNE' },
-        { username: 'LAYOUNE-002',      password: 'LAYOUNE2@+2026',       fonction: 'Contrôleur Laâyoune',   role: 'CONTROLEUR',  region: 'LAAYOUNE' },
-        { username: 'LAYOUNE-003',      password: 'LAYOUNE3@+2026',       fonction: 'Contrôleur Laâyoune',   role: 'CONTROLEUR',  region: 'LAAYOUNE' },
+        { username: 'LAYOUNE-001',      authEmail: 'layoune-001@fci-audit.local',     fonction: 'Contrôleur Laâyoune',   role: 'CONTROLEUR',  region: 'LAAYOUNE' },
+        { username: 'LAYOUNE-002',      authEmail: 'layoune-002@fci-audit.local',     fonction: 'Contrôleur Laâyoune',   role: 'CONTROLEUR',  region: 'LAAYOUNE' },
+        { username: 'LAYOUNE-003',      authEmail: 'layoune-003@fci-audit.local',     fonction: 'Contrôleur Laâyoune',   role: 'CONTROLEUR',  region: 'LAAYOUNE' },
 
         // Oujda (3)
-        { username: 'OUJDA-001',        password: 'OUJDA1@+2026',         fonction: 'Contrôleur Oujda',      role: 'CONTROLEUR',  region: 'OUEJDA' },
-        { username: 'OUJDA-002',        password: 'OUJDA2@+2026',         fonction: 'Contrôleur Oujda',      role: 'CONTROLEUR',  region: 'OUEJDA' },
-        { username: 'OUJDA-003',        password: 'OUJDA3@+2026',         fonction: 'Contrôleur Oujda',      role: 'CONTROLEUR',  region: 'OUEJDA' }
+        { username: 'OUJDA-001',        authEmail: 'oujda-001@fci-audit.local',       fonction: 'Contrôleur Oujda',      role: 'CONTROLEUR',  region: 'OUEJDA' },
+        { username: 'OUJDA-002',        authEmail: 'oujda-002@fci-audit.local',       fonction: 'Contrôleur Oujda',      role: 'CONTROLEUR',  region: 'OUEJDA' },
+        { username: 'OUJDA-003',        authEmail: 'oujda-003@fci-audit.local',       fonction: 'Contrôleur Oujda',      role: 'CONTROLEUR',  region: 'OUEJDA' }
     ];
 
     const SIEGE_ROLES = new Set(['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE']);
@@ -418,8 +419,8 @@
     }
 
     // =========================================================================
-    // GESTION DES ACCÈS / LICENCES — FIREBASE FIRESTORE (fci-audit-auth)
-    // Exception permanente : admin-siege (exclu de la gestion des 40 comptes)
+    // AUTHENTIFICATION FIREBASE AUTH & LICENCES FIRESTORE (fci-audit-auth)
+    // Zéro mot de passe dans le code · Exception permanente : admin-siege
     // État par défaut des 40 comptes collaborateurs : Désactivé (fail-closed)
     // =========================================================================
 
@@ -434,11 +435,13 @@
     const FIREBASE_ADMIN_UID = 'Ma7nq1ZbgxQpGeLczBPEZApWRMr1';
     const FIREBASE_ADMIN_UIDS = ['Ma7nq1ZbgxQpGeLczBPEZApWRMr1', 'p0EWIjwjCSMdROeJayVMpaF1Tf92'];
     const LICENSE_COLLECTION = 'access_licenses';
+    const USERS_COLLECTION = 'utilisateurs';
     const DEFAULT_COLLAB_ACTIVE = false;
     const FIREBASE_ADMIN_SESSION_KEY = 'fci_firebase_admin_session_v1';
     const FIREBASE_ADMIN_EMAIL_KEY = 'fci_firebase_admin_email';
     const ACCESS_DENIED_NOTICE_KEY = 'fci_access_denied_msg';
-    const LICENSE_CHECK_INTERVAL_MS = 20000;
+    // Intervalle 60 s : ~19 200 lectures/j max pour 40 comptes sur 8 h (sous quota gratuit Spark 50 000/j)
+    const LICENSE_CHECK_INTERVAL_MS = 60000;
     const LICENSE_FETCH_TIMEOUT_MS = 8000;
 
     const BLOCKED_ACCOUNT_MESSAGE = "Votre compte n'est actuellement pas autorisé à accéder à l'application. Veuillez contacter l'administrateur pour demander son activation.";
@@ -446,6 +449,7 @@
 
     const FIRESTORE_BASE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
     const IDENTITY_TOOLKIT_SIGNIN_URL = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+    const IDENTITY_TOOLKIT_SIGNUP_URL = `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
     const SECURE_TOKEN_REFRESH_URL = `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
 
     const REGION_DISPLAY_LABELS = {
@@ -471,6 +475,15 @@
         return REGION_DISPLAY_LABELS[key] || region || 'Région';
     }
 
+    function findDirectoryAccount(identifierInput) {
+        const clean = String(identifierInput || '').trim().toLowerCase();
+        if (!clean) return null;
+        return FCI_USERS.find(u =>
+            u.username.toLowerCase() === clean ||
+            String(u.authEmail || '').toLowerCase() === clean
+        ) || null;
+    }
+
     /**
      * Retourne strictement les 40 comptes collaborateurs gérés (admin-siege exclu, AUCUN mot de passe).
      */
@@ -481,12 +494,27 @@
                 num: idx + 1,
                 docId: toLicenseDocId(u.username),
                 username: u.username,
+                authEmail: u.authEmail,
                 fonction: u.fonction,
                 role: u.role,
                 region: u.region,
                 affectation: getAffectationLabel(u.region),
                 espace: u.region === 'SIEGE' ? 'Siège' : 'Région'
             }));
+    }
+
+    function getAllDirectoryAccounts() {
+        return FCI_USERS.map((u, idx) => ({
+            num: idx + 1,
+            docId: toLicenseDocId(u.username),
+            username: u.username,
+            authEmail: u.authEmail,
+            fonction: u.fonction,
+            role: u.role,
+            region: u.region,
+            affectation: getAffectationLabel(u.region),
+            espace: u.region === 'SIEGE' ? 'Siège' : 'Région'
+        }));
     }
 
     function getManagedAccountByUsername(username) {
@@ -519,13 +547,153 @@
         return { active, updatedAt, updatedBy };
     }
 
+    // --- Gestion JWT Firebase (session volatile utilisateur + session Admin) ---
+
+    function saveUserSessionObject(sessionData) {
+        try {
+            localStorage.removeItem(SESSION_KEY);
+            sessionStorage.removeItem(ACCESS_DENIED_NOTICE_KEY);
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+        } catch (e) {}
+    }
+
+    function getFirebaseAdminSession() {
+        try {
+            const raw = sessionStorage.getItem(FIREBASE_ADMIN_SESSION_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.idToken && parsed.uid) return parsed;
+            }
+            const cur = getCurrentUser();
+            if (cur && isAdmin(cur) && cur.idToken && cur.uid) {
+                return {
+                    uid: cur.uid,
+                    email: cur.authEmail || '',
+                    idToken: cur.idToken,
+                    refreshToken: cur.refreshToken || '',
+                    expiresAt: cur.expiresAt || 0
+                };
+            }
+            return null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveFirebaseAdminSession(data) {
+        try {
+            sessionStorage.setItem(FIREBASE_ADMIN_SESSION_KEY, JSON.stringify(data));
+            if (data && data.email) {
+                localStorage.setItem(FIREBASE_ADMIN_EMAIL_KEY, data.email);
+            }
+            const cur = getCurrentUser();
+            if (cur && isAdmin(cur) && data && data.idToken) {
+                saveUserSessionObject({
+                    ...cur,
+                    uid: data.uid || cur.uid,
+                    authEmail: data.email || cur.authEmail,
+                    idToken: data.idToken,
+                    refreshToken: data.refreshToken || cur.refreshToken || '',
+                    expiresAt: data.expiresAt || cur.expiresAt || 0
+                });
+            }
+        } catch (e) {}
+    }
+
+    function clearFirebaseAdminSession() {
+        try {
+            sessionStorage.removeItem(FIREBASE_ADMIN_SESSION_KEY);
+        } catch (e) {}
+    }
+
+    function getSavedFirebaseAdminEmail() {
+        try {
+            return localStorage.getItem(FIREBASE_ADMIN_EMAIL_KEY) || 'aitbaba74@gmail.com';
+        } catch (e) {
+            return 'aitbaba74@gmail.com';
+        }
+    }
+
+    async function refreshFirebaseToken(refreshToken) {
+        const resp = await fetchWithTimeout(SECURE_TOKEN_REFRESH_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refreshToken)}`
+        });
+        if (!resp.ok) {
+            throw new Error("Session Firebase expirée. Veuillez vous reconnecter.");
+        }
+        const refreshed = await resp.json();
+        return {
+            idToken: refreshed.id_token,
+            refreshToken: refreshed.refresh_token || refreshToken,
+            expiresAt: Date.now() + (Number(refreshed.expires_in || 3600) * 1000)
+        };
+    }
+
     /**
-     * Vérifie l'état de licence d'un compte collaborateur directement dans Firebase Firestore.
+     * Retourne un JWT Firebase Auth valide pour l'utilisateur connecté (Admin ou Collaborateur),
+     * avec rafraîchissement transparent avant expiration.
+     */
+    async function ensureValidUserIdToken() {
+        const cur = getCurrentUser();
+        if (!cur) return null;
+        if (cur.idToken && Date.now() < (cur.expiresAt || 0) - 60000) {
+            return cur.idToken;
+        }
+        if (isAdmin(cur)) {
+            const adminSess = getFirebaseAdminSession();
+            if (adminSess && adminSess.idToken && Date.now() < (adminSess.expiresAt || 0) - 60000) {
+                return adminSess.idToken;
+            }
+            if (adminSess && adminSess.refreshToken) {
+                const ref = await refreshFirebaseToken(adminSess.refreshToken);
+                saveFirebaseAdminSession({ ...adminSess, ...ref });
+                return ref.idToken;
+            }
+        }
+        if (cur.refreshToken) {
+            const ref = await refreshFirebaseToken(cur.refreshToken);
+            saveUserSessionObject({ ...cur, ...ref });
+            return ref.idToken;
+        }
+        return cur.idToken || null;
+    }
+
+    async function ensureValidAdminIdToken() {
+        const curUser = getCurrentUser();
+        if (!curUser || !isAdmin(curUser)) {
+            throw new Error("Accès refusé : opération réservée exclusivement à l'administrateur.");
+        }
+        const sess = getFirebaseAdminSession();
+        if (!sess || !sess.idToken) {
+            throw new Error("Session Administrateur Firebase non déverrouillée.");
+        }
+        if (Date.now() < (sess.expiresAt || 0) - 60000) {
+            return sess.idToken;
+        }
+        if (!sess.refreshToken) {
+            clearFirebaseAdminSession();
+            throw new Error("Session Firebase expirée. Veuillez vous réauthentifier.");
+        }
+        try {
+            const ref = await refreshFirebaseToken(sess.refreshToken);
+            const updated = { ...sess, ...ref };
+            saveFirebaseAdminSession(updated);
+            return updated.idToken;
+        } catch (e) {
+            clearFirebaseAdminSession();
+            throw e;
+        }
+    }
+
+    /**
+     * Vérifie l'état de licence d'un compte collaborateur dans Firebase Firestore.
      * - Compte Administrateur : toujours autorisé (exception permanente, sans requête).
      * - Document absent (404) : traité comme Désactivé (DEFAULT_COLLAB_ACTIVE = false).
      * - Indisponibilité réseau / erreur serveur : fail-closed (ok: false, active: false).
      */
-    async function checkAccountLicense(username) {
+    async function checkAccountLicense(username, explicitIdToken = null) {
         const cleanUser = String(username || '').trim();
         const userRec = FCI_USERS.find(u => u.username.toLowerCase() === cleanUser.toLowerCase());
         if (userRec && userRec.role === 'ADMIN') {
@@ -536,9 +704,15 @@
             return { ok: true, active: false, exists: false, updatedAt: null, updatedBy: null };
         }
 
+        let token = explicitIdToken;
+        if (!token) {
+            try { token = await ensureValidUserIdToken(); } catch (e) { token = null; }
+        }
+
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
         const url = `${FIRESTORE_BASE_URL}/${LICENSE_COLLECTION}/${encodeURIComponent(docId)}`;
         try {
-            const resp = await fetchWithTimeout(url, { method: 'GET' });
+            const resp = await fetchWithTimeout(url, { method: 'GET', headers });
             if (resp.status === 404) {
                 return { ok: true, active: DEFAULT_COLLAB_ACTIVE, exists: false, updatedAt: null, updatedBy: null };
             }
@@ -565,77 +739,29 @@
         }
     }
 
-    // --- Session volatile Firebase Admin (pour écriture/liste sécurisée par firestore.rules) ---
-
-    function getFirebaseAdminSession() {
+    async function fetchUserProfileFromFirestore(uid, idToken) {
+        if (!uid || !idToken) return null;
         try {
-            const raw = sessionStorage.getItem(FIREBASE_ADMIN_SESSION_KEY);
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            if (!parsed || !parsed.idToken || !parsed.uid) return null;
-            return parsed;
+            const resp = await fetchWithTimeout(
+                `${FIRESTORE_BASE_URL}/${USERS_COLLECTION}/${encodeURIComponent(uid)}`,
+                { method: 'GET', headers: { Authorization: `Bearer ${idToken}` } }
+            );
+            if (!resp.ok) return null;
+            const docJson = await resp.json();
+            const f = docJson.fields || {};
+            return {
+                uid,
+                username: f.username?.stringValue || f.identifiant?.stringValue || '',
+                fonction: f.fonction?.stringValue || f.nomComplet?.stringValue || '',
+                role: f.role?.stringValue || '',
+                region: f.region?.stringValue || '',
+                authEmail: f.authEmail?.stringValue || '',
+                licenseDocId: f.licenseDocId?.stringValue || '',
+                actif: f.actif ? Boolean(f.actif.booleanValue) : true
+            };
         } catch (e) {
             return null;
         }
-    }
-
-    function saveFirebaseAdminSession(data) {
-        try {
-            sessionStorage.setItem(FIREBASE_ADMIN_SESSION_KEY, JSON.stringify(data));
-            if (data && data.email) {
-                localStorage.setItem(FIREBASE_ADMIN_EMAIL_KEY, data.email);
-            }
-        } catch (e) {}
-    }
-
-    function clearFirebaseAdminSession() {
-        try {
-            sessionStorage.removeItem(FIREBASE_ADMIN_SESSION_KEY);
-        } catch (e) {}
-    }
-
-    function getSavedFirebaseAdminEmail() {
-        try {
-            return localStorage.getItem(FIREBASE_ADMIN_EMAIL_KEY) || '';
-        } catch (e) {
-            return '';
-        }
-    }
-
-    async function ensureValidAdminIdToken() {
-        const curUser = getCurrentUser();
-        if (!curUser || !isAdmin(curUser)) {
-            throw new Error("Accès refusé : opération réservée exclusivement à l'administrateur.");
-        }
-        const sess = getFirebaseAdminSession();
-        if (!sess || !sess.idToken) {
-            throw new Error("Session Administrateur Firebase non déverrouillée.");
-        }
-        if (Date.now() < (sess.expiresAt || 0) - 60000) {
-            return sess.idToken;
-        }
-        if (!sess.refreshToken) {
-            clearFirebaseAdminSession();
-            throw new Error("Session Firebase expirée. Veuillez vous réauthentifier.");
-        }
-        const resp = await fetchWithTimeout(SECURE_TOKEN_REFRESH_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(sess.refreshToken)}`
-        });
-        if (!resp.ok) {
-            clearFirebaseAdminSession();
-            throw new Error("Session Firebase expirée. Veuillez vous réauthentifier.");
-        }
-        const refreshed = await resp.json();
-        const updated = {
-            ...sess,
-            idToken: refreshed.id_token,
-            refreshToken: refreshed.refresh_token || sess.refreshToken,
-            expiresAt: Date.now() + (Number(refreshed.expires_in || 3600) * 1000)
-        };
-        saveFirebaseAdminSession(updated);
-        return updated.idToken;
     }
 
     async function signInFirebaseAdmin(emailInput, passwordInput) {
@@ -666,22 +792,12 @@
                 return { success: false, message: `Échec de l'authentification Firebase (${errCode || resp.status}).` };
             }
 
-            // Vérification stricte de l'identité Administrateur (UID ou document utilisateurs/{uid})
             let isAuthorizedAdmin = FIREBASE_ADMIN_UIDS.includes(data.localId);
             if (!isAuthorizedAdmin && data.localId && data.idToken) {
-                try {
-                    const checkDocResp = await fetchWithTimeout(
-                        `${FIRESTORE_BASE_URL}/utilisateurs/${encodeURIComponent(data.localId)}`,
-                        { method: 'GET', headers: { Authorization: `Bearer ${data.idToken}` } }
-                    );
-                    if (checkDocResp.ok) {
-                        const docJson = await checkDocResp.json();
-                        const f = docJson.fields || {};
-                        if (f.role?.stringValue === 'ADMIN' && f.actif?.booleanValue === true) {
-                            isAuthorizedAdmin = true;
-                        }
-                    }
-                } catch (e) {}
+                const profile = await fetchUserProfileFromFirestore(data.localId, data.idToken);
+                if (profile && profile.role === 'ADMIN' && profile.actif === true) {
+                    isAuthorizedAdmin = true;
+                }
             }
 
             if (!isAuthorizedAdmin) {
@@ -722,7 +838,7 @@
                 clearFirebaseAdminSession();
                 throw new Error(
                     resp.status === 403
-                        ? "Accès refusé par les Règles Firestore (403 PERMISSION_DENIED sur access_licenses). Vérifiez que les Règles Firestore contenant votre UID sont bien publiées dans Firebase → Firestore → Règles."
+                        ? "Accès refusé par les Règles Firestore (403 PERMISSION_DENIED sur access_licenses). Vérifiez que les Règles Firestore sont bien publiées."
                         : "Session Firebase expirée (401). Veuillez déverrouiller à nouveau."
                 );
             }
@@ -740,7 +856,7 @@
                 }
             });
         } else {
-            // Lecture unitaire en aperçu (lecture seule tant que l'admin n'a pas déverrouillé l'écriture)
+            // Aperçu en lecture seule si l'admin n'a pas encore de jeton Firebase actif
             const results = await Promise.all(accounts.map(acc => checkAccountLicense(acc.username)));
             results.forEach((res, i) => {
                 if (res.ok) {
@@ -843,65 +959,311 @@
         return { updated: done, active: Boolean(targetActive) };
     }
 
-    // =========================================================================
-    // AUTHENTIFICATION & CRÉATION DE SESSION
-    // =========================================================================
+    // --- Assistant Administrateur : Provisionnement des 40 comptes dans Firebase Auth ---
 
-    function verifyCredentials(usernameInput, passwordInput) {
-        const cleanUser = String(usernameInput || '').trim();
-        const cleanPass = String(passwordInput || '').trim();
-        return FCI_USERS.find(
-            u => u.username.toLowerCase() === cleanUser.toLowerCase() && u.password === cleanPass
-        ) || null;
+    function generateStrongPassword(username) {
+        const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        const lower = 'abcdefghijkmnopqrstuvwxyz';
+        const digits = '23456789';
+        const syms = '@#*!';
+        const all = upper + lower + digits + syms;
+        const pick = (pool) => {
+            if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+                const arr = new Uint32Array(1);
+                crypto.getRandomValues(arr);
+                return pool[arr[0] % pool.length];
+            }
+            return pool[Math.floor(Math.random() * pool.length)];
+        };
+        const prefix = String(username || 'FCI').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || 'FCI';
+        let body = pick(upper) + pick(lower) + pick(digits) + pick(syms);
+        for (let i = 0; i < 6; i++) body += pick(all);
+        return `${prefix}-${body}`;
     }
 
-    function createSessionForUser(found) {
-        const espace = found.region === 'SIEGE' ? 'SIEGE' : 'REGIONAL';
+    async function fetchProvisionedProfiles() {
+        const curUser = getCurrentUser();
+        if (!curUser || !isAdmin(curUser)) {
+            throw new Error("Accès refusé : liste des profils réservée à l'administrateur.");
+        }
+        const idToken = await ensureValidAdminIdToken();
+        const resp = await fetchWithTimeout(`${FIRESTORE_BASE_URL}/${USERS_COLLECTION}?pageSize=100`, {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${idToken}` }
+        });
+        if (!resp.ok) {
+            throw new Error(`Erreur Firestore (${resp.status}) lors de la lecture des profils.`);
+        }
+        const json = await resp.json();
+        const docs = Array.isArray(json.documents) ? json.documents : [];
+        const byUsername = {};
+        docs.forEach(doc => {
+            const parts = String(doc.name || '').split('/');
+            const uid = decodeURIComponent(parts[parts.length - 1] || '');
+            const f = doc.fields || {};
+            const uname = f.username?.stringValue || f.identifiant?.stringValue || '';
+            if (uname) {
+                byUsername[uname.toLowerCase()] = {
+                    uid,
+                    username: uname,
+                    authEmail: f.authEmail?.stringValue || '',
+                    role: f.role?.stringValue || '',
+                    region: f.region?.stringValue || '',
+                    licenseDocId: f.licenseDocId?.stringValue || '',
+                    actif: f.actif ? Boolean(f.actif.booleanValue) : true,
+                    createdAt: f.createdAt?.stringValue || f.dateCreation?.stringValue || null
+                };
+            }
+        });
+        return getManagedAccounts().map(acc => {
+            const existing = byUsername[acc.username.toLowerCase()] || null;
+            return {
+                ...acc,
+                provisioned: Boolean(existing),
+                uid: existing ? existing.uid : null,
+                createdAt: existing ? existing.createdAt : null
+            };
+        });
+    }
+
+    async function provisionSingleAccount(username, customPassword) {
+        const curUser = getCurrentUser();
+        if (!curUser || !isAdmin(curUser)) {
+            throw new Error("Opération refusée : provisionnement réservé à l'administrateur.");
+        }
+        const acc = getManagedAccountByUsername(username);
+        if (!acc) {
+            throw new Error("Compte collaborateur introuvable.");
+        }
+        const adminToken = await ensureValidAdminIdToken();
+        const password = String(customPassword || '').trim() || generateStrongPassword(acc.username);
+
+        const signUpResp = await fetchWithTimeout(IDENTITY_TOOLKIT_SIGNUP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: acc.authEmail,
+                password: password,
+                returnSecureToken: true
+            })
+        });
+        const signUpData = await signUpResp.json().catch(() => ({}));
+        if (!signUpResp.ok) {
+            const errCode = signUpData?.error?.message || '';
+            if (/EMAIL_EXISTS/i.test(errCode)) {
+                return { status: 'ALREADY_EXISTS', username: acc.username, authEmail: acc.authEmail, fonction: acc.fonction, affectation: acc.affectation };
+            }
+            throw new Error(`Erreur création Firebase Auth pour ${acc.username} : ${errCode || signUpResp.status}`);
+        }
+
+        const newUid = signUpData.localId;
+        const nowIso = new Date().toISOString();
+        const profilePayload = {
+            fields: {
+                username: { stringValue: acc.username },
+                identifiant: { stringValue: acc.username },
+                fonction: { stringValue: acc.fonction },
+                nomComplet: { stringValue: acc.fonction },
+                role: { stringValue: acc.role },
+                region: { stringValue: acc.region },
+                espace: { stringValue: acc.region === 'SIEGE' ? 'SIEGE' : 'REGIONAL' },
+                authEmail: { stringValue: acc.authEmail },
+                licenseDocId: { stringValue: acc.docId },
+                actif: { booleanValue: true },
+                createdAt: { stringValue: nowIso },
+                createdBy: { stringValue: curUser.username }
+            }
+        };
+
+        const profResp = await fetchWithTimeout(
+            `${FIRESTORE_BASE_URL}/${USERS_COLLECTION}/${encodeURIComponent(newUid)}`,
+            {
+                method: 'PATCH',
+                headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(profilePayload)
+            }
+        );
+        if (!profResp.ok) {
+            throw new Error(`Compte Auth créé (${newUid}) mais échec écriture profil Firestore (${profResp.status}).`);
+        }
+
+        // Initialiser la licence à Désactivé uniquement si le document n'existe pas encore
+        const licCheck = await checkAccountLicense(acc.username, adminToken);
+        if (licCheck.ok && !licCheck.exists) {
+            await setAccountLicense(acc.username, DEFAULT_COLLAB_ACTIVE);
+        }
+
+        return {
+            status: 'CREATED',
+            num: acc.num,
+            username: acc.username,
+            authEmail: acc.authEmail,
+            fonction: acc.fonction,
+            affectation: acc.affectation,
+            uid: newUid,
+            password: password
+        };
+    }
+
+    async function provisionAllMissingAccounts(onProgress) {
+        const list = await fetchProvisionedProfiles();
+        const targets = list.filter(a => !a.provisioned);
+        const created = [];
+        const skipped = [];
+        let done = 0;
+
+        for (const acc of targets) {
+            const res = await provisionSingleAccount(acc.username);
+            if (res.status === 'CREATED') {
+                created.push(res);
+            } else {
+                skipped.push(res);
+            }
+            done++;
+            if (typeof onProgress === 'function') {
+                try { onProgress(done, targets.length, acc.username, res.status); } catch (e) {}
+            }
+        }
+        return { created, skipped, totalTargets: targets.length };
+    }
+
+    // =========================================================================
+    // AUTHENTIFICATION 100 % FIREBASE AUTH (ZÉRO MOT DE PASSE LOCAL)
+    // =========================================================================
+
+    function createSessionForUser(accountMeta, authData) {
+        const espace = accountMeta.region === 'SIEGE' ? 'SIEGE' : 'REGIONAL';
+        const expiresAt = authData && authData.expiresIn
+            ? Date.now() + (Number(authData.expiresIn) * 1000)
+            : (Date.now() + 3600 * 1000);
+
         const sessionData = {
-            username: found.username,
-            identifiant: found.username,
-            fonction: found.fonction,
-            role: found.role,
-            region: found.region,
+            uid: authData ? authData.localId : '',
+            username: accountMeta.username,
+            identifiant: accountMeta.username,
+            authEmail: (authData && authData.email) || accountMeta.authEmail || '',
+            fonction: accountMeta.fonction,
+            role: accountMeta.role,
+            region: accountMeta.region,
             espace: espace,
+            licenseDocId: toLicenseDocId(accountMeta.username),
+            idToken: authData ? authData.idToken : '',
+            refreshToken: authData ? (authData.refreshToken || '') : '',
+            expiresAt: expiresAt,
             loginTime: new Date().toISOString()
         };
-        try {
-            localStorage.removeItem(SESSION_KEY);
-            sessionStorage.removeItem(ACCESS_DENIED_NOTICE_KEY);
-        } catch (e) {}
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+
+        saveUserSessionObject(sessionData);
+
+        if (accountMeta.role === 'ADMIN' && authData && authData.idToken) {
+            saveFirebaseAdminSession({
+                uid: authData.localId,
+                email: authData.email || accountMeta.authEmail,
+                idToken: authData.idToken,
+                refreshToken: authData.refreshToken || '',
+                expiresAt: expiresAt
+            });
+        }
         return sessionData;
     }
 
-    function login(usernameInput, passwordInput) {
-        const found = verifyCredentials(usernameInput, passwordInput);
-        if (!found) {
-            return { success: false, code: 'INVALID_CREDENTIALS', message: "Nom d'utilisateur ou mot de passe incorrect." };
-        }
-        const sessionData = createSessionForUser(found);
-        return { success: true, user: sessionData };
+    function login() {
+        return {
+            success: false,
+            code: 'ASYNC_REQUIRED',
+            message: "Utilisez la connexion sécurisée Firebase (loginAsync)."
+        };
     }
 
     /**
-     * Connexion complète avec contrôle de licence Firebase Firestore :
-     * 1. Vérifie d'abord les identifiants.
-     * 2. Exception permanente pour admin-siege (accès direct sans contrôle de licence).
-     * 3. Pour les 40 comptes collaborateurs : contrôle Firestore obligatoire (fail-closed).
+     * Connexion 100 % Firebase Auth + contrôle de licence Firestore :
+     * 1. Convertit l'identifiant habituel (ex. CASA-001, admin-siege) vers son authEmail Firebase.
+     * 2. Vérifie les identifiants côté serveur Google Firebase (signInWithPassword).
+     * 3. Exception permanente pour admin-siege (accès direct + déverrouillage automatique Feuille 8).
+     * 4. Pour les 40 comptes collaborateurs : contrôle Firestore obligatoire (fail-closed).
      */
     async function loginAsync(usernameInput, passwordInput) {
-        const found = verifyCredentials(usernameInput, passwordInput);
-        if (!found) {
+        const cleanUser = String(usernameInput || '').trim();
+        const cleanPass = String(passwordInput || '');
+        if (!cleanUser || !cleanPass) {
             return { success: false, code: 'INVALID_CREDENTIALS', message: "Nom d'utilisateur ou mot de passe incorrect." };
         }
 
+        const dirAccount = findDirectoryAccount(cleanUser);
+        let candidateEmail = dirAccount ? dirAccount.authEmail : (cleanUser.includes('@') ? cleanUser : '');
+        if (!candidateEmail) {
+            return { success: false, code: 'INVALID_CREDENTIALS', message: "Nom d'utilisateur ou mot de passe incorrect." };
+        }
+
+        let authData = null;
+        try {
+            const resp = await fetchWithTimeout(IDENTITY_TOOLKIT_SIGNIN_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: candidateEmail,
+                    password: cleanPass,
+                    returnSecureToken: true
+                })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                const errCode = data?.error?.message || '';
+                if (/TOO_MANY_ATTEMPTS/i.test(errCode)) {
+                    return { success: false, code: 'TOO_MANY_ATTEMPTS', message: "Trop de tentatives infructueuses. Veuillez patienter quelques instants." };
+                }
+                if (/USER_DISABLED/i.test(errCode)) {
+                    return { success: false, code: 'ACCOUNT_DISABLED', disabled: true, message: BLOCKED_ACCOUNT_MESSAGE };
+                }
+                return { success: false, code: 'INVALID_CREDENTIALS', message: "Nom d'utilisateur ou mot de passe incorrect." };
+            }
+            authData = data;
+        } catch (err) {
+            return {
+                success: false,
+                code: 'SERVICE_UNAVAILABLE',
+                unavailable: true,
+                message: SERVICE_UNAVAILABLE_MESSAGE
+            };
+        }
+
+        // Récupérer le profil officiel Firestore si disponible
+        const remoteProfile = await fetchUserProfileFromFirestore(authData.localId, authData.idToken);
+        const isAdminUid = FIREBASE_ADMIN_UIDS.includes(authData.localId) ||
+            (remoteProfile && remoteProfile.role === 'ADMIN' && remoteProfile.actif === true);
+
+        let resolvedAccount = dirAccount;
+        if (!resolvedAccount && isAdminUid) {
+            resolvedAccount = FCI_USERS.find(u => u.role === 'ADMIN');
+        } else if (!resolvedAccount && remoteProfile && remoteProfile.username) {
+            resolvedAccount = findDirectoryAccount(remoteProfile.username) || {
+                username: remoteProfile.username,
+                authEmail: authData.email || candidateEmail,
+                fonction: remoteProfile.fonction || remoteProfile.username,
+                role: remoteProfile.role || 'CONTROLEUR',
+                region: remoteProfile.region || 'CASA'
+            };
+        }
+
+        if (!resolvedAccount) {
+            return { success: false, code: 'INVALID_CREDENTIALS', message: "Ce compte n'est associé à aucun profil FCI autorisé." };
+        }
+
         // Règle particulière Administrateur : toujours actif, jamais soumis au contrôle de licence
-        if (found.role === 'ADMIN') {
-            const sessionData = createSessionForUser(found);
+        if (isAdminUid || resolvedAccount.role === 'ADMIN') {
+            if (!isAdminUid) {
+                return { success: false, code: 'INVALID_CREDENTIALS', message: "Ce compte n'est pas autorisé comme Administrateur FCI." };
+            }
+            const adminMeta = {
+                ...FCI_USERS.find(u => u.role === 'ADMIN'),
+                authEmail: authData.email || candidateEmail
+            };
+            const sessionData = createSessionForUser(adminMeta, authData);
             return { success: true, user: sessionData, adminExempt: true };
         }
 
-        const licenseRes = await checkAccountLicense(found.username);
+        // Contrôle obligatoire de la licence dans Firestore avec le JWT de l'utilisateur
+        const licenseRes = await checkAccountLicense(resolvedAccount.username, authData.idToken);
         if (!licenseRes.ok) {
             return {
                 success: false,
@@ -920,7 +1282,7 @@
             };
         }
 
-        const sessionData = createSessionForUser(found);
+        const sessionData = createSessionForUser(resolvedAccount, authData);
         return { success: true, user: sessionData, license: licenseRes };
     }
 
@@ -1120,7 +1482,15 @@
         if (licenseCheckInFlight) return true;
         licenseCheckInFlight = true;
         try {
-            const res = await checkAccountLicense(user.username);
+            // Vérification de la présence d'un jeton Firebase Auth valide (empêche les sessions forgées)
+            let token = null;
+            try { token = await ensureValidUserIdToken(); } catch (e) { token = null; }
+            if (!token) {
+                injectPrehideStyle();
+                logout("Votre session sécurisée a expiré. Veuillez vous reconnecter.");
+                return false;
+            }
+            const res = await checkAccountLicense(user.username, token);
             if (!res.ok) {
                 injectPrehideStyle();
                 showGuardOverlay('unavailable', res.message || SERVICE_UNAVAILABLE_MESSAGE, () => {
@@ -1193,13 +1563,20 @@
     window.FCILicenseService = {
         FIREBASE_CONFIG,
         FIREBASE_ADMIN_UID,
+        FIREBASE_ADMIN_UIDS,
+        FIRESTORE_BASE_URL,
         LICENSE_COLLECTION,
+        USERS_COLLECTION,
+        LICENSE_CHECK_INTERVAL_MS,
         DEFAULT_COLLAB_ACTIVE,
         BLOCKED_ACCOUNT_MESSAGE,
         SERVICE_UNAVAILABLE_MESSAGE,
         toLicenseDocId,
         getManagedAccounts,
+        getAllDirectoryAccounts,
         checkAccountLicense,
+        ensureValidUserIdToken,
+        ensureValidAdminIdToken,
         getFirebaseAdminSession,
         clearFirebaseAdminSession,
         getSavedFirebaseAdminEmail,
@@ -1208,6 +1585,10 @@
         setAccountLicense,
         initializeMissingLicenses,
         setAllManagedLicenses,
+        generateStrongPassword,
+        fetchProvisionedProfiles,
+        provisionSingleAccount,
+        provisionAllMissingAccounts,
         verifyActiveSessionNow: () => enforceCollaboratorLicense(getCurrentUser(), false)
     };
 
@@ -1218,6 +1599,7 @@
         loginAsync,
         logout,
         consumeAccessDeniedNotice,
+        ensureValidUserIdToken,
         isSiege: (u) => isSiegeUser(u),
         isAdmin: (u) => isAdmin(u),
         isDirecteur: (u) => isDirecteur(u),
@@ -1237,6 +1619,7 @@
         getSiegeUsers,
         getChefsDeService,
         getManagedAccounts,
+        getAllDirectoryAccounts,
         getAllUsersCount: () => FCI_USERS.length
     };
 })();
