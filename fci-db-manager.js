@@ -514,13 +514,32 @@
         return false;
     }
 
+    let pendingHiddenMaskPromise = null;
+
     function markItemHiddenForUser(item, userKey) {
         if (!item || typeof item !== 'object' || !userKey) return item;
+        const key = String(userKey).trim().toLowerCase();
         const existing = Array.isArray(item.masquePar) ? item.masquePar : [];
-        if (existing.some(x => String(x || '').trim().toLowerCase() === userKey)) {
+        if (existing.some(x => String(x || '').trim().toLowerCase() === key)) {
             return item;
         }
-        return { ...item, masquePar: [...existing, userKey] };
+        return { ...item, masquePar: [...existing, key] };
+    }
+
+    function unmarkItemHiddenForUser(item, userKey) {
+        if (!item || typeof item !== 'object' || !userKey) return item;
+        const key = String(userKey).trim().toLowerCase();
+        let changed = false;
+        const next = { ...item };
+        if (Array.isArray(next.masquePar) && next.masquePar.some(x => String(x || '').trim().toLowerCase() === key)) {
+            next.masquePar = next.masquePar.filter(x => String(x || '').trim().toLowerCase() !== key);
+            changed = true;
+        }
+        if (Array.isArray(next.hiddenForUsers) && next.hiddenForUsers.some(x => String(x || '').trim().toLowerCase() === key)) {
+            next.hiddenForUsers = next.hiddenForUsers.filter(x => String(x || '').trim().toLowerCase() !== key);
+            changed = true;
+        }
+        return changed ? next : item;
     }
 
     /**
@@ -617,7 +636,11 @@
             });
 
             if (countAffected > 0 && typeof syncUserHiddenMaskToFirestore === 'function') {
-                syncUserHiddenMaskToFirestore(user, hiddenByCol).catch(() => {});
+                const p = syncUserHiddenMaskToFirestore(user, hiddenByCol).catch(() => {});
+                pendingHiddenMaskPromise = p;
+                p.finally(() => {
+                    if (pendingHiddenMaskPromise === p) pendingHiddenMaskPromise = null;
+                });
             }
         }
 
@@ -1895,7 +1918,9 @@
         }
         if (typeof val === 'string') return { stringValue: val };
         if (Array.isArray(val)) {
-            return { arrayValue: { values: val.map(v => toFsValue(v)) } };
+            return val.length > 0
+                ? { arrayValue: { values: val.map(v => toFsValue(v)) } }
+                : { arrayValue: {} };
         }
         if (typeof val === 'object') {
             const fields = {};
@@ -1940,6 +1965,9 @@
     function prepareRecordForFirestore(colName, item) {
         const user = getCurrentUser();
         const copy = { ...item };
+        delete copy.masquePar;
+        delete copy.hiddenForUsers;
+        delete copy.__fsDocId;
         const recId = sanitizeFirestoreDocId(getRecordPrimaryId(colName, copy));
         const kf = FS_KEY_FIELDS[colName];
         if (kf && !copy[kf]) copy[kf] = recId;
@@ -2074,17 +2102,18 @@
     }
 
     async function fetchUserHiddenDocFromFirestore(uid, token) {
-        if (!uid || !token) return null;
+        if (!uid || !token) return { status: 'error', doc: null };
         try {
             const resp = await fetch(`${getFirestoreBaseUrl()}/${FS_USER_HIDDEN_COL}/${encodeURIComponent(uid)}`, {
                 method: 'GET',
                 cache: 'no-store',
                 headers: { Authorization: `Bearer ${token}` }
             });
-            if (!resp.ok) return null;
-            return docToJsObject(await resp.json());
+            if (resp.status === 404) return { status: 'missing', doc: null };
+            if (!resp.ok) return { status: 'error', doc: null };
+            return { status: 'ok', doc: docToJsObject(await resp.json()) };
         } catch (e) {
-            return null;
+            return { status: 'error', doc: null };
         }
     }
 
@@ -2093,7 +2122,8 @@
         const token = await getActiveFirebaseIdToken();
         if (!token) return { ok: false, skipped: true };
 
-        const existing = (await fetchUserHiddenDocFromFirestore(user.uid, token)) || {};
+        const existingRes = await fetchUserHiddenDocFromFirestore(user.uid, token);
+        const existing = (existingRes && existingRes.doc) || {};
         const hiddenIds = {
             missions: [],
             constatsControle: [],
@@ -2125,7 +2155,7 @@
             headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ fields })
         });
-        return { ok: resp.ok };
+        return { ok: resp.ok, status: resp.status };
     }
 
     async function appendAuditLog(action, targetUser, details = {}) {
@@ -2180,6 +2210,11 @@
 
         firestoreSyncInFlight = true;
         try {
+            await readyPromise.catch(() => {});
+            if (pendingHiddenMaskPromise) {
+                await pendingHiddenMaskPromise.catch(() => {});
+            }
+
             const siege = isSiegeUser(user);
             const fetched = {
                 missions: [],
@@ -2244,30 +2279,28 @@
             }
 
             // Appliquer le masque personnel fci_user_hidden/{uid} pour les comptes non-admin
-            const hiddenDoc = (!isAdminUser(user) && user.uid)
+            const hiddenRes = (!isAdminUser(user) && user.uid)
                 ? await fetchUserHiddenDocFromFirestore(user.uid, token)
-                : null;
-            const hiddenMap = hiddenDoc && hiddenDoc.hiddenIds ? hiddenDoc.hiddenIds : {};
-            const uKey = String(user.username || '').toLowerCase();
+                : { status: 'error', doc: null };
+            const cloudMaskAuthoritative = hiddenRes && (hiddenRes.status === 'ok' || hiddenRes.status === 'missing');
+            const hiddenMap = (hiddenRes && hiddenRes.doc && hiddenRes.doc.hiddenIds) ? hiddenRes.doc.hiddenIds : {};
+            const uKey = String(user.username || '').trim().toLowerCase();
 
             const fullRawDb = normalizeDbObject(readRawDatabase());
             const cols = ['missions', 'constatsControle', 'constatsEncaisses', 'planifications', 'campagnesPlanification', 'notifications'];
             cols.forEach(col => {
                 const kf = FS_KEY_FIELDS[col];
                 const merged = mergeCollectionArrays(fullRawDb[col] || [], fetched[col] || [], kf);
-                if (!isAdminUser(user) && uKey) {
+                if (!isAdminUser(user) && uKey && cloudMaskAuthoritative) {
                     const hiddenSet = new Set((Array.isArray(hiddenMap[col]) ? hiddenMap[col] : []).map(String));
                     fullRawDb[col] = merged.map(item => {
                         const rid = getRecordPrimaryId(col, item);
-                        const existingHidden = Array.isArray(item.hiddenForUsers) ? item.hiddenForUsers.map(x => String(x).toLowerCase()) : [];
                         if (hiddenSet.has(rid)) {
                             return markItemHiddenForUser(item, uKey);
                         }
-                        // Si l'admin a réinitialisé le masque cloud, ré-afficher la ligne localement
-                        if (hiddenDoc && existingHidden.includes(uKey) && !hiddenSet.has(rid)) {
-                            return { ...item, hiddenForUsers: existingHidden.filter(x => x !== uKey) };
-                        }
-                        return item;
+                        // Vérité serveur Firestore : si l'ID n'est plus masqué dans fci_user_hidden/{uid},
+                        // retirer tout marqueur local masquePar / hiddenForUsers (fonctionne dès la 1ère, 2ème, Nème restauration)
+                        return unmarkItemHiddenForUser(item, uKey);
                     });
                 } else {
                     fullRawDb[col] = merged;
@@ -2526,24 +2559,25 @@
             };
             const fields = {};
             Object.keys(emptyPayload).forEach(k => { fields[k] = toFsValue(emptyPayload[k]); });
-            await fetch(`${getFirestoreBaseUrl()}/${FS_USER_HIDDEN_COL}/${encodeURIComponent(match.uid)}`, {
+            const resp = await fetch(`${getFirestoreBaseUrl()}/${FS_USER_HIDDEN_COL}/${encodeURIComponent(match.uid)}`, {
                 method: 'PATCH',
                 headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ fields })
             });
+            if (!resp.ok) {
+                throw new Error(`Échec de la réinitialisation du masque Firestore (${resp.status}).`);
+            }
         }
 
-        // Retirer aussi tout marqueur local hiddenForUsers pour cet utilisateur
+        // Retirer aussi tout marqueur local masquePar / hiddenForUsers pour cet utilisateur
         const fullRawDb = normalizeDbObject(readRawDatabase());
         const cols = ['missions', 'constatsControle', 'constatsEncaisses', 'planifications', 'campagnesPlanification', 'notifications'];
         let unmaskedLocal = 0;
         cols.forEach(col => {
             fullRawDb[col] = (fullRawDb[col] || []).map(item => {
-                if (Array.isArray(item.hiddenForUsers) && item.hiddenForUsers.some(u => String(u).toLowerCase() === targetKey)) {
-                    unmaskedLocal++;
-                    return { ...item, hiddenForUsers: item.hiddenForUsers.filter(u => String(u).toLowerCase() !== targetKey) };
-                }
-                return item;
+                const updated = unmarkItemHiddenForUser(item, targetKey);
+                if (updated !== item) unmaskedLocal++;
+                return updated;
             });
         });
         fullRawDb.lastSync = new Date().toISOString();
@@ -2569,13 +2603,7 @@
 
         for (const col of cols) {
             const kf = FS_KEY_FIELDS[col];
-            const items = (extracted[col] || []).map(item => {
-                const cleaned = { ...item };
-                if (Array.isArray(cleaned.hiddenForUsers)) {
-                    cleaned.hiddenForUsers = cleaned.hiddenForUsers.filter(u => String(u).toLowerCase() !== targetKey);
-                }
-                return cleaned;
-            });
+            const items = (extracted[col] || []).map(item => unmarkItemHiddenForUser({ ...item }, targetKey));
             if (items.length === 0) continue;
             fullRawDb[col] = mergeCollectionArrays(fullRawDb[col] || [], items, kf);
             for (const item of items) {
