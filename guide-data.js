@@ -723,13 +723,13 @@
                 profils: ['ALL'],
                 badgeAcces: 'Tous profils (périmètre adapté)',
                 badgeClass: 'badge-prof-all',
-                objectif: 'Consulter en lecture seule la table unifiée de tous les constats FC (Feuille 3) et FV (Feuille 4) accessibles à votre profil, synchronisés en temps réel via Google Cloud Firestore (sans nécessiter de token GitHub sur les postes contrôleurs), appliquer des filtres croisés sur 8 axes, exporter les données (Excel, PDF, JSON) et, en complément, gérer les archives mensuelles GitHub (FCI-APP/FCI-audit-archives).',
+                objectif: 'Consulter en lecture seule la table unifiée de tous les constats FC (Feuille 3) et FV (Feuille 4) accessibles à votre profil, synchronisés automatiquement en temps réel via Google Cloud Firestore, appliquer des filtres croisés sur 8 axes et exporter les données (Excel, PDF, JSON).',
                 utilisateurs: [
                     { profil: 'Siège (Admin, Directeur, Chefs de service)', droits: 'Visibilité globale sur les données internes du Siège (avec badge « Siège ») et sur les 10 régions. L’export Excel comporte 20 colonnes (inclut « Espace ») et l’export JSON inclut les 6 collections complètes.' },
                     { profil: 'Contrôleur Régional', droits: 'Visibilité strictement limitée à sa région d’affectation et aux missions interrégionales effectuées par/dans sa région (cloisonnement garanti côté serveur Firestore ; les données internes du Siège sont masquées). Export Excel à 19 colonnes ; export JSON limité aux 3 collections de constats/missions.' }
                 ],
                 interfaceZones: [
-                    { zone: 'En-tête, pastille d’espace & statut stockage', desc: 'Affiche votre espace actif, l’état du stockage (Cloud Firestore temps réel + IndexedDB local), le dépôt GitHub complémentaire et les 9 boutons d’action.' },
+                    { zone: 'En-tête, pastille d’espace & statut stockage', desc: 'Affiche votre espace actif, le stockage local IndexedDB, le statut vert « Synchronisation Cloud Firestore active » et les 5 boutons d’action essentiels.' },
                     { zone: 'Barre multi-filtres (8 axes croisés)', desc: 'Date début, Date fin, Région, Site, Processus, Statut, Type de contrôle et Contrôleur avec compteurs dynamiques mis à jour en cascade.' },
                     { zone: 'Tableau unifié 16 colonnes', desc: 'Date, Région (+ badges Siège / Planifié Siège / Ctrl), Centre, Contrôleur, Processus, Risque, Contrôle, PC, Pop, Ech, OK, KO, TC (%), Constat, Statut constat, Type de contrôle (+ tags Modifié / Suivi). Lignes colorées selon le type.' }
                 ],
@@ -739,18 +739,14 @@
                     imageSrc: '',
                     layoutType: 'bdd',
                     markers: [
-                        { num: 1, x: 30, y: 14, label: 'Pastille espace & ligne d’état Stockage / Cloud', detail: 'Indique le moteur IndexedDB + synchronisation Cloud Firestore et l’état de l’archivage GitHub complémentaire.' },
-                        { num: 2, x: 75, y: 16, label: 'Barre des 9 boutons d’actions', detail: 'Actualiser, Token GitHub, Dépôt Archive, Archiver → GitHub, Charger Archives, Vider la BDD, Excel, PDF, JSON.' },
+                        { num: 1, x: 30, y: 14, label: 'Pastille espace & ligne d’état Stockage / Cloud', detail: 'Indique le moteur IndexedDB et la synchronisation Cloud Firestore temps réel active.' },
+                        { num: 2, x: 75, y: 16, label: 'Barre des 5 boutons essentiels', detail: 'Actualiser, Vider la BDD, Télécharger fichier Excel, Imprimer PDF et Exporter (JSON).' },
                         { num: 3, x: 50, y: 38, label: '8 filtres croisés dynamiques', detail: 'Date début, Date fin, Région, Site, Processus, Statut, Type de contrôle, Contrôleur.' },
                         { num: 4, x: 50, y: 70, label: 'Tableau unifié 16 colonnes (FC + FV)', detail: 'Lecture seule avec badges de statut, origine, Modifié et Suivi ; trié chronologiquement.' }
                     ]
                 },
                 boutons: [
                     { nom: 'Actualiser', zone: 'En-tête', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Recharge la page, resynchronise avec Cloud Firestore et réinitialise les 8 filtres.' },
-                    { nom: 'Token GitHub', zone: 'En-tête', profils: ['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE'], conditions: 'Recommandé Administrateur / Siège (visible tous comptes)', effet: 'Ouvre une boîte de saisie pour enregistrer localement votre Fine-grained Personal Access Token (droits Contents: Read & Write) sur le poste.' },
-                    { nom: 'Dépôt Archive', zone: 'En-tête', profils: ['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE'], conditions: 'Recommandé Administrateur / Siège', effet: 'Configure le dépôt cible proprietaire/depot (défaut : FCI-APP/FCI-audit-archives) et la branche (défaut : main).' },
-                    { nom: 'Archiver BDD → GitHub', zone: 'En-tête', profils: ['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE'], conditions: 'Token GitHub requis (demandé si absent)', effet: 'Pousse en lots mensuels (archives/AAAA/MM/) les données de votre périmètre vers GitHub, par fusion sans écrasement.' },
-                    { nom: 'Charger Archives GitHub', zone: 'En-tête', profils: ['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE'], conditions: 'Token GitHub requis', effet: 'Télécharge et fusionne toutes les archives mensuelles GitHub dans la BDD locale IndexedDB, puis rafraîchit l’affichage filtré selon votre profil.' },
                     { nom: 'Vider la BDD', zone: 'En-tête', profils: ['ALL'], conditions: 'Présent dans les 41 comptes · Confirmation obligatoire', effet: 'Scope ALL : en Admin, crée automatiquement un point de sauvegarde Cloud Firestore (auto-snapshot) puis supprime globalement les données ; en Directeur, Chef de service ou Contrôleur, masque uniquement les données dans sa propre vue (Cloud fci_user_hidden, zéro suppression serveur) — 100 % récupérable en 1 clic par l’Administrateur en Feuille 8.' },
                     { nom: 'Télécharger fichier Excel', zone: 'En-tête', profils: ['ALL'], conditions: '≥ 1 ligne affichée', effet: 'Exporte uniquement les lignes actuellement filtrées dans FCI_BDD_Constats_AAAA-MM-JJ.xlsx (onglet BDD_Constats).' },
                     { nom: 'Imprimer PDF', zone: 'En-tête', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Imprime la table filtrée en masquant le menu latéral et les boutons.' },
@@ -772,21 +768,18 @@
                         resultat: 'Le fichier FCI_BDD_Constats_AAAA-MM-JJ.xlsx est téléchargé avec exactement les lignes filtrées.'
                     },
                     {
-                        titre: 'Configurer GitHub et synchroniser les archives (Complément Admin / Siège)',
-                        profils: ['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE'],
+                        titre: 'Télécharger une sauvegarde JSON locale de son périmètre',
+                        profils: ['ALL'],
                         etapes: [
-                            'Cliquez sur « Dépôt Archive » et vérifiez FCI-APP/FCI-audit-archives (branche main).',
-                            'Cliquez sur « Token GitHub » et collez votre Fine-grained Personal Access Token (droits Contents: Read & Write). Vérifiez que la ligne de statut indique « Archivage GitHub actif ».',
-                            'Cliquez sur « Archiver BDD → GitHub » pour sauvegarder vos données locales, ou sur « Charger Archives GitHub » pour restaurer l’historique sur un nouveau poste.'
+                            'Cliquez sur « Actualiser » pour disposer des toutes dernières données synchronisées depuis Cloud Firestore.',
+                            'Cliquez sur « Exporter (JSON) » dans l’en-tête.'
                         ],
-                        resultat: 'Un message récapitule le nombre de fichiers mensuels archivés ou restaurés (FC, FV, Planifications).'
+                        resultat: 'Un fichier FCI_BDD_Backup_AAAA-MM-JJ.json complet (indépendant des filtres écran) est enregistré sur votre ordinateur.'
                     }
                 ],
                 erreursPrecautions: [
                     { type: 'precaution', titre: 'Portée de « Vider la BDD » selon le profil', detail: 'Ce bouton agit sur le périmètre ALL (constats, planifications, campagnes, notifications). Pour un collaborateur, il masque uniquement sa vue personnelle sans rien détruire sur le serveur ; pour l’Administrateur, il crée d’abord un auto-snapshot Cloud puis vide globalement.', solution: 'En cas de vidage involontaire sur un compte collaborateur, demandez à l’Administrateur de cliquer sur « Restaurer données masquées (« Vider ») » en Feuille 8 (Onglet 2) puis appuyez sur F5.' },
-                    { type: 'precaution', titre: 'Boutons GitHub sur les comptes non-Admin', detail: 'Grâce à Cloud Firestore temps réel, les contrôleurs régionaux n’ont pas besoin de token GitHub. La configuration GitHub est destinée en priorité à l’Administrateur comme archive mensuelle complémentaire.', solution: 'Ne partagez jamais un Personal Access Token GitHub.' },
-                    { type: 'limite', titre: 'Pas de bouton « Réinitialiser les filtres » dédié', detail: 'Pour remettre rapidement les 8 filtres à « Tous », utilisez le bouton « Actualiser » (en-tête) ou repositionnez chaque liste sur sa première option.', solution: 'Pour une restauration ciblée d’un compte depuis un fichier JSON ou un snapshot Cloud, utilisez la Feuille 8 (Onglet 2) en compte Administrateur.' },
-                    { type: 'erreur', titre: 'Erreurs GitHub HTTP 401 / 403 / 404', detail: '401 : token expiré ou invalide. 403 : token sans permission Contents (Read & Write). 404 : nom de dépôt ou branche incorrect.', solution: 'Vérifiez le dépôt via « Dépôt Archive » et régénérez un token Fine-grained valide via « Token GitHub ».' }
+                    { type: 'limite', titre: 'Pas de bouton « Réinitialiser les filtres » dédié', detail: 'Pour remettre rapidement les 8 filtres à « Tous », utilisez le bouton « Actualiser » (en-tête) ou repositionnez chaque liste sur sa première option.', solution: 'Pour une restauration ciblée d’un compte depuis un fichier JSON ou un snapshot Cloud, utilisez la Feuille 8 (Onglet 2) en compte Administrateur.' }
                 ]
             },
 
