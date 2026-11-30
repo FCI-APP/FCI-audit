@@ -387,7 +387,7 @@
                 <button type="button" class="btn btn-outline" onclick="configurerDepotArchiveBDD()" title="Choisir le dépôt/branche d'archivage GitHub (espace multi-années)"><i class="fa-solid fa-server"></i> Dépôt Archive</button>
                 <button type="button" class="btn btn-primary" id="btnPushGitHubBDD" onclick="pousserBDDVersGitHub()" title="Archiver toutes les données de la BDD vers GitHub (archives/AAAA/MM/)"><i class="fa-solid fa-cloud-arrow-up"></i> Archiver BDD → GitHub</button>
                 <button type="button" class="btn btn-success" id="btnSyncGitHubBDD" onclick="synchroniserArchivesGitHub()" title="Charger toutes les archives GitHub (archives/AAAA/MM/) dans la BDD"><i class="fa-solid fa-cloud-arrow-down"></i> Charger Archives GitHub</button>
-                <button type="button" class="btn btn-danger" id="btnViderLaBDD" data-admin-only="true" style="display:none;" onclick="viderTouteLaBDD()"><i class="fa-solid fa-trash-can"></i> Vider la BDD</button>
+                <button type="button" class="btn btn-danger" onclick="viderTouteLaBDD()"><i class="fa-solid fa-trash-can"></i> Vider la BDD</button>
                 <button type="button" class="btn btn-accent" onclick="exporterExcelBDD()"><i class="fa-solid fa-file-excel"></i> Télécharger fichier Excel</button>
                 <button type="button" class="btn btn-outline" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimer PDF</button>
                 <button type="button" class="btn btn-primary" onclick="exporterBDDAction()"><i class="fa-solid fa-download"></i> Exporter (JSON)</button>
@@ -699,19 +699,7 @@
             return checkObj(item) || checkObj(missionAssociee);
         }
 
-        function appliquerDroitsBoutonViderBDD() {
-            const btnVider = document.getElementById('btnViderLaBDD');
-            if (!btnVider) return;
-            const estAdmin = Boolean(window.FCIAuth && typeof window.FCIAuth.isAdmin === 'function' && window.FCIAuth.isAdmin());
-            if (estAdmin) {
-                btnVider.style.display = '';
-            } else {
-                btnVider.remove();
-            }
-        }
-
         function mettreAJourBadgeEspaceHeader() {
-            appliquerDroitsBoutonViderBDD();
             const badge = document.getElementById('badgeEspaceActifBDD');
             const sousTitre = document.getElementById('sousTitreEspaceBDD');
             if (!badge) return;
@@ -1481,10 +1469,6 @@
         }
 
         function viderTouteLaBDD() {
-            if (!window.FCIAuth || typeof window.FCIAuth.isAdmin !== 'function' || !window.FCIAuth.isAdmin()) {
-                alert("Accès refusé : le bouton « Vider la BDD » est réservé exclusivement à l'administrateur.");
-                return;
-            }
             if (typeof FCIDatabase !== 'undefined' && typeof FCIDatabase.viderDonneesEspace === 'function') {
                 const res = FCIDatabase.viderDonneesEspace('ALL', { label: 'Base de Données Centralisée (BDD)' });
                 if (res && res.cancelled) return;
