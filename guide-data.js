@@ -13,8 +13,8 @@
 
     window.FCIGuideData = {
         meta: {
-            version: '1.1',
-            dateMiseAJour: '29 novembre 2026',
+            version: '1.2',
+            dateMiseAJour: '30 novembre 2026',
             application: 'Fiche de Contrôle Intelligente (FCI) v1.0',
             organisme: 'Direction Contrôle Générale — Division Contrôle Permanent · Barid Al-Maghrib',
             nbComptes: 41
@@ -35,7 +35,7 @@
                 short: 'Contrôleur Régional',
                 badgeClass: 'badge-prof-ctrl',
                 icon: 'fa-user-check',
-                summary: '34 comptes répartis sur 10 Directions Régionales. Espace Régional cloisonné + gestion des missions interrégionales.'
+                summary: '34 comptes répartis sur 10 Directions Régionales. Espace Régional cloisonné côté serveur + gestion des missions interrégionales.'
             },
             {
                 id: 'CHEF_SERVICE',
@@ -59,7 +59,7 @@
                 short: 'Admin uniquement',
                 badgeClass: 'badge-prof-admin',
                 icon: 'fa-user-shield',
-                summary: '1 compte Siège (admin-siege). Accès exclusif à la Feuille 1 (Référentiel), visibilité totale, administration globale et purge globale sur les boutons Vider.'
+                summary: '1 compte Siège (admin-siege). Accès exclusif à la Feuille 1 (Référentiel) et à la Feuille 8 (Gestion des accès, Licences, Sauvegarde & Restauration Cloud, Provisionnement Firebase Auth).'
             }
         ],
 
@@ -67,7 +67,7 @@
         // RUBRIQUE 1 : PRÉSENTATION GÉNÉRALE
         // =====================================================================
         presentation: {
-            intro: "L'application Fiche de Contrôle Intelligente (FCI v1.0) est l'outil interne de la Division Contrôle Permanent (Direction Contrôle Générale — Barid Al-Maghrib) dédié à la planification, l'exécution terrain, la centralisation et le pilotage décisionnel des missions de contrôle permanent et de vérification des encaisses.",
+            intro: "L'application Fiche de Contrôle Intelligente (FCI v1.0) est l'outil interne sécurisé de la Division Contrôle Permanent (Direction Contrôle Générale — Barid Al-Maghrib) dédié à la planification, l'exécution terrain, la centralisation Cloud temps réel et le pilotage décisionnel des missions de contrôle permanent et de vérification des encaisses.",
             perimetre: [
                 {
                     titre: 'Contrôles Permanents (FC)',
@@ -82,20 +82,20 @@
                     description: 'Couvre 3 processus clés (Trésorerie et Financement, Philatélie, Gestion de la Sûreté) et 10 points de contrôle dédiés (Encaisses.json). Planifiés, validés, lancés et exécutés intégralement dans la Feuille 4 (Vérification Encaisses).'
                 },
                 {
-                    titre: 'Centralisation & Archivage (BDD)',
+                    titre: 'Centralisation Cloud & Archivage (BDD)',
                     icone: 'fa-database',
                     couleur: '#1D4ED8',
-                    description: 'La Feuille 5 (BDD) unifie l’ensemble des constats FC et FV (initiaux, modifiés et suivis) avec filtrage croisé sur 8 axes, exports Excel/PDF/JSON et synchronisation vers les archives mensuelles GitHub (archives/AAAA/MM/).'
+                    description: 'La Feuille 5 (BDD) unifie l’ensemble des constats FC et FV avec synchronisation automatique Cloud Firestore temps réel, filtrage croisé sur 8 axes, exports Excel/PDF/JSON et archivage mensuel complémentaire sur GitHub (archives/AAAA/MM/).'
                 },
                 {
-                    titre: 'Analyse & Pilotage (TDB)',
+                    titre: 'Analyse & Pilotage (TDB) + Administration Sécurisée',
                     icone: 'fa-chart-line',
                     couleur: '#B45309',
-                    description: 'La Feuille 6 (TDB) est pilotée depuis 3 sous-onglets permanents du menu latéral (Analyse par centre, Analyse par région, Analyse nationale) et organisée en 7 catégories bleues uniformes, incluant le tableau « Suivi des améliorations » (TC avant / TC après / Variation / Sens de l’évolution), la couverture territoriale (10 régions, 135 centres), la participation et les alertes (< 75 %).'
+                    description: 'La Feuille 6 (TDB) est pilotée depuis 3 sous-onglets permanents du menu latéral et 7 catégories bleues uniformes (dont « Suivi des améliorations » et alertes < 75 %). L’Administrateur dispose en plus de la Feuille 8 privée (Licences, Sauvegarde & Restauration par compte, Provisionnement Firebase Auth).'
                 }
             ],
             avantagesValeurAjoutee: {
-                intro: "FCI v1.0 apporte une valeur ajoutée concrète et complémentaire aux deux niveaux de l'organisation (Siège et Directions Régionales), en remplaçant les suivis dispersés par un circuit intégré, tracé et pilotable en temps réel.",
+                intro: "FCI v1.0 apporte une valeur ajoutée concrète et complémentaire aux deux niveaux de l'organisation (Siège et Directions Régionales), en remplaçant les suivis dispersés par un circuit intégré, sécurisé sur Cloud Firebase, tracé et pilotable en temps réel.",
                 siege: {
                     titre: 'Avantages & Valeur ajoutée — Niveau Siège',
                     sousTitre: 'Direction Contrôle Générale · Division Contrôle Permanent (Administrateur, Directeur, 5 Chefs de service)',
@@ -119,8 +119,8 @@
                             texte: 'Organise le TDB en 3 niveaux latéraux et 7 catégories bleues uniformes : TC pondéré (ΣOK / ΣÉchantillon × 100), alertes prioritaires (< 75 %), tableau « Suivi des améliorations » (TC avant / TC après / Variation / Amélioration-Dégradation-Stable), participation des contrôleurs et export Excel consolidé (7 à 8 onglets).'
                         },
                         {
-                            cle: 'Centralisation unifiée et archivage pérenne',
-                            texte: 'Regroupe tous les constats FC et FV (initiaux, modifiés et suivis) dans une BDD unique haute capacité (IndexedDB) adossée aux archives mensuelles GitHub (archives/AAAA/MM/).'
+                            cle: 'Administration privée, licences et sauvegarde centralisée (Feuille 8)',
+                            texte: 'Donne à l’Administrateur un contrôle complet depuis un espace privé dédié : activation/désactivation instantanée des 40 licences, création de points de sauvegarde Cloud Firestore avant chaque mise à jour, sauvegarde/restauration individuelle d’un compte sans toucher aux 40 autres, récupération en 1 clic après « Vider la BDD » et purge propre des données de test.'
                         }
                     ]
                 },
@@ -132,7 +132,7 @@
                     points: [
                         {
                             cle: 'Réception directe des missions et gain de temps',
-                            texte: 'Les missions diffusées par le Siège sont directement accessibles dans le compte du contrôleur désigné (auto-préchargement en Feuille 3 FC et notifications « Ouvrir la vérification » en Feuille 4 FV), avec onglets de filtrage par processus.'
+                            texte: 'Les missions diffusées par le Siège sont directement synchronisées en temps réel dans le compte du contrôleur désigné (auto-préchargement en Feuille 3 FC et notifications « Ouvrir la vérification » en Feuille 4 FV), avec onglets de filtrage par processus.'
                         },
                         {
                             cle: 'Autonomie terrain et fiabilité des calculs',
@@ -143,8 +143,8 @@
                             texte: 'Offre un traitement PC par PC distinguant une correction (« Modifier ») d’un suivi (« Suivi »), puis mesure automatiquement l’impact des actions correctives dans le tableau « Suivi des améliorations » du TDB (TC avant, TC après, Variation et Sens de l’évolution).'
                         },
                         {
-                            cle: 'Cloisonnement sécurisé et visibilité interrégionale',
-                            texte: 'Garantit un espace régional dédié (séparé des données internes du Siège) tout en donnant accès aux contrôles réalisés dans sa région et à ses propres missions menées hors région.'
+                            cle: 'Cloisonnement serveur et protection anti-perte',
+                            texte: 'Garantit un espace régional strictement isolé par des règles serveur Firebase (séparé des données internes du Siège et des autres régions), tout en rendant toute donnée masquée par « Vider la BDD » récupérable en 1 clic par l’Administrateur.'
                         },
                         {
                             cle: 'Suivi et pilotage local autonome',
@@ -154,12 +154,12 @@
                 },
                 transversal: [
                     'Référentiel unique et langage commun : 1 605 points de contrôle FC, 10 points de contrôle FV, statuts harmonisés (En cours / Clôturé / Non clôturé) et barème d’avis global identique sur l’ensemble du réseau.',
-                    'Continuité opérationnelle sans double saisie : les données saisies en Planification alimentent automatiquement les Fiches terrain, la BDD unifiée et le Tableau de Bord.',
-                    'Sécurité et autonomie des 41 utilisateurs : accès cloisonné par profil, sessions volatiles et Guide d’utilisation interactif consultable à tout moment sans risque sur les données métier.'
+                    'Continuité opérationnelle temps réel sans double saisie : les données saisies en Planification alimentent automatiquement Cloud Firestore, les Fiches terrain, la BDD unifiée et le Tableau de Bord, sans nécessiter de token GitHub sur les postes contrôleurs.',
+                    'Sécurité Cloud de niveau professionnel : authentification Google Firebase Auth (zéro mot de passe dans le code source), licences gérées en temps réel, cloisonnement Siège/Régions côté serveur et Guide d’utilisation consultable en lecture seule.'
                 ]
             },
             comptesTableau: [
-                { espace: 'Espace Siège (Visibilité globale)', role: 'Administrateur (ADMIN)', nombre: '1 compte', identifiants: 'admin-siege', accueil: 'Feuille 1 — Référentiel de contrôle' },
+                { espace: 'Espace Siège (Visibilité globale)', role: 'Administrateur (ADMIN)', nombre: '1 compte', identifiants: 'admin-siege', accueil: 'Feuille 1 — Référentiel de contrôle (+ Feuille 8 privée)' },
                 { espace: 'Espace Siège (Visibilité globale)', role: 'Directeur (DIRECTEUR)', nombre: '1 compte', identifiants: 'directeur-001', accueil: 'Feuille 2 — Planification' },
                 { espace: 'Espace Siège (Visibilité globale)', role: 'Chef de service (CHEF_SERVICE)', nombre: '5 comptes', identifiants: 'chef service-001 à chef service-005', accueil: 'Feuille 2 — Planification' },
                 { espace: 'Espace Régional (Cloisonné + Interrégional)', role: 'Contrôleur Régional (CONTROLEUR)', nombre: '34 comptes (10 régions)', identifiants: 'CASA (5), RABAT (5), SETTAT (3), TANGER (3), MARRAKECH (3), AGADIR (3), FES (3), MEKNES (3), LAYOUNE (3), OUJDA (3)', accueil: 'Feuille 2 — Planification' }
@@ -175,13 +175,15 @@
                 { fonction: 'Feuille 5 : Base de Données (BDD)', admin: 'Globale (Siège + 10 régions)', directeur: 'Globale (Siège + 10 régions)', chef: 'Globale (Siège + 10 régions)', controleur: 'Sa région + missions interrégionales (Siège masqué)' },
                 { fonction: 'Feuille 6 : Tableau de Bord (TDB) — Sous-onglet « Analyse nationale »', admin: 'Actif (défaut)', directeur: 'Actif (défaut)', chef: 'Actif (défaut)', controleur: 'Verrouillé (Analyse par région & Analyse par centre uniquement)' },
                 { fonction: 'Feuille 7 : Guide d’utilisation', admin: 'Accès universel (lecture seule)', directeur: 'Accès universel (lecture seule)', chef: 'Accès universel (lecture seule)', controleur: 'Accès universel (lecture seule)' },
-                { fonction: 'Portée des boutons « Vider » sur les feuilles opérationnelles', admin: 'Suppression physique globale (41 comptes)', directeur: 'Masquage isolé à son compte uniquement', chef: 'Masquage isolé à son compte uniquement', controleur: 'Masquage isolé à son compte uniquement' }
+                { fonction: 'Feuille 8 : Gestion des accès & Sauvegarde (GestionAcces.html)', admin: 'Accès exclusif (3 onglets : Licences, Sauvegarde/Restauration, Firebase Auth)', directeur: 'Masqué / Redirigé', chef: 'Masqué / Redirigé', controleur: 'Masqué / Redirigé' },
+                { fonction: 'Portée des boutons « Vider » sur les feuilles opérationnelles', admin: 'Auto-snapshot Cloud + suppression globale (41 comptes + Firestore)', directeur: 'Masquage individuel Cloud (récupérable en 1 clic par l’Admin)', chef: 'Masquage individuel Cloud (récupérable en 1 clic par l’Admin)', controleur: 'Masquage individuel Cloud (récupérable en 1 clic par l’Admin)' }
             ],
             stockagePoints: [
-                'Stockage local haute capacité : les données sont enregistrées dans IndexedDB (base FCI_Audit_LargeDB) avec un miroir automatique dans localStorage tant que le volume reste inférieur à 4 Mo.',
-                'Synchronisation temps réel entre onglets : toute mise à jour est propagée instantanément aux autres onglets ouverts via BroadcastChannel et les événements système.',
-                'Archivage cloud mensuel sur GitHub : lorsqu’un Fine-grained Personal Access Token est configuré dans la Feuille 5 (BDD), les opérations sont archivées dans le dépôt privé FCI-APP/FCI-audit-archives sous archives/AAAA/MM/ (fichiers mensuels FC_AAAA-MM.json, FV_AAAA-MM.json et PLAN_AAAA-MM.json, avec partitionnement automatique au-delà de 12 Mo).',
-                'Session volatile sécurisée : la connexion est stockée uniquement dans sessionStorage ; la fermeture de l’onglet ou du navigateur déconnecte automatiquement le compte.'
+                'Authentification serveur Google Firebase Auth : aucun mot de passe n’est stocké dans le code source ; chaque connexion vérifie les identifiants auprès de Google Firebase et contrôle en temps réel que la licence du collaborateur est active (les 40 licences sont gérées par l’Administrateur en Feuille 8 ; le compte Administrateur est toujours exempté).',
+                'Base de données Cloud Firestore en temps réel : toutes les missions, constats FC/FV, planifications, campagnes et notifications sont synchronisés automatiquement dans Google Cloud Firestore, protégés par des règles de sécurité côté serveur (cloisonnement strict Siège / Régions, aucun accès public possible).',
+                'Cache local haute capacité : les données sont également stockées localement dans IndexedDB (base FCI_Audit_LargeDB) avec miroir localStorage (< 4 Mo) et propagation instantanée entre onglets via BroadcastChannel.',
+                'Sauvegarde & Restauration centralisée (Feuille 8 — Admin) : l’Administrateur peut créer des points de sauvegarde complets (snapshots Cloud), télécharger une sauvegarde individuelle JSON/Excel par utilisateur, restaurer un seul compte sans affecter les 40 autres, et restaurer en 1 clic les données masquées après un clic sur « Vider la BDD ».',
+                'Archivage complémentaire GitHub & session volatile : l’archivage mensuel GitHub (FCI-APP/FCI-audit-archives sous archives/AAAA/MM/) reste disponible en Feuille 5 pour le Siège ; la session reste stockée dans sessionStorage et se ferme automatiquement à la fermeture du navigateur.'
             ]
         },
 
@@ -197,21 +199,21 @@
                 },
                 {
                     num: 2,
-                    titre: 'Saisir votre nom d’utilisateur et votre mot de passe',
-                    detail: 'Cliquez dans le champ « Nom d’utilisateur » (insensible aux majuscules/minuscules, ex. CASA-001 ou chef service-001), puis dans « Mot de passe » (sensible à la casse). Utilisez l’icône œil à droite du champ mot de passe pour vérifier votre saisie si nécessaire.'
+                    titre: 'Saisir votre identifiant FCI et votre mot de passe personnel',
+                    detail: 'Cliquez dans le champ « Nom d’utilisateur » (insensible aux majuscules/minuscules, ex. CASA-001 ou chef service-001), puis saisissez le mot de passe confidentiel qui vous a été attribué par l’Administrateur (sensible à la casse). Utilisez l’icône œil à droite pour vérifier votre saisie.'
                 },
                 {
                     num: 3,
-                    titre: 'Valider et vérifier votre espace dans le menu latéral',
-                    detail: 'Cliquez sur « Se connecter ». Dès l’ouverture de l’application, vérifiez en bas de la barre latérale bleue l’encart de session indiquant votre identifiant, votre fonction et votre badge d’espace (ESPACE SIÈGE · VISIBILITÉ GLOBALE ou ESPACE RÉGIONAL · VOTRE RÉGION).'
+                    titre: 'Authentification Firebase, contrôle de licence et vérification de l’espace',
+                    detail: 'Cliquez sur « Se connecter ». Google Firebase Authentication vérifie vos identifiants et contrôle que votre licence est active. Dès l’ouverture, vérifiez en bas de la barre latérale bleue votre identifiant, votre fonction et votre badge d’espace (ESPACE SIÈGE · VISIBILITÉ GLOBALE ou ESPACE RÉGIONAL · VOTRE RÉGION).'
                 }
             ],
             checklistsParProfil: {
                 CONTROLEUR: {
                     titre: 'Démarrage rapide — Contrôleur Régional',
-                    accueil: 'Vous arrivez directement sur la Feuille 2 : Planification (la Feuille 1 « Référentiel » est masquée pour votre profil).',
+                    accueil: 'Vous arrivez directement sur la Feuille 2 : Planification (les Feuilles 1 « Référentiel » et 8 « Gestion des accès » sont réservées à l’Administrateur).',
                     actions: [
-                        'Vérifiez en Feuille 2 (Planification) ou en Feuille 3 (Fiche de Contrôle) si le Siège vous a diffusé des missions de contrôle : elles apparaissent automatiquement dans « Mes Missions Planifiées & Diffusées par le Siège ».',
+                        'Vérifiez en Feuille 2 (Planification) ou en Feuille 3 (Fiche de Contrôle) si le Siège vous a diffusé des missions de contrôle : elles se synchronisent automatiquement en temps réel depuis Cloud Firestore dans « Mes Missions Planifiées & Diffusées par le Siège ».',
                         'Consultez en Feuille 4 (Vérification Encaisses) la bannière de notifications et votre tableau de suivi pour repérer toute vérification d’encaisses lancée par le Siège.',
                         'Pour suivre vos résultats et vos améliorations après suivi, ouvrez la Feuille 5 (BDD) et la Feuille 6 (TDB — sous-onglets « Analyse par région » et « Analyse par centre » dans le menu latéral, puis les 7 boutons bleus).'
                     ]
@@ -236,11 +238,11 @@
                 },
                 ADMIN: {
                     titre: 'Démarrage rapide — Administrateur (Siège)',
-                    accueil: 'Vous arrivez sur la Feuille 1 : Référentiel de contrôle (1 605 PC), accessible exclusivement à votre compte admin-siege.',
+                    accueil: 'Vous arrivez sur la Feuille 1 : Référentiel de contrôle (1 605 PC), et disposez de l’accès exclusif à la Feuille 8 : Gestion des accès & Sauvegarde (déverrouillée automatiquement dès votre connexion).',
                     actions: [
-                        'Explorez le référentiel en cascade (Feuille 1) ou supervisez les workflows de planification FC (Feuille 2) et FV (Feuille 4).',
-                        'Configurez si nécessaire le Token GitHub et le Dépôt Archive dans la Feuille 5 (BDD) pour activer la synchronisation cloud mensuelle.',
-                        'Précaution importante : sur votre compte Administrateur, chaque bouton « Vider » entraîne une suppression physique globale sur les 41 comptes (après confirmation).'
+                        'Ouvrez la Feuille 8 (« 8. Gestion des accès ») pour gérer les 40 licences collaborateurs (Onglet 1), sauvegarder/restaurer les données individuelles ou créer des snapshots Cloud (Onglet 2) et provisionner les comptes Firebase Auth (Onglet 3).',
+                        'Avant toute mise à jour importante de l’application, créez un point de sauvegarde horodaté dans l’Onglet 2 (« Créer un point de sauvegarde maintenant »). Avant livraison officielle, utilisez le bouton rouge « Vider » de l’Onglet 2 pour purger proprement les données de test sans toucher aux 40 comptes ni aux licences.',
+                        'Précaution importante : sur votre compte Administrateur, un clic sur « Vider la BDD » en Feuille 5 génère d’abord un auto-snapshot de sécurité dans Cloud Firestore avant d’effectuer une suppression globale sur les 41 comptes.'
                     ]
                 }
             }
@@ -257,7 +259,8 @@
                 { num: '4', nom: 'Fiche Vérification Encaisses', fichier: 'FicheEncaisses.html', profils: ['ALL'], desc: 'Workflow Siège 2 étapes FV + exécution terrain des vérifications d’encaisses (Encaisses.json), archivage, modification et suivi.' },
                 { num: '5', nom: 'Base de Données (BDD)', fichier: 'BDD.html', profils: ['ALL'], desc: 'Consultation unifiée de tous les constats FC & FV accessibles, filtrage 8 axes, exports Excel/PDF/JSON et synchronisation GitHub.' },
                 { num: '6', nom: 'Tableau de Bord / Analyse & Pilotage', fichier: 'TDB.html', profils: ['ALL'], desc: 'Pilotage permanent via 3 sous-onglets latéraux (Analyse par centre, Analyse par région, Analyse nationale pour Siège) et 7 catégories bleues uniformes incluant le « Suivi des améliorations ».' },
-                { num: '7', nom: 'Guide d’utilisation', fichier: 'GuideUtilisation.html', profils: ['ALL'], desc: 'Manuel interactif en consultation seule, disponible dans les 41 comptes sans restriction de profil ni de licence.' }
+                { num: '7', nom: 'Guide d’utilisation', fichier: 'GuideUtilisation.html', profils: ['ALL'], desc: 'Manuel interactif en consultation seule, disponible dans les 41 comptes sans restriction de profil ni de licence.' },
+                { num: '8', nom: 'Gestion des accès & Sauvegarde', fichier: 'GestionAcces.html', profils: ['ADMIN'], desc: 'Espace privé Administrateur (3 onglets) : gestion des 40 licences en temps réel, sauvegarde & restauration individuelle/globale Cloud Firestore (avec bouton « Vider » pour purger les données de test) et provisionnement des 40 comptes Firebase Auth.' }
             ],
             badgesLegende: [
                 { groupe: 'Statuts des constats', items: [
@@ -287,8 +290,8 @@
             ],
             regleVider: {
                 titre: 'Point de vigilance majeur : fonctionnement des boutons « Vider » selon votre profil',
-                admin: 'En compte Administrateur (admin-siege), confirmer un bouton « Vider » lié à la base de données supprime physiquement et définitivement les données concernées dans le compte Administrateur ET dans les 40 autres comptes (Siège et Régions). Les archives déjà poussées sur GitHub ne sont toutefois pas supprimées.',
-                nonAdmin: 'En compte Directeur, Chef de service ou Contrôleur Régional, confirmer un bouton « Vider » ne supprime rien pour les autres utilisateurs : les enregistrements sont uniquement masqués dans votre compte (marquage individuel). Attention : ce masquage ne dispose pas de bouton « Restaurer » dans l’interface.',
+                admin: 'En compte Administrateur (admin-siege), confirmer un bouton « Vider » lié à la base de données génère automatiquement un point de sauvegarde de sécurité (auto-snapshot) dans Cloud Firestore, puis supprime les données concernées dans les 41 comptes et sur Firestore (restaurables si besoin depuis la Feuille 8). Dans la Feuille 8 (Onglet 2), un bouton « Vider » spécifique permet en outre de purger proprement les données de test, snapshots et journal d’audit avant livraison officielle, sans jamais toucher aux 40 comptes ni aux licences.',
+                nonAdmin: 'En compte Directeur, Chef de service ou Contrôleur Régional, confirmer un bouton « Vider » ne supprime JAMAIS aucune donnée sur le serveur ni chez les autres utilisateurs : les lignes sont uniquement masquées dans votre propre compte (masque Cloud individuel fci_user_hidden). En cas d’erreur ou de besoin, l’Administrateur peut restaurer vos données en 1 clic depuis la Feuille 8 (Onglet 2 → « Restaurer données masquées »), autant de fois que nécessaire.',
                 pcIndividuel: 'Exception : le bouton « Vider » situé sur une carte Point de Contrôle (PC) individuelle dans la Feuille 3 (FC) ou la Feuille 4 (FV) réinitialise uniquement la saisie en cours sur cet écran, sans aucune modification de la Base de Données.'
             }
         },
@@ -309,13 +312,13 @@
                 profils: ['ALL'],
                 badgeAcces: 'Tous les 41 comptes',
                 badgeClass: 'badge-prof-all',
-                objectif: 'Sécuriser l’accès à l’application FCI v1.0, identifier le profil connecté (Siège ou Régional) et ouvrir une session volatile dédiée dans l’onglet du navigateur.',
+                objectif: 'Sécuriser l’accès à l’application FCI v1.0 via Google Firebase Authentication (sans aucun mot de passe stocké dans le code source), contrôler en temps réel l’activation de la licence du collaborateur dans Firestore et ouvrir une session volatile dédiée dans l’onglet du navigateur.',
                 utilisateurs: [
-                    { profil: 'Tous les 41 comptes', droits: 'Saisie de l’identifiant et du mot de passe attribués. Redirection automatique vers index.html pour admin-siege, et vers Planification.html pour les 40 autres comptes (Directeur, 5 Chefs de service, 34 Contrôleurs).' }
+                    { profil: 'Tous les 41 comptes', droits: 'Saisie de l’identifiant FCI et du mot de passe Firebase attribué. Les 40 comptes collaborateurs doivent avoir une licence « Actif » (gérée en Feuille 8 par l’Administrateur ; le compte admin-siege est toujours exempté). Redirection automatique vers index.html pour admin-siege et vers Planification.html pour les 40 autres comptes.' }
                 ],
                 interfaceZones: [
                     { zone: 'En-tête bleu marine', desc: 'Rappel institutionnel « Direction Contrôle Générale · Division Contrôle Permanent · Barid Al-Maghrib » et titre « FCI v1.0 — Accès Sécurisé ».' },
-                    { zone: 'Bandeau d’erreur (#loginError)', desc: 'Masqué par défaut ; apparaît en rouge uniquement si les identifiants sont rejetés.' },
+                    { zone: 'Bandeau d’erreur (#loginError)', desc: 'Masqué par défaut ; apparaît en rouge si les identifiants sont rejetés par Firebase Auth ou si la licence du compte est désactivée par l’Administrateur.' },
                     { zone: 'Formulaire d’authentification', desc: 'Deux champs sécurisés contre l’auto-complétion navigateur (vidés automatiquement au chargement) + bouton « Se connecter ».' }
                 ],
                 illustration: {
@@ -325,18 +328,18 @@
                     layoutType: 'login',
                     markers: [
                         { num: 1, x: 50, y: 18, label: 'En-tête institutionnel FCI v1.0', detail: 'Confirme que vous accédez à l’interface officielle Barid Al-Maghrib.' },
-                        { num: 2, x: 50, y: 45, label: 'Champ Nom d’utilisateur', detail: 'Saisie obligatoire, insensible à la casse (ex. CASA-001, directeur-001).' },
+                        { num: 2, x: 50, y: 45, label: 'Champ Nom d’utilisateur', detail: 'Saisie obligatoire, insensible à la casse (ex. CASA-001, directeur-001, admin-siege).' },
                         { num: 3, x: 84, y: 63, label: 'Bouton Afficher / Masquer (œil)', detail: 'Permet de visualiser temporairement le mot de passe saisi.' },
-                        { num: 4, x: 50, y: 80, label: 'Bouton « Se connecter »', detail: 'Vérifie le compte, ouvre la session volatile et redirige vers la page d’accueil du profil.' }
+                        { num: 4, x: 50, y: 80, label: 'Bouton « Se connecter »', detail: 'Authentifie le compte via Google Firebase Auth, contrôle la licence active et ouvre la session.' }
                     ]
                 },
                 boutons: [
                     { nom: 'Afficher / Masquer (icône œil)', zone: 'Champ Mot de passe', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Bascule l’affichage du mot de passe entre masqué (points) et texte lisible.' },
-                    { nom: 'Se connecter', zone: 'Bas du formulaire', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Appelle FCIAuth.login(). Si valide : vide les champs, crée sessionStorage["fci_auth_session_v1"] et redirige vers index.html (Admin) ou Planification.html (autres comptes).' }
+                    { nom: 'Se connecter', zone: 'Bas du formulaire', profils: ['ALL'], conditions: 'Connexion Internet requise (Firebase Auth)', effet: 'Appelle FCIAuth.loginAsync() auprès de Google Firebase Authentication, vérifie la licence Firestore (pour les 40 collaborateurs), ouvre la session avec jeton sécurisé renouvelé automatiquement et redirige vers index.html (Admin) ou Planification.html (autres comptes).' }
                 ],
                 champs: [
-                    { nom: 'Nom d’utilisateur', type: 'Texte', obligatoire: 'Oui', valeurs: 'Un des 41 identifiants habilités (ex. CASA-001, chef service-001)', regles: 'Espaces avant/après ignorés, insensible à la casse. Lecture seule levée dès le clic ou le focus (anti-autofill).' },
-                    { nom: 'Mot de passe', type: 'Mot de passe', obligatoire: 'Oui', valeurs: 'Mot de passe personnel du compte', regles: 'Espaces avant/après ignorés, sensible à la casse (majuscules/minuscules et caractères spéciaux exacts).' }
+                    { nom: 'Nom d’utilisateur', type: 'Texte', obligatoire: 'Oui', valeurs: 'Un des 41 identifiants habilités (ex. CASA-001, chef service-001, admin-siege)', regles: 'Espaces avant/après ignorés, insensible à la casse. Lecture seule levée dès le clic ou le focus (anti-autofill).' },
+                    { nom: 'Mot de passe', type: 'Mot de passe', obligatoire: 'Oui', valeurs: 'Mot de passe confidentiel Firebase attribué au compte', regles: 'Vérifié côté serveur Google Firebase Auth (sensible à la casse ; aucun mot de passe ne figure dans le code source).' }
                 ],
                 procedures: [
                     {
@@ -344,15 +347,16 @@
                         profils: ['ALL'],
                         etapes: [
                             'Cliquez dans le champ « Nom d’utilisateur » et saisissez votre identifiant (ex. CASA-001).',
-                            'Cliquez dans « Mot de passe » et saisissez votre mot de passe (utilisez l’icône œil en cas de doute).',
-                            'Cliquez sur « Se connecter » (ou appuyez sur Entrée).'
+                            'Cliquez dans « Mot de passe » et saisissez le mot de passe confidentiel qui vous a été transmis (utilisez l’icône œil en cas de doute).',
+                            'Cliquez sur « Se connecter » (ou appuyez sur Entrée) et patientez 1 seconde le temps de la vérification Firebase.'
                         ],
-                        resultat: 'Ouverture immédiate de votre espace (Feuille 1 pour l’Administrateur, Feuille 2 pour tous les autres comptes) avec affichage de votre profil dans la barre latérale.'
+                        resultat: 'Ouverture immédiate de votre espace avec synchronisation Cloud Firestore automatique (Feuille 1 et Feuille 8 pour l’Administrateur, Feuille 2 pour les 40 collaborateurs).'
                     }
                 ],
                 erreursPrecautions: [
-                    { type: 'erreur', titre: 'Message : « Nom d’utilisateur ou mot de passe incorrect. »', detail: 'Identifiant inexistant, espace manquant dans « chef service-00X », ou erreur de casse dans le mot de passe.', solution: 'Vérifiez l’orthographe exacte (notamment LAYOUNE-00X sans double A et l’espace dans chef service-00X) et vérifiez la touche Verr. Maj avec l’icône œil.' },
-                    { type: 'precaution', titre: 'Session volatile', detail: 'Fermer l’onglet ou le navigateur ferme automatiquement votre session.', solution: 'Utilisez toujours le bouton rouge « Déconnexion » dans la barre latérale lorsque vous quittez un poste partagé.' }
+                    { type: 'erreur', titre: 'Message : « Nom d’utilisateur ou mot de passe incorrect. »', detail: 'Identifiant inexistant, espace manquant dans « chef service-00X », ou erreur de casse dans le mot de passe Firebase.', solution: 'Vérifiez l’orthographe exacte (notamment LAYOUNE-00X sans double A et l’espace dans chef service-00X) et vérifiez la saisie avec l’icône œil.' },
+                    { type: 'erreur', titre: 'Message : « Votre compte est actuellement désactivé par l’administrateur. »', detail: 'Les identifiants sont valides, mais la licence du collaborateur est à l’état « Désactivé » dans la Feuille 8 (Firestore).', solution: 'Contactez l’Administrateur afin qu’il active votre compte dans « 8. Gestion des accès » (Onglet 1 : Licences & Accès).' },
+                    { type: 'precaution', titre: 'Session volatile & surveillance temps réel', detail: 'Fermer l’onglet ou le navigateur ferme automatiquement votre session. De plus, si un compte est désactivé en cours de session, il est déconnecté automatiquement sous 60 secondes.', solution: 'Utilisez toujours le bouton rouge « Déconnexion » dans la barre latérale lorsque vous quittez un poste partagé.' }
                 ]
             },
 
@@ -719,13 +723,13 @@
                 profils: ['ALL'],
                 badgeAcces: 'Tous profils (périmètre adapté)',
                 badgeClass: 'badge-prof-all',
-                objectif: 'Consulter en lecture seule la table unifiée de tous les constats FC (Feuille 3) et FV (Feuille 4) accessibles à votre profil, appliquer des filtres croisés sur 8 axes, exporter les données (Excel, PDF, JSON) et gérer la synchronisation avec les archives mensuelles GitHub (FCI-APP/FCI-audit-archives).',
+                objectif: 'Consulter en lecture seule la table unifiée de tous les constats FC (Feuille 3) et FV (Feuille 4) accessibles à votre profil, synchronisés en temps réel via Google Cloud Firestore (sans nécessiter de token GitHub sur les postes contrôleurs), appliquer des filtres croisés sur 8 axes, exporter les données (Excel, PDF, JSON) et, en complément, gérer les archives mensuelles GitHub (FCI-APP/FCI-audit-archives).',
                 utilisateurs: [
                     { profil: 'Siège (Admin, Directeur, Chefs de service)', droits: 'Visibilité globale sur les données internes du Siège (avec badge « Siège ») et sur les 10 régions. L’export Excel comporte 20 colonnes (inclut « Espace ») et l’export JSON inclut les 6 collections complètes.' },
-                    { profil: 'Contrôleur Régional', droits: 'Visibilité strictement limitée à sa région d’affectation et aux missions interrégionales effectuées par/dans sa région (les données internes du Siège sont masquées). Export Excel à 19 colonnes ; export JSON limité aux 3 collections de constats/missions.' }
+                    { profil: 'Contrôleur Régional', droits: 'Visibilité strictement limitée à sa région d’affectation et aux missions interrégionales effectuées par/dans sa région (cloisonnement garanti côté serveur Firestore ; les données internes du Siège sont masquées). Export Excel à 19 colonnes ; export JSON limité aux 3 collections de constats/missions.' }
                 ],
                 interfaceZones: [
-                    { zone: 'En-tête, pastille d’espace & statut stockage', desc: 'Affiche votre espace actif, l’état du stockage local (IndexedDB, volume utilisé / quota), le dépôt GitHub configuré, l’état du token et les 9 boutons d’action.' },
+                    { zone: 'En-tête, pastille d’espace & statut stockage', desc: 'Affiche votre espace actif, l’état du stockage (Cloud Firestore temps réel + IndexedDB local), le dépôt GitHub complémentaire et les 9 boutons d’action.' },
                     { zone: 'Barre multi-filtres (8 axes croisés)', desc: 'Date début, Date fin, Région, Site, Processus, Statut, Type de contrôle et Contrôleur avec compteurs dynamiques mis à jour en cascade.' },
                     { zone: 'Tableau unifié 16 colonnes', desc: 'Date, Région (+ badges Siège / Planifié Siège / Ctrl), Centre, Contrôleur, Processus, Risque, Contrôle, PC, Pop, Ech, OK, KO, TC (%), Constat, Statut constat, Type de contrôle (+ tags Modifié / Suivi). Lignes colorées selon le type.' }
                 ],
@@ -735,19 +739,19 @@
                     imageSrc: '',
                     layoutType: 'bdd',
                     markers: [
-                        { num: 1, x: 30, y: 14, label: 'Pastille espace & ligne d’état Stockage / GitHub', detail: 'Indique le moteur IndexedDB, le dépôt cible (FCI-APP/FCI-audit-archives) et si le Token GitHub est actif.' },
+                        { num: 1, x: 30, y: 14, label: 'Pastille espace & ligne d’état Stockage / Cloud', detail: 'Indique le moteur IndexedDB + synchronisation Cloud Firestore et l’état de l’archivage GitHub complémentaire.' },
                         { num: 2, x: 75, y: 16, label: 'Barre des 9 boutons d’actions', detail: 'Actualiser, Token GitHub, Dépôt Archive, Archiver → GitHub, Charger Archives, Vider la BDD, Excel, PDF, JSON.' },
                         { num: 3, x: 50, y: 38, label: '8 filtres croisés dynamiques', detail: 'Date début, Date fin, Région, Site, Processus, Statut, Type de contrôle, Contrôleur.' },
                         { num: 4, x: 50, y: 70, label: 'Tableau unifié 16 colonnes (FC + FV)', detail: 'Lecture seule avec badges de statut, origine, Modifié et Suivi ; trié chronologiquement.' }
                     ]
                 },
                 boutons: [
-                    { nom: 'Actualiser', zone: 'En-tête', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Recharge la page et réinitialise les 8 filtres.' },
+                    { nom: 'Actualiser', zone: 'En-tête', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Recharge la page, resynchronise avec Cloud Firestore et réinitialise les 8 filtres.' },
                     { nom: 'Token GitHub', zone: 'En-tête', profils: ['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE'], conditions: 'Recommandé Administrateur / Siège (visible tous comptes)', effet: 'Ouvre une boîte de saisie pour enregistrer localement votre Fine-grained Personal Access Token (droits Contents: Read & Write) sur le poste.' },
                     { nom: 'Dépôt Archive', zone: 'En-tête', profils: ['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE'], conditions: 'Recommandé Administrateur / Siège', effet: 'Configure le dépôt cible proprietaire/depot (défaut : FCI-APP/FCI-audit-archives) et la branche (défaut : main).' },
                     { nom: 'Archiver BDD → GitHub', zone: 'En-tête', profils: ['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE'], conditions: 'Token GitHub requis (demandé si absent)', effet: 'Pousse en lots mensuels (archives/AAAA/MM/) les données de votre périmètre vers GitHub, par fusion sans écrasement.' },
                     { nom: 'Charger Archives GitHub', zone: 'En-tête', profils: ['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE'], conditions: 'Token GitHub requis', effet: 'Télécharge et fusionne toutes les archives mensuelles GitHub dans la BDD locale IndexedDB, puis rafraîchit l’affichage filtré selon votre profil.' },
-                    { nom: 'Vider la BDD', zone: 'En-tête', profils: ['ALL'], conditions: 'Confirmation obligatoire', effet: 'Scope ALL : en Admin, supprime physiquement les 6 collections locales pour les 41 comptes (sans toucher GitHub) ; en non-Admin, masque toutes les données visibles dans votre compte uniquement.' },
+                    { nom: 'Vider la BDD', zone: 'En-tête', profils: ['ALL'], conditions: 'Présent dans les 41 comptes · Confirmation obligatoire', effet: 'Scope ALL : en Admin, crée automatiquement un point de sauvegarde Cloud Firestore (auto-snapshot) puis supprime globalement les données ; en Directeur, Chef de service ou Contrôleur, masque uniquement les données dans sa propre vue (Cloud fci_user_hidden, zéro suppression serveur) — 100 % récupérable en 1 clic par l’Administrateur en Feuille 8.' },
                     { nom: 'Télécharger fichier Excel', zone: 'En-tête', profils: ['ALL'], conditions: '≥ 1 ligne affichée', effet: 'Exporte uniquement les lignes actuellement filtrées dans FCI_BDD_Constats_AAAA-MM-JJ.xlsx (onglet BDD_Constats).' },
                     { nom: 'Imprimer PDF', zone: 'En-tête', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Imprime la table filtrée en masquant le menu latéral et les boutons.' },
                     { nom: 'Exporter (JSON)', zone: 'En-tête', profils: ['ALL'], conditions: 'Toujours actif', effet: 'Télécharge une sauvegarde brute FCI_BDD_Backup_AAAA-MM-JJ.json de votre périmètre complet (ignore les filtres écran).' }
@@ -768,7 +772,7 @@
                         resultat: 'Le fichier FCI_BDD_Constats_AAAA-MM-JJ.xlsx est téléchargé avec exactement les lignes filtrées.'
                     },
                     {
-                        titre: 'Configurer GitHub et synchroniser les archives (Recommandé Admin / Siège)',
+                        titre: 'Configurer GitHub et synchroniser les archives (Complément Admin / Siège)',
                         profils: ['ADMIN', 'DIRECTEUR', 'CHEF_SERVICE'],
                         etapes: [
                             'Cliquez sur « Dépôt Archive » et vérifiez FCI-APP/FCI-audit-archives (branche main).',
@@ -779,9 +783,9 @@
                     }
                 ],
                 erreursPrecautions: [
-                    { type: 'precaution', titre: 'Portée globale de « Vider la BDD »', detail: 'Ce bouton vide/masque également les Planifications, Campagnes et Notifications (scope ALL), et pas seulement les constats.', solution: 'Faites toujours un « Exporter (JSON) » ou « Archiver BDD → GitHub » avant d’utiliser « Vider la BDD ».' },
-                    { type: 'precaution', titre: 'Boutons GitHub sur les comptes non-Admin', detail: 'La configuration du token et du dépôt GitHub est destinée en priorité à l’Administrateur et au Siège. Ne partagez jamais un Personal Access Token.', solution: 'Les contrôleurs régionaux n’ont pas à modifier le dépôt d’archive sauf consigne explicite de l’Administrateur.' },
-                    { type: 'limite', titre: 'Pas de bouton « Réinitialiser les filtres » dédié ni d’import JSON', detail: 'Pour remettre rapidement les 8 filtres à « Tous », utilisez le bouton « Actualiser » (en-tête) ou repositionnez chaque liste sur sa première option.', solution: 'Pour recharger des archives, utilisez « Charger Archives GitHub ».' },
+                    { type: 'precaution', titre: 'Portée de « Vider la BDD » selon le profil', detail: 'Ce bouton agit sur le périmètre ALL (constats, planifications, campagnes, notifications). Pour un collaborateur, il masque uniquement sa vue personnelle sans rien détruire sur le serveur ; pour l’Administrateur, il crée d’abord un auto-snapshot Cloud puis vide globalement.', solution: 'En cas de vidage involontaire sur un compte collaborateur, demandez à l’Administrateur de cliquer sur « Restaurer données masquées (« Vider ») » en Feuille 8 (Onglet 2) puis appuyez sur F5.' },
+                    { type: 'precaution', titre: 'Boutons GitHub sur les comptes non-Admin', detail: 'Grâce à Cloud Firestore temps réel, les contrôleurs régionaux n’ont pas besoin de token GitHub. La configuration GitHub est destinée en priorité à l’Administrateur comme archive mensuelle complémentaire.', solution: 'Ne partagez jamais un Personal Access Token GitHub.' },
+                    { type: 'limite', titre: 'Pas de bouton « Réinitialiser les filtres » dédié', detail: 'Pour remettre rapidement les 8 filtres à « Tous », utilisez le bouton « Actualiser » (en-tête) ou repositionnez chaque liste sur sa première option.', solution: 'Pour une restauration ciblée d’un compte depuis un fichier JSON ou un snapshot Cloud, utilisez la Feuille 8 (Onglet 2) en compte Administrateur.' },
                     { type: 'erreur', titre: 'Erreurs GitHub HTTP 401 / 403 / 404', detail: '401 : token expiré ou invalide. 403 : token sans permission Contents (Read & Write). 404 : nom de dépôt ou branche incorrect.', solution: 'Vérifiez le dépôt via « Dépôt Archive » et régénérez un token Fine-grained valide via « Token GitHub ».' }
                 ]
             },
@@ -873,6 +877,100 @@
                     { type: 'limite', titre: 'Pas de drill-down au clic sur les graphiques', detail: 'Cliquer sur une barre ou un secteur ne change pas de niveau automatiquement.', solution: 'Utilisez les 3 sous-onglets du menu latéral permanent (« Analyse par centre », « Analyse par région », « Analyse nationale ») et les 7 boutons bleus.' },
                     { type: 'erreur', titre: 'Alerte « La bibliothèque Excel (SheetJS) n’est pas chargée. »', detail: 'Connexion Internet absente empêchant le chargement du CDN SheetJS.', solution: 'Vérifiez votre accès réseau puis cliquez sur « Actualiser » avant de relancer l’export Excel.' }
                 ]
+            },
+
+            // -----------------------------------------------------------------
+            // FEUILLE 8 : GESTION DES ACCÈS & SAUVEGARDE (GestionAcces.html — ADMIN)
+            // -----------------------------------------------------------------
+            {
+                id: 'gestionacces',
+                code: 'Feuille 8',
+                nom: 'Gestion des accès & Sauvegarde',
+                fichier: 'GestionAcces.html',
+                icone: 'fa-user-shield',
+                profils: ['ADMIN'],
+                badgeAcces: 'Administrateur uniquement',
+                badgeClass: 'badge-prof-admin',
+                objectif: 'Offrir à l’Administrateur un centre de gouvernance privé et sécurisé par Google Firebase regroupant 3 onglets : (1) l’activation/désactivation en temps réel des 40 licences collaborateurs, (2) la sauvegarde et la restauration centralisées par compte utilisateur ou par snapshot Cloud Firestore (y compris la récupération en 1 clic après « Vider la BDD » et un bouton « Vider » pour purger les données de test avant livraison), et (3) le provisionnement sécurisé des 40 comptes dans Firebase Authentication.',
+                utilisateurs: [
+                    { profil: 'Administrateur (admin-siege)', droits: 'Accès exclusif et déverrouillage automatique dès la connexion Administrateur sur login.html. Le compte Administrateur est toujours exempté de toute désactivation.' },
+                    { profil: 'Directeur, Chefs de service et Contrôleurs', droits: 'Accès strictement interdit : le lien « 8. Gestion des accès » est totalement invisible dans le menu latéral et tout accès direct à GestionAcces.html redirige immédiatement vers Planification.html. Côté serveur, firestore.rules rejette toute requête non-Admin sur ces collections.' }
+                ],
+                interfaceZones: [
+                    { zone: 'En-tête bleu marine & boutons d’actualisation', desc: 'Affiche les pastilles d’administration privée et les boutons « Actualiser » (rechargement rapide sans compteur) et « Actualiser depuis Firestore ».' },
+                    { zone: 'Bandeau de session Firebase Administrateur', desc: 'S’affiche en vert (« Session Administrateur Firebase active ») dès que l’Administrateur est connecté, avec bouton « Verrouiller » si vous souhaitez fermer temporairement le mode écriture.' },
+                    { zone: 'Onglet 1 — Licences & Accès (40 comptes)', desc: '4 cartes KPI (40 comptes gérés, Actifs, Désactivés, Répartition 6 Siège / 34 Régions), barre de recherche/filtres, actions de masse (« Initialiser manquants », « Tout activer », « Tout désactiver ») et tableau individuel « Activer » / « Désactiver ».' },
+                    { zone: 'Onglet 2 — Sauvegarde & Restauration BDD', desc: 'Sélecteur des 41 comptes avec 5 compteurs temps réel (Missions, Constats FC, Constats FV, Planifications, Masqués « Vider »), boutons d’export individuel (JSON / Excel), « Restaurer données masquées (« Vider ») », « Restaurer depuis fichier JSON », tableau « Points de sauvegarde complets (Cloud Firestore) » (avec « Créer un point de sauvegarde maintenant », « Actualiser la liste » et bouton rouge « Vider » pour purger les données de test), et « Journal d’audit ».' },
+                    { zone: 'Onglet 3 — Comptes Firebase Auth (40 collaborateurs)', desc: 'Affiche le statut de provisionnement des 40 comptes dans Firebase Authentication (« Provisionné » / « À provisionner »), permet de créer les comptes manquants en masse ou un par un, et génère la fiche confidentielle Excel/CSV des identifiants à télécharger localement.' }
+                ],
+                illustration: {
+                    code: 'CAP-08',
+                    titre: 'Feuille 8 : Gestion des accès & Sauvegarde (GestionAcces.html — Vue Admin)',
+                    imageSrc: '',
+                    layoutType: 'gestionacces',
+                    markers: [
+                        { num: 1, x: 82, y: 12, label: 'Boutons « Actualiser » & « Actualiser depuis Firestore »', detail: 'Rechargement instantané de la feuille (sans compteur) ou relecture forcée des données Firestore.' },
+                        { num: 2, x: 50, y: 26, label: 'Bandeau Session Administrateur Firebase active', detail: 'Déverrouillé automatiquement après connexion Admin sur login.html (aucune 2e saisie requise).' },
+                        { num: 3, x: 50, y: 40, label: 'Barre des 3 onglets d’administration', detail: '1. Licences & Accès (40 comptes) · 2. Sauvegarde & Restauration BDD · 3. Comptes Firebase Auth.' },
+                        { num: 4, x: 50, y: 63, label: 'Espace actif : Licences / Restauration par compte / Provisionnement', detail: 'Permet d’activer/bloquer un compte, télécharger sa sauvegarde ou restaurer en 1 clic ses données masquées.' },
+                        { num: 5, x: 50, y: 85, label: 'Points de sauvegarde Cloud, bouton « Vider » (test) & Journal d’audit', detail: 'Créer un snapshot avant mise à jour, restaurer un compte depuis un snapshot ou vider proprement les données de test.' }
+                    ]
+                },
+                boutons: [
+                    { nom: 'Actualiser', zone: 'En-tête (haut droite)', profils: ['ADMIN'], conditions: 'Toujours actif (sans compteur)', effet: 'Recharge entièrement la page GestionAcces.html.' },
+                    { nom: 'Actualiser depuis Firestore', zone: 'En-tête (haut droite)', profils: ['ADMIN'], conditions: 'Session Firebase active', effet: 'Force une relecture immédiate des 40 licences depuis Google Cloud Firestore.' },
+                    { nom: 'Activer / Désactiver (ligne) · Tout activer · Tout désactiver · Initialiser manquants', zone: 'Onglet 1 — Licences & Accès', profils: ['ADMIN'], conditions: 'Session Firebase active', effet: 'Met à jour instantanément l’état actif/désactivé d’un ou des 40 comptes dans Firestore (effet immédiat à la connexion et sous 60 s sur une session ouverte ; admin-siege reste toujours exempté).' },
+                    { nom: 'Sauvegarde individuelle (JSON) / (Excel)', zone: 'Onglet 2 — Sauvegarde & Restauration', profils: ['ADMIN'], conditions: 'Un compte sélectionné dans la liste des 41 comptes', effet: 'Télécharge uniquement les données appartenant au compte sélectionné (missions, constats FC, constats FV, planifications), même si ce compte est désactivé ou a cliqué sur « Vider la BDD ».' },
+                    { nom: 'Restaurer données masquées (« Vider »)', zone: 'Onglet 2 — Sauvegarde & Restauration', profils: ['ADMIN'], conditions: 'Session Firebase active', effet: 'Réinitialise le masque personnel Cloud (fci_user_hidden) du compte sélectionné afin qu’il retrouve immédiatement toutes ses données après F5 (fonctionne à chaque fois, sans affecter les 40 autres comptes).' },
+                    { nom: 'Restaurer depuis fichier JSON', zone: 'Onglet 2 — Sauvegarde & Restauration', profils: ['ADMIN'], conditions: 'Fichier .json de sauvegarde valide', effet: 'Fusionne et restaure dans Cloud Firestore uniquement les enregistrements appartenant au compte sélectionné.' },
+                    { nom: 'Créer un point de sauvegarde maintenant', zone: 'Onglet 2 — Points de sauvegarde complets', profils: ['ADMIN'], conditions: 'Session Firebase active', effet: 'Crée un snapshot complet horodaté de toute la base dans Cloud Firestore (avec découpage automatique si > 650 Ko). À lancer systématiquement avant toute mise à jour.' },
+                    { nom: 'JSON complet / Restaurer compte sélectionné (sur un snapshot)', zone: 'Onglet 2 — Tableau des snapshots', profils: ['ADMIN'], conditions: '≥ 1 snapshot existant', effet: 'Télécharge l’archive JSON complète du snapshot ou restaure uniquement les données du compte cible sélectionné sans modifier les autres utilisateurs.' },
+                    { nom: 'Vider', zone: 'Onglet 2 — Points de sauvegarde complets', profils: ['ADMIN'], conditions: 'Confirmation Administrateur obligatoire', effet: 'Purge proprement toutes les données de test (collections métier Firestore, masques « Vider », points de sauvegarde snapshots, journal d’audit et caches locaux) afin de livrer une base 100 % vierge et à jour à l’administration. Préserve intégralement les 40 comptes Firebase Auth, leurs licences et le compte Administrateur.' },
+                    { nom: 'Vérifier le statut · Provisionner les comptes manquants · Créer (ligne)', zone: 'Onglet 3 — Comptes Firebase Auth', profils: ['ADMIN'], conditions: 'Session Firebase active', effet: 'Vérifie l’état des 40 comptes et crée automatiquement dans Google Firebase Auth + Firestore les comptes non encore provisionnés avec des mots de passe forts générés localement.' },
+                    { nom: 'Télécharger fiche identifiants (Excel) / (.csv)', zone: 'Onglet 3 — Comptes Firebase Auth', profils: ['ADMIN'], conditions: 'Apparaît juste après un provisionnement', effet: 'Enregistre sur votre ordinateur le fichier confidentiel des nouveaux identifiants et mots de passe générés (jamais stockés sur GitHub ni Firestore).' }
+                ],
+                champs: [
+                    { nom: 'Recherche, Affectation & État (Onglet 1)', type: 'Texte + 2 listes', obligatoire: 'Facultatif', valeurs: 'Toutes affectations (Siège / 10 régions), Tous états (Actifs / Désactivés)', regles: 'Filtrent instantanément le tableau des 40 collaborateurs.' },
+                    { nom: 'Compte utilisateur cible (Onglet 2)', type: 'Liste déroulante (41 comptes)', obligatoire: 'Oui (pour actions individuelles)', valeurs: 'admin-siege + les 40 comptes Siège et Régions', regles: 'Met à jour les 5 compteurs (Missions, FC, FV, Planifications, Masqués) et cible les actions de sauvegarde/restauration individuelle.' },
+                    { nom: 'Motif / Libellé du point de sauvegarde (Onglet 2)', type: 'Texte', obligatoire: 'Facultatif', valeurs: 'Ex. « Sauvegarde avant mise à jour v1.3 »', regles: 'Horodaté et journalisé automatiquement dans le tableau des snapshots et le journal d’audit.' }
+                ],
+                procedures: [
+                    {
+                        titre: 'Restaurer les données d’un collaborateur après un clic sur « Vider la BDD »',
+                        profils: ['ADMIN'],
+                        etapes: [
+                            'Ouvrez « 8. Gestion des accès » puis cliquez sur l’onglet « 2. Sauvegarde & Restauration BDD ».',
+                            'Sélectionnez le compte du collaborateur (ex. CASA-001) dans la liste « Compte utilisateur cible » et vérifiez le compteur jaune « Masqués (Vider) ».',
+                            'Cliquez sur le bouton jaune « Restaurer données masquées (« Vider ») » et confirmez.',
+                            'Invitez le collaborateur à actualiser sa page (F5) : toutes ses données réapparaissent instantanément.'
+                        ],
+                        resultat: 'Récupération immédiate en 1 clic sans aucun impact sur les 40 autres comptes, tracée dans le Journal d’audit.'
+                    },
+                    {
+                        titre: 'Créer un point de sauvegarde avant une mise à jour de l’application',
+                        profils: ['ADMIN'],
+                        etapes: [
+                            'Dans « 8. Gestion des accès » → onglet « 2. Sauvegarde & Restauration BDD », saisissez un motif clair (ex. « Avant mise à jour TDB »).',
+                            'Cliquez sur « Créer un point de sauvegarde maintenant ».',
+                            'Vérifiez que la ligne horodatée apparaît dans le tableau des snapshots (et téléchargez optionnellement le « JSON complet » sur votre PC).'
+                        ],
+                        resultat: 'Point de restauration complet sécurisé dans Cloud Firestore avant toute évolution technique.'
+                    },
+                    {
+                        titre: 'Vider les données de test avant communication officielle à l’administration',
+                        profils: ['ADMIN'],
+                        etapes: [
+                            'Dans « 8. Gestion des accès » → onglet « 2. Sauvegarde & Restauration BDD », cliquez sur le bouton rouge « Vider ».',
+                            'Lisez le récapitulatif et cliquez sur « Vider tout maintenant ».',
+                            'Vérifiez que tous les compteurs, les snapshots et le journal d’audit sont remis à 0, tandis que vos 40 comptes (Onglet 3) et vos 40 licences (Onglet 1) restent intacts.'
+                        ],
+                        resultat: 'Application 100 % vierge de toute donnée de test et immédiatement prête pour le lancement officiel.'
+                    }
+                ],
+                erreursPrecautions: [
+                    { type: 'precaution', titre: 'Télécharger immédiatement la fiche Excel après provisionnement (Onglet 3)', detail: 'Par sécurité, les mots de passe forts générés lors du provisionnement ne sont conservés que temporairement en mémoire navigateur et jamais écrits dans GitHub ou Firestore.', solution: 'Cliquez sur « Télécharger fiche identifiants (Excel) » avant de fermer ou d’actualiser la page, puis conservez ce fichier en lieu sûr sur votre ordinateur.' },
+                    { type: 'precaution', titre: 'Réserver le bouton rouge « Vider » (Onglet 2) au nettoyage des données de test', detail: 'Contrairement au bouton « Vider la BDD » de la Feuille 5 (qui crée un auto-snapshot), le bouton « Vider » de l’Onglet 2 purge également les snapshots et le journal d’audit pour repartir d’une page totalement vierge.', solution: 'En phase d’exploitation officielle, n’utilisez pas le bouton rouge « Vider » de l’Onglet 2 sans avoir téléchargé vos sauvegardes JSON/Excel locales.' }
+                ]
             }
         ],
 
@@ -954,6 +1052,19 @@
                     { num: 2, feuille: 'Feuille 6 — TDB', acteur: 'Tous profils', action: 'Parcourez les 7 boutons bleus selon votre besoin : « Vue d’ensemble » (KPI), « Activité du contrôle » (Planification & Couverture), « Résultats du contrôle », « Gestion des risques » (Alertes < 75 %), « Suivi des recommandations », « Suivi des améliorations » (TC avant/après) et « Performance ».', resultat: 'Affichage ciblé et clair de chaque thématique sans surcharge visuelle.' },
                     { num: 3, feuille: 'Feuille 6 — TDB', acteur: 'Tous profils', action: 'Cliquez sur « Télécharger Excel » pour obtenir le rapport multi-onglets ou sur « Imprimer PDF » (format A4 paysage).', resultat: 'Fichier .xlsx (7 à 8 onglets incluant 8_Suivi_Ameliorations) ou impression PDF prête à diffuser.' }
                 ]
+            },
+            {
+                id: 'wf-g',
+                code: 'Parcours G',
+                titre: 'Administrer les licences, sauvegarder et restaurer un compte (Feuille 8 — Admin)',
+                profils: ['ADMIN'],
+                resume: 'Piloter l’activation des 40 collaborateurs, créer un point de sauvegarde avant mise à jour, récupérer en 1 clic un compte vidé ou purger les données de test.',
+                etapes: [
+                    { num: 1, feuille: 'Feuille 8 — Onglet 1 (Licences)', acteur: 'Administrateur (admin-siege)', action: 'Ouvrez « 8. Gestion des accès » (déverrouillée automatiquement) et activez ou désactivez les comptes collaborateurs souhaités.', resultat: 'Statut mis à jour immédiatement dans Cloud Firestore (compte désactivé bloqué dès la connexion ou sous 60 s).' },
+                    { num: 2, feuille: 'Feuille 8 — Onglet 2 (Sauvegarde)', acteur: 'Administrateur (admin-siege)', action: 'Avant chaque mise à jour de l’application, saisissez un motif et cliquez sur « Créer un point de sauvegarde maintenant ».', resultat: 'Snapshot complet horodaté stocké dans Cloud Firestore.' },
+                    { num: 3, feuille: 'Feuille 8 — Onglet 2 (Restauration)', acteur: 'Administrateur (admin-siege)', action: 'Si un collaborateur a cliqué sur « Vider la BDD » ou rencontré un incident, sélectionnez son compte dans la liste des 41 comptes puis cliquez sur « Restaurer données masquées (« Vider ») » ou « Restaurer compte sélectionné » depuis un snapshot.', resultat: 'Le collaborateur retrouve immédiatement l’intégralité de ses données après F5, sans aucun effet sur les 40 autres comptes.' },
+                    { num: 4, feuille: 'Feuille 8 — Onglet 2 (Bouton Vider)', acteur: 'Administrateur (admin-siege)', action: 'Pour préparer une livraison vierge à l’administration après des essais, cliquez sur le bouton rouge « Vider » et confirmez.', resultat: 'Toutes les données de test, masques, snapshots et logs d’audit sont remis à 0, tandis que les 40 comptes Firebase Auth et leurs licences restent intacts.' }
+                ]
             }
         ],
 
@@ -964,8 +1075,14 @@
             {
                 cat: 'Accès & Profils',
                 profils: ['CONTROLEUR', 'CHEF_SERVICE', 'DIRECTEUR'],
-                q: 'Pourquoi la Feuille 1 « Référentiel de contrôle » n’apparaît-elle pas dans mon menu ?',
-                r: 'La Feuille 1 (index.html) est réservée exclusivement au compte Administrateur (admin-siege). Pour les 40 autres comptes, le lien est automatiquement masqué et l’application s’ouvre directement sur la Feuille 2 (Planification). Les Chefs de service et le Directeur accèdent au référentiel des 1 605 PC directement dans l’Étape 1 de la Feuille 2.'
+                q: 'Pourquoi les Feuilles 1 « Référentiel de contrôle » et 8 « Gestion des accès » n’apparaissent-elles pas dans mon menu ?',
+                r: 'Les Feuilles 1 (index.html) et 8 (GestionAcces.html) sont réservées exclusivement au compte Administrateur (admin-siege). Pour les 40 autres comptes, ces liens sont automatiquement masqués et tout accès direct redirige vers la Feuille 2 (Planification). Les Chefs de service et le Directeur accèdent au référentiel des 1 605 PC directement dans l’Étape 1 de la Feuille 2.'
+            },
+            {
+                cat: 'Accès & Profils',
+                profils: ['ALL'],
+                q: 'Que faire si la connexion affiche « Votre compte est actuellement désactivé par l’administrateur » ?',
+                r: 'Votre identifiant et votre mot de passe sont corrects, mais la licence d’accès de votre compte est actuellement désactivée dans Google Cloud Firestore. Contactez l’Administrateur afin qu’il clique sur « Activer » en face de votre compte dans « 8. Gestion des accès » (Onglet 1).'
             },
             {
                 cat: 'Accès & Profils',
@@ -1013,7 +1130,19 @@
                 cat: 'Sécurité & Données',
                 profils: ['ALL'],
                 q: 'Que fait exactement le bouton « Vider » ? Vais-je effacer les données de mes collègues ?',
-                r: 'Si vous êtes Directeur, Chef de service ou Contrôleur Régional : NON, les données des autres comptes restent intactes (elles sont seulement masquées dans votre compte). En revanche, si vous êtes connecté en Administrateur (admin-siege), confirmer un bouton « Vider » lié à la BDD supprime définitivement ces données dans les 41 comptes !'
+                r: 'Si vous êtes Directeur, Chef de service ou Contrôleur Régional : NON, aucune donnée n’est supprimée sur le serveur ni chez vos collègues (les lignes sont uniquement masquées dans votre vue via fci_user_hidden), et l’Administrateur peut restaurer vos données en 1 clic depuis la Feuille 8 ! En compte Administrateur, « Vider la BDD » génère automatiquement un point de sauvegarde Cloud (auto-snapshot) avant la suppression globale.'
+            },
+            {
+                cat: 'Sécurité & Données',
+                profils: ['ADMIN'],
+                q: 'Peut-on récupérer et restaurer la BDD d’un seul collaborateur (même désactivé) sans toucher aux autres comptes ?',
+                r: 'Oui ! Dans la Feuille 8 (« 8. Gestion des accès » → onglet « 2. Sauvegarde & Restauration BDD »), sélectionnez le compte concerné dans la liste des 41 comptes : vous pouvez consulter ses compteurs, télécharger sa sauvegarde individuelle (JSON ou Excel), restaurer en 1 clic ses données masquées après « Vider la BDD », ou restaurer son compte depuis un snapshot Cloud ou un fichier JSON sans affecter les 40 autres utilisateurs.'
+            },
+            {
+                cat: 'Sécurité & Données',
+                profils: ['ADMIN'],
+                q: 'Comment nettoyer toutes les données de test avant de communiquer l’application à l’administration ?',
+                r: 'Dans la Feuille 8 → onglet « 2. Sauvegarde & Restauration BDD », cliquez sur le bouton rouge « Vider » puis confirmez. Toutes les données métier de test, masques, snapshots et entrées du journal d’audit sont remis à zéro, tandis que vos 40 comptes Firebase Auth, leurs licences et le compte Administrateur restent intacts.'
             },
             {
                 cat: 'Sécurité & Données',
@@ -1055,7 +1184,7 @@
                 cat: 'Sécurité & Données',
                 profils: ['ALL'],
                 q: 'Consulter ce Guide d’utilisation risque-t-il de modifier mes fiches ou ma BDD ?',
-                r: 'Jamais. Le Guide d’utilisation fonctionne en consultation seule stricte : il ne lit ni ne modifie aucune donnée métier dans IndexedDB, localStorage ou GitHub.'
+                r: 'Jamais. Le Guide d’utilisation fonctionne en consultation seule stricte : il ne lit ni ne modifie aucune donnée métier dans Cloud Firestore, IndexedDB, localStorage ou GitHub.'
             }
         ],
 
@@ -1067,8 +1196,15 @@
                 symptome: '« Nom d’utilisateur ou mot de passe incorrect. » sur login.html',
                 feuille: 'Connexion',
                 profils: ['ALL'],
-                cause: 'Faute de frappe dans l’identifiant (ex. espace oublié dans chef service-001, double A dans LAYOUNE-001) ou erreur de majuscule/minuscule dans le mot de passe.',
+                cause: 'Faute de frappe dans l’identifiant (ex. espace oublié dans chef service-001, double A dans LAYOUNE-001) ou erreur de majuscule/minuscule dans le mot de passe Firebase.',
                 solution: 'Utilisez l’icône œil pour contrôler votre mot de passe, vérifiez le format exact de votre identifiant et reconnectez-vous.'
+            },
+            {
+                symptome: '« Votre compte est actuellement désactivé par l’administrateur. » sur login.html',
+                feuille: 'Connexion',
+                profils: ['ALL'],
+                cause: 'La licence du collaborateur est à l’état « Désactivé » dans Firestore (Feuille 8).',
+                solution: 'Demandez à l’Administrateur d’activer votre compte dans « 8. Gestion des accès » (Onglet 1 : Licences & Accès) puis reconnectez-vous.'
             },
             {
                 symptome: 'Badge rouge « referentiel.json introuvable » ou « Encaisses.json introuvable »',
@@ -1128,7 +1264,7 @@
             },
             {
                 symptome: '« La bibliothèque Excel (SheetJS) n’est pas chargée. »',
-                feuille: 'Feuilles 1, 5, 6',
+                feuille: 'Feuilles 1, 5, 6, 8',
                 profils: ['ALL'],
                 cause: 'Absence de connexion Internet ou blocage réseau du CDN jsdelivr lors du chargement de la page.',
                 solution: 'Rétablissez la connexion Internet et cliquez sur « Actualiser » avant d’exporter.'
@@ -1144,8 +1280,8 @@
                 symptome: 'Mes données n’apparaissent plus après un clic sur « Vider » ou « Vider TDB »',
                 feuille: 'Toutes feuilles',
                 profils: ['ALL'],
-                cause: 'En Admin, « Vider » supprime physiquement les données locales sur les 41 comptes. En non-Admin, « Vider » masque les données pour votre compte uniquement.',
-                solution: 'Si un archivage GitHub a été effectué, utilisez « Charger Archives GitHub » (Feuille 5 BDD) en compte Admin. À l’avenir, utilisez « Réinitialiser » (TDB) ou « Vider filtres » (Feuille 1) plutôt que « Vider ».'
+                cause: 'En compte collaborateur, « Vider » a masqué vos lignes uniquement dans votre vue personnelle (Cloud fci_user_hidden, sans les effacer du serveur). En Admin, un auto-snapshot a été généré avant la suppression globale.',
+                solution: 'Demandez à l’Administrateur d’ouvrir « 8. Gestion des accès » → onglet « 2. Sauvegarde & Restauration BDD », sélectionner votre compte et cliquer sur « Restaurer données masquées (« Vider ») » (ou « Restaurer compte sélectionné » sur le dernier snapshot), puis appuyez sur F5.'
             },
             {
                 symptome: 'Je change de compte sur le même ordinateur et je vois une ancienne fiche ouverte en Feuille 3',
@@ -1185,8 +1321,8 @@
                 conseils: [
                     'Ne cliquez jamais sur « Vider TDB » ou « Vider » (en-tête/sous-espaces) si vous voulez seulement réinitialiser des filtres : utilisez « Réinitialiser » (TDB), « Vider filtres » (Feuille 1) ou « Désélectionner tout » (Feuille 2).',
                     'Sur une carte PC individuelle (FC/FV), seul le bouton « Vider » de la carte reste purement local sans impact BDD.',
-                    'En compte Administrateur, réalisez systématiquement une sauvegarde « Exporter (JSON) » ou « Archiver BDD → GitHub » avant toute purge.',
-                    'Avant de cliquer sur une icône corbeille dans les tableaux de suivi de planification (FC/FV), vérifiez la ligne car la suppression est immédiate.'
+                    'Si un collaborateur clique par erreur sur « Vider la BDD », rien n’est perdu : l’Administrateur peut restaurer sa vue en 1 clic dans la Feuille 8 (Onglet 2).',
+                    'En compte Administrateur, réservez le bouton rouge « Vider » de la Feuille 8 (Onglet 2) au nettoyage complet des données de test avant livraison officielle.'
                 ]
             },
             {
@@ -1194,19 +1330,19 @@
                 icone: 'fa-shield-halved',
                 couleur: '#003366',
                 conseils: [
-                    'Ne partagez jamais votre identifiant, votre mot de passe ni votre Personal Access Token GitHub.',
+                    'Ne partagez jamais votre identifiant, votre mot de passe Firebase ni votre fichier Excel confidentiel d’identifiants (ne le déposez jamais sur GitHub).',
                     'Cliquez systématiquement sur le bouton rouge « Déconnexion » en bas de la barre latérale à la fin de votre session, en particulier sur un poste partagé.',
-                    'Ne saisissez jamais de mots de passe ni de données personnelles non nécessaires dans les zones de texte libre (Constat, Recommandation, Avis).'
+                    'En cas de départ ou d’incident sur un poste collaborateur, l’Administrateur peut désactiver son compte immédiatement depuis la Feuille 8 (Onglet 1) sans perdre ses données.'
                 ]
             },
             {
-                titre: 'Archivage & pérennité des données',
+                titre: 'Sauvegarde Cloud, Mises à jour & pérennité des données',
                 icone: 'fa-cloud-arrow-up',
                 couleur: '#1D4ED8',
                 conseils: [
-                    'Vérifiez régulièrement dans la Feuille 5 (BDD) que la ligne d’état indique « Archivage GitHub actif » afin que chaque archivage soit sauvegardé automatiquement dans archives/AAAA/MM/.',
-                    'Après une série de contrôles hors connexion ou sans token, lancez un « Archiver BDD → GitHub » complet depuis la Feuille 5.',
-                    'Conservez périodiquement un export JSON local (« Exporter (JSON) ») en complément des archives mensuelles GitHub.'
+                    'Avant chaque mise à jour de l’application, créez un point de sauvegarde horodaté dans la Feuille 8 (Onglet 2 → « Créer un point de sauvegarde maintenant ») : les mises à jour du code sur GitHub sont totalement indépendantes des données Cloud Firestore.',
+                    'Téléchargez périodiquement un « JSON complet » (Feuille 8) ou utilisez l’archivage mensuel GitHub (Feuille 5) comme sauvegarde hors-site complémentaire.',
+                    'Vérifiez que les navigateurs sont actualisés avec Ctrl + F5 après toute mise à jour officielle de l’application.'
                 ]
             }
         ]
