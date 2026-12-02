@@ -450,6 +450,7 @@
     const FIRESTORE_BASE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
     const IDENTITY_TOOLKIT_SIGNIN_URL = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
     const IDENTITY_TOOLKIT_SIGNUP_URL = `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+    const IDENTITY_TOOLKIT_UPDATE_URL = `https://identitytoolkit.googleapis.com/v1/accounts:update?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
     const SECURE_TOKEN_REFRESH_URL = `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
 
     const REGION_DISPLAY_LABELS = {
@@ -1127,6 +1128,221 @@
         return { created, skipped, totalTargets: targets.length };
     }
 
+    /**
+     * Liste les 41 comptes (Admin + 40 collaborateurs) avec la date de dernier changement
+     * de mot de passe enregistrée dans Firestore (sans jamais stocker aucun mot de passe).
+     * Réservé exclusivement à l'administrateur.
+     */
+    async function fetchPasswordManagementStatus() {
+        const curUser = getCurrentUser();
+        if (!curUser || !isAdmin(curUser)) {
+            throw new Error("Accès refusé : gestion des mots de passe réservée exclusivement à l'administrateur.");
+        }
+        const idToken = await ensureValidAdminIdToken();
+        const resp = await fetchWithTimeout(`${FIRESTORE_BASE_URL}/${USERS_COLLECTION}?pageSize=100`, {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${idToken}` }
+        });
+        if (!resp.ok) {
+            throw new Error(`Erreur Firestore (${resp.status}) lors de la lecture des profils.`);
+        }
+        const json = await resp.json();
+        const docs = Array.isArray(json.documents) ? json.documents : [];
+        const byUsername = {};
+        const byEmail = {};
+        const byUid = {};
+        docs.forEach(doc => {
+            const parts = String(doc.name || '').split('/');
+            const uid = decodeURIComponent(parts[parts.length - 1] || '');
+            const f = doc.fields || {};
+            const entry = {
+                uid,
+                username: f.username?.stringValue || f.identifiant?.stringValue || '',
+                authEmail: f.authEmail?.stringValue || f.email?.stringValue || '',
+                passwordUpdatedAt: f.passwordUpdatedAt?.stringValue || null,
+                passwordUpdatedBy: f.passwordUpdatedBy?.stringValue || null
+            };
+            if (uid) byUid[uid] = entry;
+            if (entry.username) byUsername[entry.username.toLowerCase()] = entry;
+            if (entry.authEmail) byEmail[entry.authEmail.toLowerCase()] = entry;
+        });
+
+        const adminSession = getFirebaseAdminSession();
+        const activeAdminEmail = (adminSession && adminSession.email) || getSavedFirebaseAdminEmail() || 'aitbaba74@gmail.com';
+
+        return getAllDirectoryAccounts().map(acc => {
+            const isAdm = acc.role === 'ADMIN' || acc.username.toLowerCase() === 'admin-siege';
+            const resolvedEmail = isAdm ? activeAdminEmail : acc.authEmail;
+            const existing = byUsername[acc.username.toLowerCase()]
+                || byEmail[resolvedEmail.toLowerCase()]
+                || (isAdm && adminSession && adminSession.uid ? byUid[adminSession.uid] : null)
+                || null;
+            return {
+                ...acc,
+                isAdminAccount: isAdm,
+                authEmail: resolvedEmail,
+                uid: existing ? existing.uid : (isAdm && adminSession ? adminSession.uid : null),
+                provisioned: isAdm ? true : Boolean(existing),
+                passwordUpdatedAt: existing ? existing.passwordUpdatedAt : null,
+                passwordUpdatedBy: existing ? existing.passwordUpdatedBy : null
+            };
+        });
+    }
+
+    /**
+     * Permet EXCLUSIVEMENT à l'Administrateur de modifier le mot de passe d'un compte
+     * via Google Firebase Auth (vérification de l'ancien mot de passe puis mise à jour
+     * sécurisée par accounts:update). Ne stocke jamais le mot de passe en clair.
+     */
+    async function adminChangeAccountPassword(username, oldPassword, newPassword) {
+        const curUser = getCurrentUser();
+        if (!curUser || !isAdmin(curUser)) {
+            throw new Error("Opération refusée : seul l'administrateur peut modifier les mots de passe.");
+        }
+        const adminToken = await ensureValidAdminIdToken();
+        const adminSession = getFirebaseAdminSession();
+
+        const acc = findDirectoryAccount(username);
+        if (!acc) {
+            throw new Error("Compte introuvable dans l'annuaire FCI.");
+        }
+
+        const oldPwd = String(oldPassword || '').trim();
+        const newPwd = String(newPassword || '').trim();
+        if (!oldPwd) {
+            throw new Error("Veuillez saisir l'ancien mot de passe du compte.");
+        }
+        if (!newPwd) {
+            throw new Error("Veuillez saisir le nouveau mot de passe.");
+        }
+        if (newPwd.length < 6) {
+            throw new Error("Le nouveau mot de passe doit contenir au moins 6 caractères (8+ recommandés).");
+        }
+        if (newPwd === oldPwd) {
+            throw new Error("Le nouveau mot de passe doit être différent de l'ancien mot de passe.");
+        }
+
+        const isAdmTarget = acc.role === 'ADMIN' || acc.username.toLowerCase() === 'admin-siege';
+        const targetEmail = isAdmTarget
+            ? ((adminSession && adminSession.email) || getSavedFirebaseAdminEmail() || 'aitbaba74@gmail.com')
+            : acc.authEmail;
+
+        // Étape 1 : Vérifier l'ancien mot de passe auprès de Google Firebase Auth
+        const signInResp = await fetchWithTimeout(IDENTITY_TOOLKIT_SIGNIN_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: targetEmail,
+                password: oldPwd,
+                returnSecureToken: true
+            })
+        });
+        const signInData = await signInResp.json().catch(() => ({}));
+        if (!signInResp.ok || !signInData.idToken) {
+            const errCode = signInData?.error?.message || '';
+            if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|USER_NOT_FOUND/i.test(errCode)) {
+                throw new Error(`Ancien mot de passe incorrect pour « ${acc.username} » (ou compte non encore provisionné).`);
+            }
+            if (/TOO_MANY_ATTEMPTS_TRY_LATER/i.test(errCode)) {
+                throw new Error("Trop de tentatives pour ce compte. Veuillez patienter quelques minutes.");
+            }
+            throw new Error(`Vérification impossible pour « ${acc.username} » (${errCode || signInResp.status}).`);
+        }
+
+        const targetUid = signInData.localId;
+
+        // Étape 2 : Appliquer le nouveau mot de passe sur le serveur Google Firebase Auth
+        const updateResp = await fetchWithTimeout(IDENTITY_TOOLKIT_UPDATE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                idToken: signInData.idToken,
+                password: newPwd,
+                returnSecureToken: true
+            })
+        });
+        const updateData = await updateResp.json().catch(() => ({}));
+        if (!updateResp.ok) {
+            const errCode = updateData?.error?.message || '';
+            if (/WEAK_PASSWORD/i.test(errCode)) {
+                throw new Error("Mot de passe trop faible : utilisez au moins 6 caractères (8+ recommandés avec lettres et chiffres).");
+            }
+            throw new Error(`Échec de la mise à jour Firebase Auth (${errCode || updateResp.status}).`);
+        }
+
+        // Si l'administrateur change son propre mot de passe, rafraîchir sa session active sans déconnexion
+        let activeAdminToken = adminToken;
+        if (isAdmTarget && updateData.idToken) {
+            const newExpiresAt = Date.now() + (Number(updateData.expiresIn || 3600) * 1000);
+            const newRefresh = updateData.refreshToken || (adminSession ? adminSession.refreshToken : '');
+            const refreshedAdmin = {
+                uid: targetUid,
+                email: targetEmail,
+                idToken: updateData.idToken,
+                refreshToken: newRefresh,
+                expiresAt: newExpiresAt
+            };
+            saveFirebaseAdminSession(refreshedAdmin);
+            saveUserSessionObject({
+                ...curUser,
+                idToken: updateData.idToken,
+                refreshToken: newRefresh,
+                expiresAt: newExpiresAt
+            });
+            activeAdminToken = updateData.idToken;
+        }
+
+        // Étape 3 : Enregistrer uniquement la date et l'opérateur dans Firestore (ZÉRO mot de passe stocké)
+        const nowIso = new Date().toISOString();
+        if (targetUid && activeAdminToken) {
+            const maskQuery = 'updateMask.fieldPaths=passwordUpdatedAt&updateMask.fieldPaths=passwordUpdatedBy';
+            await fetchWithTimeout(
+                `${FIRESTORE_BASE_URL}/${USERS_COLLECTION}/${encodeURIComponent(targetUid)}?${maskQuery}`,
+                {
+                    method: 'PATCH',
+                    headers: { Authorization: `Bearer ${activeAdminToken}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fields: {
+                            passwordUpdatedAt: { stringValue: nowIso },
+                            passwordUpdatedBy: { stringValue: curUser.username }
+                        }
+                    })
+                }
+            ).catch(() => {});
+
+            // Journal d'audit Administrateur (sans jamais écrire aucun mot de passe)
+            const logId = `LOG-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            await fetchWithTimeout(
+                `${FIRESTORE_BASE_URL}/fci_audit_logs/${encodeURIComponent(logId)}`,
+                {
+                    method: 'PATCH',
+                    headers: { Authorization: `Bearer ${activeAdminToken}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fields: {
+                            logId: { stringValue: logId },
+                            action: { stringValue: 'PASSWORD_CHANGED' },
+                            operator: { stringValue: curUser.username },
+                            targetUser: { stringValue: acc.username },
+                            details: { stringValue: `Mot de passe modifié par l'administrateur (${targetEmail})` },
+                            timestamp: { stringValue: nowIso }
+                        }
+                    })
+                }
+            ).catch(() => {});
+        }
+
+        return {
+            success: true,
+            username: acc.username,
+            authEmail: targetEmail,
+            fonction: acc.fonction,
+            affectation: getAffectationLabel(acc.region),
+            uid: targetUid,
+            updatedAt: nowIso,
+            updatedBy: curUser.username
+        };
+    }
+
     // =========================================================================
     // AUTHENTIFICATION 100 % FIREBASE AUTH (ZÉRO MOT DE PASSE LOCAL)
     // =========================================================================
@@ -1589,6 +1805,8 @@
         fetchProvisionedProfiles,
         provisionSingleAccount,
         provisionAllMissingAccounts,
+        fetchPasswordManagementStatus,
+        adminChangeAccountPassword,
         verifyActiveSessionNow: () => enforceCollaboratorLicense(getCurrentUser(), false)
     };
 

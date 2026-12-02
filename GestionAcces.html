@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FCI v1.0 - Feuille 8 : Gestion des accès &amp; Administration</title>
     <!-- Protection stricte Administrateur uniquement (redirection immédiate pour tout non-admin) -->
-    <script src="fci-auth.js?v=20261130-cloud"></script>
+    <script src="fci-auth.js?v=20261202-pwd"></script>
     <script src="fci-db-manager.js?v=20261130-cloud3"></script>
     <!-- SheetJS pour exports Excel (sauvegardes individuelles & fiche confidentielle provisionnement) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -511,6 +511,67 @@
             .main-content { margin-left: 0; padding: 72px 14px 36px; }
             .kpi-grid { grid-template-columns: 1fr; }
         }
+
+        /* ==================== ONGLET 4 : GESTION DES MOTS DE PASSE ==================== */
+        .pwd-cell-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 175px;
+        }
+        .pwd-cell-input {
+            width: 100%;
+            min-width: 125px;
+            padding: 6px 8px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 6px;
+            font-size: 0.79rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            color: var(--text-main);
+            background: #FFFFFF;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .pwd-cell-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0, 51, 102, 0.12);
+        }
+        .pwd-mini-btn {
+            border: 1px solid #CBD5E1;
+            background: #F8FAFC;
+            color: var(--text-muted);
+            border-radius: 6px;
+            padding: 6px 7px;
+            cursor: pointer;
+            font-size: 0.76rem;
+            flex-shrink: 0;
+            transition: all 0.14s;
+        }
+        .pwd-mini-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        .pwd-status-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            white-space: nowrap;
+            border: 1px solid #CBD5E1;
+            background: #F1F5F9;
+            color: #64748B;
+            cursor: default;
+        }
+        .pwd-status-btn.is-changed {
+            background: var(--success-bg);
+            color: #065F46;
+            border-color: var(--success-border);
+        }
     </style>
 </head>
 <body>
@@ -549,7 +610,7 @@
         <header class="page-hero">
             <div>
                 <h1><i class="fa-solid fa-user-lock" style="color:var(--accent);"></i> Gestion des accès &amp; Sauvegarde</h1>
-                <p>Espace privé réservé exclusivement à l'administrateur : gestion centralisée des 40 licences, sauvegardes &amp; restaurations individuelles par utilisateur, et provisionnement sécurisé Firebase Auth.</p>
+                <p>Espace privé réservé exclusivement à l'administrateur : gestion centralisée des 40 licences, sauvegardes &amp; restaurations individuelles par utilisateur, provisionnement Firebase Auth et gestion exclusive des mots de passe.</p>
                 <div class="hero-pills">
                     <span class="h-pill h-pill-gold"><i class="fa-solid fa-shield-halved"></i> Administration privée</span>
                     <span class="h-pill"><i class="fa-solid fa-users-gear"></i> 40 comptes gérés (hors Administrateur)</span>
@@ -617,6 +678,9 @@
             </button>
             <button type="button" class="admin-tab-btn" data-tab="tabProvision" id="btnTabProvision">
                 <i class="fa-solid fa-user-plus"></i> 3. Comptes Firebase Auth (40 collaborateurs)
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="tabPasswords" id="btnTabPasswords">
+                <i class="fa-solid fa-lock"></i> 4. Gestion des mots de passe
             </button>
         </nav>
 
@@ -877,6 +941,75 @@
                 </div>
             </section>
         </div>
+
+        <!-- ==================== ONGLET 4 : GESTION DES MOTS DE PASSE ==================== -->
+        <div class="admin-tab-panel" id="tabPasswords">
+            <section class="card">
+                <div class="card-title"><i class="fa-solid fa-lock"></i> Gestion centralisée des mots de passe (Administrateur uniquement)</div>
+                <p class="card-sub">
+                    <strong>Contrôle exclusif Administrateur :</strong> aucun collaborateur ne peut modifier son mot de passe depuis son espace. Seul l'administrateur peut changer le mot de passe d'un compte ici en saisissant l'<strong>ancien mot de passe</strong>, le <strong>nouveau mot de passe</strong>, puis en cliquant sur <strong>Valider</strong>. La modification est appliquée directement sur Google Firebase Authentication sans jamais stocker aucun mot de passe en clair.
+                </p>
+
+                <div class="toolbar-row">
+                    <div class="filters-group">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" class="input-ctrl" id="searchPwdAccountInput" placeholder="Rechercher un compte, identifiant, région...">
+                        </div>
+                        <select class="select-ctrl" id="filterPwdAffectation" style="width:auto;min-width:195px;">
+                            <option value="ALL">Toutes les affectations (41)</option>
+                        </select>
+                        <button type="button" class="btn btn-outline btn-sm" id="btnResetPwdFilters">
+                            <i class="fa-solid fa-eraser"></i> Réinitialiser
+                        </button>
+                    </div>
+                    <div class="bulk-actions">
+                        <button type="button" class="btn btn-outline btn-sm" id="btnReloadPasswords">
+                            <i class="fa-solid fa-rotate"></i> Actualiser
+                        </button>
+                        <button type="button" class="btn btn-success btn-sm" id="btnExportChangedPwdsExcel" style="display:none;">
+                            <i class="fa-solid fa-file-excel"></i> Télécharger mots de passe modifiés (Excel)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-meta">
+                    <span id="pwdTableCountInfo">41 comptes (1 Administrateur + 40 collaborateurs)</span>
+                    <span id="pwdSummaryInfo">Aucun changement effectué dans cette session</span>
+                </div>
+
+                <div class="alert-inline" id="passwordsAlert"></div>
+
+                <div class="table-wrap" style="margin-top:10px;">
+                    <table class="access-table" id="passwordsTable">
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Compte / Identifiant</th>
+                                <th>Ancien mot de passe</th>
+                                <th>Nouveau mot de passe</th>
+                                <th>Confirmation &amp; Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody id="passwordsTableBody">
+                            <tr>
+                                <td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">
+                                    Ouvrez cet onglet après déverrouillage Firebase pour gérer les mots de passe des 41 comptes.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="admin-exempt-box">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>
+                    <strong>Sécurité &amp; confidentialité :</strong>
+                    aucun mot de passe en clair n'est enregistré dans Firestore, dans le navigateur ni sur GitHub. Seule la date de dernière modification est conservée pour le suivi et le journal d'audit Administrateur.
+                </div>
+            </section>
+        </div>
     </main>
 
     <!-- MODALE DE CONFIRMATION -->
@@ -910,6 +1043,9 @@
             let allUserMasks = [];
             let provisionedList = [];
             let newlyCreatedCreds = [];
+            let passwordAccountsList = [];
+            let sessionChangedPasswords = [];
+            let busyPasswordUsers = new Set();
             let busyUsernames = new Set();
             let bulkBusy = false;
             let pendingModalAction = null;
@@ -1332,6 +1468,311 @@
                 showToast('Fiche confidentielle des identifiants téléchargée sur votre ordinateur.', 'success');
             }
 
+            // ==================== ONGLET 4 : GESTION DES MOTS DE PASSE ====================
+
+            function populatePwdAffectationFilter() {
+                const sel = document.getElementById('filterPwdAffectation');
+                if (!sel) return;
+                const current = sel.value || 'ALL';
+                const unique = Array.from(new Set(passwordAccountsList.map(a => a.affectation)));
+                sel.innerHTML = `<option value="ALL">Toutes les affectations (${passwordAccountsList.length})</option>` +
+                    unique.map(aff => {
+                        const cnt = passwordAccountsList.filter(a => a.affectation === aff).length;
+                        return `<option value="${esc(aff)}">${esc(aff)} (${cnt})</option>`;
+                    }).join('');
+                if (unique.includes(current)) sel.value = current;
+            }
+
+            function updatePwdSessionSummary() {
+                const summaryEl = document.getElementById('pwdSummaryInfo');
+                const exportBtn = document.getElementById('btnExportChangedPwdsExcel');
+                const totalChangedEver = passwordAccountsList.filter(a => Boolean(a.passwordUpdatedAt)).length;
+                if (sessionChangedPasswords.length > 0) {
+                    summaryEl.textContent = `${sessionChangedPasswords.length} mot(s) de passe modifié(s) dans cette session · ${totalChangedEver} au total`;
+                    exportBtn.style.display = 'inline-flex';
+                } else {
+                    summaryEl.textContent = totalChangedEver > 0
+                        ? `${totalChangedEver} compte(s) déjà modifié(s) · Aucun changement dans cette session`
+                        : 'Aucun changement effectué dans cette session';
+                    exportBtn.style.display = 'none';
+                }
+            }
+
+            function captureCurrentPwdInputs() {
+                const saved = {};
+                document.querySelectorAll('#passwordsTableBody tr[data-username]').forEach(tr => {
+                    const u = tr.getAttribute('data-username');
+                    const oldIn = tr.querySelector('.input-old-pwd');
+                    const newIn = tr.querySelector('.input-new-pwd');
+                    if (u && ((oldIn && oldIn.value) || (newIn && newIn.value))) {
+                        saved[u] = {
+                            oldVal: oldIn ? oldIn.value : '',
+                            newVal: newIn ? newIn.value : '',
+                            oldType: oldIn ? oldIn.type : 'password',
+                            newType: newIn ? newIn.type : 'password'
+                        };
+                    }
+                });
+                return saved;
+            }
+
+            function renderPasswordsTable(preserveInputs = true) {
+                const tbody = document.getElementById('passwordsTableBody');
+                if (!tbody) return;
+                const savedDrafts = preserveInputs ? captureCurrentPwdInputs() : {};
+                const search = String(document.getElementById('searchPwdAccountInput')?.value || '').trim().toLowerCase();
+                const affFilter = document.getElementById('filterPwdAffectation')?.value || 'ALL';
+                const unlocked = isFirebaseUnlocked();
+
+                const filtered = passwordAccountsList.filter(item => {
+                    if (affFilter !== 'ALL' && item.affectation !== affFilter) return false;
+                    if (search) {
+                        const hay = `${item.num} ${item.username} ${item.fonction} ${item.affectation} ${item.authEmail || ''}`.toLowerCase();
+                        if (!hay.includes(search)) return false;
+                    }
+                    return true;
+                });
+
+                const countEl = document.getElementById('pwdTableCountInfo');
+                if (countEl) {
+                    countEl.textContent = `Affichage : ${filtered.length} / ${passwordAccountsList.length} comptes (1 Administrateur + 40 collaborateurs)`;
+                }
+
+                if (!filtered.length) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Aucun compte ne correspond aux critères de recherche.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(acc => {
+                    const isBusy = busyPasswordUsers.has(acc.username);
+                    const isAdm = Boolean(acc.isAdminAccount || acc.role === 'ADMIN');
+                    const affClass = acc.region === 'SIEGE' ? 'aff-siege' : 'aff-region';
+                    const affIcon = isAdm ? 'fa-shield-halved' : (acc.region === 'SIEGE' ? 'fa-building-columns' : 'fa-map-location-dot');
+                    const isChanged = Boolean(acc.passwordUpdatedAt);
+                    const lockTip = !unlocked ? 'Déverrouillez la session Administrateur Firebase en haut de page' : '';
+                    const draft = savedDrafts[acc.username] || null;
+                    const oldType = draft ? draft.oldType : 'password';
+                    const newType = draft ? draft.newType : 'password';
+
+                    return `
+                        <tr data-username="${esc(acc.username)}">
+                            <td class="col-num">${acc.num}</td>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                    <span class="ident-code">${esc(acc.username)}</span>
+                                    ${isAdm ? '<span class="h-pill h-pill-gold" style="padding:2px 7px;font-size:0.68rem;">Administrateur</span>' : ''}
+                                </div>
+                                <div class="user-name" style="margin-top:3px;font-size:0.81rem;">${esc(acc.fonction)}</div>
+                                <div style="margin-top:3px;">
+                                    <span class="aff-badge ${affClass}" style="font-size:0.7rem;padding:2px 7px;">
+                                        <i class="fa-solid ${affIcon}"></i> ${esc(acc.affectation)}
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="pwd-cell-wrap">
+                                    <input type="${oldType === 'text' ? 'text' : 'password'}"
+                                        class="pwd-cell-input input-old-pwd"
+                                        placeholder="Ancien mot de passe"
+                                        autocomplete="new-password"
+                                        value="${draft ? esc(draft.oldVal) : ''}"
+                                        ${!unlocked || isBusy ? 'disabled' : ''}>
+                                    <button type="button" class="pwd-mini-btn btn-toggle-pwd-eye" title="Afficher / Masquer">
+                                        <i class="fa-solid ${oldType === 'text' ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="pwd-cell-wrap">
+                                    <input type="${newType === 'text' ? 'text' : 'password'}"
+                                        class="pwd-cell-input input-new-pwd"
+                                        placeholder="Nouveau mot de passe"
+                                        autocomplete="new-password"
+                                        value="${draft ? esc(draft.newVal) : ''}"
+                                        ${!unlocked || isBusy ? 'disabled' : ''}>
+                                    <button type="button" class="pwd-mini-btn btn-toggle-pwd-eye" title="Afficher / Masquer">
+                                        <i class="fa-solid ${newType === 'text' ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                                    </button>
+                                    <button type="button" class="pwd-mini-btn btn-gen-pwd" data-username="${esc(acc.username)}" title="Générer un mot de passe fort" ${!unlocked || isBusy ? 'disabled' : ''}>
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <button type="button" class="btn btn-primary btn-sm btn-validate-pwd"
+                                        data-username="${esc(acc.username)}"
+                                        ${!unlocked || isBusy ? 'disabled' : ''}
+                                        title="${esc(lockTip || 'Valider et enregistrer le nouveau mot de passe')}">
+                                        ${isBusy ? '<i class="fa-solid fa-spinner fa-spin"></i> Validation...' : '<i class="fa-solid fa-check"></i> Valider'}
+                                    </button>
+                                    <button type="button" class="pwd-status-btn ${isChanged ? 'is-changed' : ''}" disabled
+                                        title="${isChanged ? esc('Dernière modification : ' + formatDateFr(acc.passwordUpdatedAt)) : 'En attente de modification'}">
+                                        <i class="fa-solid ${isChanged ? 'fa-circle-check' : 'fa-clock'}"></i>
+                                        ${isChanged ? 'Mot de passe a été changé' : 'Non modifié'}
+                                    </button>
+                                </div>
+                                ${isChanged ? `<span class="state-meta">Modifié le ${esc(formatDateFr(acc.passwordUpdatedAt))}</span>` : ''}
+                            </td>
+                        </tr>`;
+                }).join('');
+                updatePwdSessionSummary();
+            }
+
+            async function loadPasswordsTab(showSuccessToast = false) {
+                const reloadBtn = document.getElementById('btnReloadPasswords');
+                if (reloadBtn) reloadBtn.disabled = true;
+                setInlineAlert('passwordsAlert', '', '');
+                try {
+                    if (isFirebaseUnlocked()) {
+                        passwordAccountsList = await LS.fetchPasswordManagementStatus();
+                    } else {
+                        const savedEmail = LS.getSavedFirebaseAdminEmail() || 'aitbaba74@gmail.com';
+                        passwordAccountsList = LS.getAllDirectoryAccounts().map(acc => {
+                            const isAdm = acc.role === 'ADMIN' || acc.username.toLowerCase() === 'admin-siege';
+                            return {
+                                ...acc,
+                                isAdminAccount: isAdm,
+                                authEmail: isAdm ? savedEmail : acc.authEmail,
+                                passwordUpdatedAt: null,
+                                passwordUpdatedBy: null
+                            };
+                        });
+                        setInlineAlert('passwordsAlert', 'info', "Déverrouillez la session Administrateur Firebase en haut de page pour activer la modification des mots de passe.");
+                    }
+                    populatePwdAffectationFilter();
+                    renderPasswordsTable(true);
+                    if (showSuccessToast) {
+                        showToast('Liste des 41 comptes actualisée.', 'success');
+                    }
+                } catch (err) {
+                    setInlineAlert('passwordsAlert', 'error', err?.message || 'Erreur lors du chargement des comptes.');
+                    showToast(err?.message || 'Erreur chargement mots de passe.', 'error');
+                } finally {
+                    if (reloadBtn) reloadBtn.disabled = false;
+                }
+            }
+
+            function handleValidatePasswordChange(tr, uname) {
+                if (!isFirebaseUnlocked()) {
+                    setInlineAlert('passwordsAlert', 'error', "Veuillez d'abord déverrouiller la session Administrateur Firebase en haut de page.");
+                    return;
+                }
+                const oldInput = tr.querySelector('.input-old-pwd');
+                const newInput = tr.querySelector('.input-new-pwd');
+                const oldPwd = String(oldInput ? oldInput.value : '').trim();
+                const newPwd = String(newInput ? newInput.value : '').trim();
+
+                setInlineAlert('passwordsAlert', '', '');
+
+                if (!oldPwd) {
+                    setInlineAlert('passwordsAlert', 'error', `Veuillez saisir l'ancien mot de passe du compte « ${uname} ».`);
+                    if (oldInput) oldInput.focus();
+                    return;
+                }
+                if (!newPwd) {
+                    setInlineAlert('passwordsAlert', 'error', `Veuillez saisir le nouveau mot de passe du compte « ${uname} ».`);
+                    if (newInput) newInput.focus();
+                    return;
+                }
+                if (newPwd.length < 6) {
+                    setInlineAlert('passwordsAlert', 'error', `Le nouveau mot de passe de « ${uname} » doit contenir au moins 6 caractères (8+ recommandés).`);
+                    if (newInput) newInput.focus();
+                    return;
+                }
+                if (newPwd === oldPwd) {
+                    setInlineAlert('passwordsAlert', 'error', `Le nouveau mot de passe de « ${uname} » doit être différent de l'ancien mot de passe.`);
+                    if (newInput) newInput.focus();
+                    return;
+                }
+
+                const isAdm = uname.toLowerCase() === 'admin-siege';
+                openConfirmModal(
+                    `Changer le mot de passe de « ${uname} » ?`,
+                    isAdm
+                        ? `Vous allez modifier le mot de passe du compte Administrateur (« ${uname} »). Votre session active sera rafraîchie automatiquement, et vous devrez utiliser ce nouveau mot de passe lors de vos prochaines connexions.`
+                        : `Vous allez modifier le mot de passe du compte « ${uname} » sur Google Firebase Authentication. L'ancien mot de passe ne fonctionnera plus immédiatement. Aucun collaborateur ne peut modifier son mot de passe lui-même.`,
+                    'btn-primary',
+                    'Valider le changement',
+                    async () => {
+                        busyPasswordUsers.add(uname);
+                        renderPasswordsTable(true);
+                        try {
+                            const res = await LS.adminChangeAccountPassword(uname, oldPwd, newPwd);
+                            const idx = passwordAccountsList.findIndex(a => a.username === uname);
+                            if (idx !== -1) {
+                                passwordAccountsList[idx].passwordUpdatedAt = res.updatedAt;
+                                passwordAccountsList[idx].passwordUpdatedBy = res.updatedBy;
+                            }
+                            // Effacer uniquement les champs de la ligne validée avant re-render
+                            const rowNow = document.querySelector(`#passwordsTableBody tr[data-username="${CSS.escape(uname)}"]`);
+                            if (rowNow) {
+                                const oi = rowNow.querySelector('.input-old-pwd');
+                                const ni = rowNow.querySelector('.input-new-pwd');
+                                if (oi) { oi.value = ''; oi.type = 'password'; }
+                                if (ni) { ni.value = ''; ni.type = 'password'; }
+                            }
+                            // Enregistrer en RAM uniquement pour export Excel optionnel de la session
+                            const existingIdx = sessionChangedPasswords.findIndex(x => x.username === uname);
+                            const record = {
+                                username: res.username,
+                                fonction: res.fonction,
+                                affectation: res.affectation,
+                                authEmail: res.authEmail,
+                                newPassword: newPwd,
+                                updatedAt: formatDateFr(res.updatedAt)
+                            };
+                            if (existingIdx !== -1) sessionChangedPasswords[existingIdx] = record;
+                            else sessionChangedPasswords.push(record);
+
+                            setInlineAlert('passwordsAlert', 'success', `Mot de passe du compte « ${uname} » modifié avec succès sur Firebase Auth (${formatDateFr(res.updatedAt)}).`);
+                            showToast(`Mot de passe changé avec succès pour « ${uname} ».`, 'success');
+                        } catch (err) {
+                            const msg = err?.message || `Échec du changement de mot de passe pour « ${uname} ».`;
+                            setInlineAlert('passwordsAlert', 'error', msg);
+                            showToast(msg, 'error');
+                        } finally {
+                            busyPasswordUsers.delete(uname);
+                            renderPasswordsTable(true);
+                        }
+                    }
+                );
+            }
+
+            function exportChangedPasswords() {
+                if (!sessionChangedPasswords.length) return;
+                const dateTag = new Date().toISOString().slice(0, 10);
+                const rows = sessionChangedPasswords.map((c, i) => ({
+                    'N°': i + 1,
+                    'Identifiant': c.username,
+                    'Nouveau mot de passe': c.newPassword,
+                    'Fonction': c.fonction,
+                    'Affectation': c.affectation,
+                    'E-mail technique Firebase': c.authEmail,
+                    'Modifié le': c.updatedAt
+                }));
+                if (typeof XLSX !== 'undefined') {
+                    const wb = XLSX.utils.book_new();
+                    const ws = XLSX.utils.json_to_sheet(rows);
+                    XLSX.utils.book_append_sheet(wb, ws, 'MotsDePasse_Modifies');
+                    XLSX.writeFile(wb, `FCI_MotsDePasse_Modifies_${dateTag}.xlsx`);
+                } else {
+                    const headers = Object.keys(rows[0]);
+                    const csv = [
+                        headers.join(';'),
+                        ...rows.map(r => headers.map(h => `"${String(r[h] || '').replace(/"/g, '""')}"`).join(';'))
+                    ].join('\n');
+                    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `FCI_MotsDePasse_Modifies_${dateTag}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                }
+                showToast('Fiche confidentielle des mots de passe modifiés téléchargée.', 'success');
+            }
+
             // ==================== MODALE & HELPERS ====================
 
             function openConfirmModal(title, text, confirmBtnClass, confirmLabel, onConfirm) {
@@ -1390,6 +1831,7 @@
                         document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.toggle('active', p.id === targetId));
                         if (targetId === 'tabBackups') loadBackupsTab();
                         if (targetId === 'tabProvision') loadProvisionTab();
+                        if (targetId === 'tabPasswords') loadPasswordsTab();
                     });
                 });
 
@@ -1425,6 +1867,7 @@
                             await loadLicenses(false);
                             if (document.getElementById('tabBackups').classList.contains('active')) loadBackupsTab();
                             if (document.getElementById('tabProvision').classList.contains('active')) loadProvisionTab();
+                            if (document.getElementById('tabPasswords').classList.contains('active')) loadPasswordsTab();
                         } else {
                             setInlineAlert('firebaseAuthAlert', 'error', res.message || 'Échec de la connexion Firebase.');
                         }
@@ -1438,6 +1881,7 @@
                     LS.clearFirebaseAdminSession();
                     updateFirebasePanelUI();
                     renderTable();
+                    if (document.getElementById('tabPasswords').classList.contains('active')) loadPasswordsTab();
                     showToast("Session d'écriture Firebase verrouillée.", 'info');
                 });
 
@@ -1744,6 +2188,60 @@
 
                 document.getElementById('btnExportCredsExcel').addEventListener('click', () => exportCreatedCredentials('xlsx'));
                 document.getElementById('btnExportCredsCsv').addEventListener('click', () => exportCreatedCredentials('csv'));
+
+                // ==================== EVENTS ONGLET 4 : GESTION DES MOTS DE PASSE ====================
+
+                document.getElementById('searchPwdAccountInput').addEventListener('input', () => renderPasswordsTable(true));
+                document.getElementById('filterPwdAffectation').addEventListener('change', () => renderPasswordsTable(true));
+                document.getElementById('btnResetPwdFilters').addEventListener('click', () => {
+                    document.getElementById('searchPwdAccountInput').value = '';
+                    document.getElementById('filterPwdAffectation').value = 'ALL';
+                    renderPasswordsTable(true);
+                });
+                document.getElementById('btnReloadPasswords').addEventListener('click', () => loadPasswordsTab(true));
+                document.getElementById('btnExportChangedPwdsExcel').addEventListener('click', exportChangedPasswords);
+
+                document.getElementById('passwordsTableBody').addEventListener('click', (e) => {
+                    const eyeBtn = e.target.closest('.btn-toggle-pwd-eye');
+                    if (eyeBtn) {
+                        const wrap = eyeBtn.closest('.pwd-cell-wrap');
+                        const input = wrap ? wrap.querySelector('input') : null;
+                        const icon = eyeBtn.querySelector('i');
+                        if (input && icon) {
+                            if (input.type === 'password') {
+                                input.type = 'text';
+                                icon.classList.replace('fa-eye', 'fa-eye-slash');
+                            } else {
+                                input.type = 'password';
+                                icon.classList.replace('fa-eye-slash', 'fa-eye');
+                            }
+                        }
+                        return;
+                    }
+
+                    const genBtn = e.target.closest('.btn-gen-pwd');
+                    if (genBtn && !genBtn.disabled) {
+                        const uname = genBtn.getAttribute('data-username');
+                        const wrap = genBtn.closest('.pwd-cell-wrap');
+                        const input = wrap ? wrap.querySelector('.input-new-pwd') : null;
+                        const eyeIcon = wrap ? wrap.querySelector('.btn-toggle-pwd-eye i') : null;
+                        if (input && typeof LS.generateStrongPassword === 'function') {
+                            input.value = LS.generateStrongPassword(uname);
+                            input.type = 'text';
+                            if (eyeIcon) eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+                            input.focus();
+                            input.select();
+                        }
+                        return;
+                    }
+
+                    const valBtn = e.target.closest('.btn-validate-pwd');
+                    if (valBtn && !valBtn.disabled) {
+                        const tr = valBtn.closest('tr[data-username]');
+                        const uname = valBtn.getAttribute('data-username');
+                        if (tr && uname) handleValidatePasswordChange(tr, uname);
+                    }
+                });
 
                 // Modale
                 document.getElementById('btnCancelModal').addEventListener('click', closeConfirmModal);
