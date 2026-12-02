@@ -13,8 +13,8 @@
 
     window.FCIGuideData = {
         meta: {
-            version: '1.2',
-            dateMiseAJour: '30 novembre 2026',
+            version: '1.3',
+            dateMiseAJour: '2 décembre 2026',
             application: 'Fiche de Contrôle Intelligente (FCI) v1.0',
             organisme: 'Direction Contrôle Générale — Division Contrôle Permanent · Barid Al-Maghrib',
             nbComptes: 41
@@ -59,7 +59,7 @@
                 short: 'Admin uniquement',
                 badgeClass: 'badge-prof-admin',
                 icon: 'fa-user-shield',
-                summary: '1 compte Siège (admin-siege). Accès exclusif à la Feuille 1 (Référentiel) et à la Feuille 8 (Gestion des accès, Licences, Sauvegarde & Restauration Cloud, Provisionnement Firebase Auth).'
+                summary: '1 compte Siège (admin-siege). Accès exclusif à la Feuille 1 (Référentiel) et à la Feuille 8 (4 onglets : Licences, Sauvegarde & Restauration Cloud, Provisionnement Firebase Auth et Gestion exclusive des mots de passe).'
             }
         ],
 
@@ -91,7 +91,7 @@
                     titre: 'Analyse & Pilotage (TDB) + Administration Sécurisée',
                     icone: 'fa-chart-line',
                     couleur: '#B45309',
-                    description: 'La Feuille 6 (TDB) est pilotée depuis 3 sous-onglets permanents du menu latéral et 7 catégories bleues uniformes (dont « Suivi des améliorations » et alertes < 75 %). L’Administrateur dispose en plus de la Feuille 8 privée (Licences, Sauvegarde & Restauration par compte, Provisionnement Firebase Auth).'
+                    description: 'La Feuille 6 (TDB) est pilotée depuis 3 sous-onglets permanents du menu latéral et 7 catégories bleues uniformes (dont « Suivi des améliorations » et alertes < 75 %). L’Administrateur dispose en plus de la Feuille 8 privée à 4 onglets (Licences, Sauvegarde & Restauration par compte, Provisionnement Firebase Auth et Gestion exclusive des mots de passe).'
                 }
             ],
             avantagesValeurAjoutee: {
@@ -175,11 +175,12 @@
                 { fonction: 'Feuille 5 : Base de Données (BDD)', admin: 'Globale (Siège + 10 régions)', directeur: 'Globale (Siège + 10 régions)', chef: 'Globale (Siège + 10 régions)', controleur: 'Sa région + missions interrégionales (Siège masqué)' },
                 { fonction: 'Feuille 6 : Tableau de Bord (TDB) — Sous-onglet « Analyse nationale »', admin: 'Actif (défaut)', directeur: 'Actif (défaut)', chef: 'Actif (défaut)', controleur: 'Verrouillé (Analyse par région & Analyse par centre uniquement)' },
                 { fonction: 'Feuille 7 : Guide d’utilisation', admin: 'Accès universel (lecture seule)', directeur: 'Accès universel (lecture seule)', chef: 'Accès universel (lecture seule)', controleur: 'Accès universel (lecture seule)' },
-                { fonction: 'Feuille 8 : Gestion des accès & Sauvegarde (GestionAcces.html)', admin: 'Accès exclusif (3 onglets : Licences, Sauvegarde/Restauration, Firebase Auth)', directeur: 'Masqué / Redirigé', chef: 'Masqué / Redirigé', controleur: 'Masqué / Redirigé' },
+                { fonction: 'Feuille 8 : Gestion des accès & Sauvegarde (GestionAcces.html)', admin: 'Accès exclusif (4 onglets : Licences, Sauvegarde/Restauration, Firebase Auth, Gestion des mots de passe)', directeur: 'Masqué / Redirigé', chef: 'Masqué / Redirigé', controleur: 'Masqué / Redirigé' },
+                { fonction: 'Changement de mot de passe d’un compte (Onglet 4 — Feuille 8)', admin: 'Exclusif Administrateur (41 comptes, via Firebase Auth)', directeur: 'Interdit (demande à l’Admin)', chef: 'Interdit (demande à l’Admin)', controleur: 'Interdit (demande à l’Admin)' },
                 { fonction: 'Portée des boutons « Vider » sur les feuilles opérationnelles', admin: 'Auto-snapshot Cloud + suppression globale (41 comptes + Firestore)', directeur: 'Masquage individuel Cloud (récupérable en 1 clic par l’Admin)', chef: 'Masquage individuel Cloud (récupérable en 1 clic par l’Admin)', controleur: 'Masquage individuel Cloud (récupérable en 1 clic par l’Admin)' }
             ],
             stockagePoints: [
-                'Authentification serveur Google Firebase Auth : aucun mot de passe n’est stocké dans le code source ; chaque connexion vérifie les identifiants auprès de Google Firebase et contrôle en temps réel que la licence du collaborateur est active (les 40 licences sont gérées par l’Administrateur en Feuille 8 ; le compte Administrateur est toujours exempté).',
+                'Authentification serveur Google Firebase Auth : aucun mot de passe n’est stocké dans le code source ; chaque connexion vérifie les identifiants auprès de Google Firebase et contrôle en temps réel que la licence du collaborateur est active (les 40 licences sont gérées par l’Administrateur en Feuille 8 ; le compte Administrateur est toujours exempté). Seul l’Administrateur peut modifier un mot de passe via l’Onglet 4 de la Feuille 8.',
                 'Base de données Cloud Firestore en temps réel : toutes les missions, constats FC/FV, planifications, campagnes et notifications sont synchronisés automatiquement dans Google Cloud Firestore, protégés par des règles de sécurité côté serveur (cloisonnement strict Siège / Régions, aucun accès public possible).',
                 'Cache local haute capacité : les données sont également stockées localement dans IndexedDB (base FCI_Audit_LargeDB) avec miroir localStorage (< 4 Mo) et propagation instantanée entre onglets via BroadcastChannel.',
                 'Sauvegarde & Restauration centralisée (Feuille 8 — Admin) : l’Administrateur peut créer des points de sauvegarde complets (snapshots Cloud), télécharger une sauvegarde individuelle JSON/Excel par utilisateur, restaurer un seul compte sans affecter les 40 autres, et restaurer en 1 clic les données masquées après un clic sur « Vider la BDD ».',
@@ -240,7 +241,7 @@
                     titre: 'Démarrage rapide — Administrateur (Siège)',
                     accueil: 'Vous arrivez sur la Feuille 1 : Référentiel de contrôle (1 605 PC), et disposez de l’accès exclusif à la Feuille 8 : Gestion des accès & Sauvegarde (déverrouillée automatiquement dès votre connexion).',
                     actions: [
-                        'Ouvrez la Feuille 8 (« 8. Gestion des accès ») pour gérer les 40 licences collaborateurs (Onglet 1), sauvegarder/restaurer les données individuelles ou créer des snapshots Cloud (Onglet 2) et provisionner les comptes Firebase Auth (Onglet 3).',
+                        'Ouvrez la Feuille 8 (« 8. Gestion des accès ») pour gérer les 40 licences collaborateurs (Onglet 1), sauvegarder/restaurer les données individuelles ou créer des snapshots Cloud (Onglet 2), provisionner les comptes Firebase Auth (Onglet 3) et modifier de façon exclusive les mots de passe des 41 comptes (Onglet 4).',
                         'Avant toute mise à jour importante de l’application, créez un point de sauvegarde horodaté dans l’Onglet 2 (« Créer un point de sauvegarde maintenant »). Avant livraison officielle, utilisez le bouton rouge « Vider » de l’Onglet 2 pour purger proprement les données de test sans toucher aux 40 comptes ni aux licences.',
                         'Précaution importante : sur votre compte Administrateur, un clic sur « Vider la BDD » en Feuille 5 génère d’abord un auto-snapshot de sécurité dans Cloud Firestore avant d’effectuer une suppression globale sur les 41 comptes.'
                     ]
@@ -260,7 +261,7 @@
                 { num: '5', nom: 'Base de Données (BDD)', fichier: 'BDD.html', profils: ['ALL'], desc: 'Consultation unifiée de tous les constats FC & FV accessibles, filtrage 8 axes, exports Excel/PDF/JSON et synchronisation GitHub.' },
                 { num: '6', nom: 'Tableau de Bord / Analyse & Pilotage', fichier: 'TDB.html', profils: ['ALL'], desc: 'Pilotage permanent via 3 sous-onglets latéraux (Analyse par centre, Analyse par région, Analyse nationale pour Siège) et 7 catégories bleues uniformes incluant le « Suivi des améliorations ».' },
                 { num: '7', nom: 'Guide d’utilisation', fichier: 'GuideUtilisation.html', profils: ['ALL'], desc: 'Manuel interactif en consultation seule, disponible dans les 41 comptes sans restriction de profil ni de licence.' },
-                { num: '8', nom: 'Gestion des accès & Sauvegarde', fichier: 'GestionAcces.html', profils: ['ADMIN'], desc: 'Espace privé Administrateur (3 onglets) : gestion des 40 licences en temps réel, sauvegarde & restauration individuelle/globale Cloud Firestore (avec bouton « Vider » pour purger les données de test) et provisionnement des 40 comptes Firebase Auth.' }
+                { num: '8', nom: 'Gestion des accès & Sauvegarde', fichier: 'GestionAcces.html', profils: ['ADMIN'], desc: 'Espace privé Administrateur (4 onglets) : gestion des 40 licences en temps réel, sauvegarde & restauration individuelle/globale Cloud Firestore (avec bouton « Vider » pour purger les données de test), provisionnement des 40 comptes Firebase Auth et gestion exclusive des mots de passe.' }
             ],
             badgesLegende: [
                 { groupe: 'Statuts des constats', items: [
@@ -884,17 +885,18 @@
                 profils: ['ADMIN'],
                 badgeAcces: 'Administrateur uniquement',
                 badgeClass: 'badge-prof-admin',
-                objectif: 'Offrir à l’Administrateur un centre de gouvernance privé et sécurisé par Google Firebase regroupant 3 onglets : (1) l’activation/désactivation en temps réel des 40 licences collaborateurs, (2) la sauvegarde et la restauration centralisées par compte utilisateur ou par snapshot Cloud Firestore (y compris la récupération en 1 clic après « Vider la BDD » et un bouton « Vider » pour purger les données de test avant livraison), et (3) le provisionnement sécurisé des 40 comptes dans Firebase Authentication.',
+                objectif: 'Offrir à l’Administrateur un centre de gouvernance privé et sécurisé par Google Firebase regroupant 4 onglets : (1) l’activation/désactivation en temps réel des 40 licences collaborateurs, (2) la sauvegarde et la restauration centralisées par compte utilisateur ou par snapshot Cloud Firestore (y compris la récupération en 1 clic après « Vider la BDD » et un bouton « Vider » pour purger les données de test avant livraison), (3) le provisionnement sécurisé des 40 comptes dans Firebase Authentication, et (4) la gestion exclusive des mots de passe des 41 comptes (aucun collaborateur ne pouvant modifier son mot de passe lui-même).',
                 utilisateurs: [
-                    { profil: 'Administrateur (admin-siege)', droits: 'Accès exclusif et déverrouillage automatique dès la connexion Administrateur sur login.html. Le compte Administrateur est toujours exempté de toute désactivation.' },
-                    { profil: 'Directeur, Chefs de service et Contrôleurs', droits: 'Accès strictement interdit : le lien « 8. Gestion des accès » est totalement invisible dans le menu latéral et tout accès direct à GestionAcces.html redirige immédiatement vers Planification.html. Côté serveur, firestore.rules rejette toute requête non-Admin sur ces collections.' }
+                    { profil: 'Administrateur (admin-siege)', droits: 'Accès exclusif et déverrouillage automatique dès la connexion Administrateur sur login.html. Seul habilité à modifier les mots de passe des 41 comptes (Onglet 4). Le compte Administrateur est toujours exempté de toute désactivation.' },
+                    { profil: 'Directeur, Chefs de service et Contrôleurs', droits: 'Accès strictement interdit : le lien « 8. Gestion des accès » est totalement invisible dans le menu latéral, aucun bouton de changement de mot de passe n’existe dans leur espace, et tout accès direct à GestionAcces.html redirige immédiatement vers Planification.html. Côté serveur, firestore.rules rejette toute requête non-Admin sur ces collections.' }
                 ],
                 interfaceZones: [
                     { zone: 'En-tête bleu marine & boutons d’actualisation', desc: 'Affiche les pastilles d’administration privée et les boutons « Actualiser » (rechargement rapide sans compteur) et « Actualiser depuis Firestore ».' },
                     { zone: 'Bandeau de session Firebase Administrateur', desc: 'S’affiche en vert (« Session Administrateur Firebase active ») dès que l’Administrateur est connecté, avec bouton « Verrouiller » si vous souhaitez fermer temporairement le mode écriture.' },
                     { zone: 'Onglet 1 — Licences & Accès (40 comptes)', desc: '4 cartes KPI (40 comptes gérés, Actifs, Désactivés, Répartition 6 Siège / 34 Régions), barre de recherche/filtres, actions de masse (« Initialiser manquants », « Tout activer », « Tout désactiver ») et tableau individuel « Activer » / « Désactiver ».' },
                     { zone: 'Onglet 2 — Sauvegarde & Restauration BDD', desc: 'Sélecteur des 41 comptes avec 5 compteurs temps réel (Missions, Constats FC, Constats FV, Planifications, Masqués « Vider »), boutons d’export individuel (JSON / Excel), « Restaurer données masquées (« Vider ») », « Restaurer depuis fichier JSON », tableau « Points de sauvegarde complets (Cloud Firestore) » (avec « Créer un point de sauvegarde maintenant », « Actualiser la liste » et bouton rouge « Vider » pour purger les données de test), et « Journal d’audit ».' },
-                    { zone: 'Onglet 3 — Comptes Firebase Auth (40 collaborateurs)', desc: 'Affiche le statut de provisionnement des 40 comptes dans Firebase Authentication (« Provisionné » / « À provisionner »), permet de créer les comptes manquants en masse ou un par un, et génère la fiche confidentielle Excel/CSV des identifiants à télécharger localement.' }
+                    { zone: 'Onglet 3 — Comptes Firebase Auth (40 collaborateurs)', desc: 'Affiche le statut de provisionnement des 40 comptes dans Firebase Authentication (« Provisionné » / « À provisionner »), permet de créer les comptes manquants en masse ou un par un, et génère la fiche confidentielle Excel/CSV des identifiants à télécharger localement.' },
+                    { zone: 'Onglet 4 — Gestion des mots de passe (41 comptes)', desc: 'Espace exclusif Administrateur listant tous les 41 comptes (admin-siege + 40 collaborateurs) avec barre de recherche et filtre par affectation. Devant chaque compte figurent deux cellules (« Ancien mot de passe » et « Nouveau mot de passe » avec bouton œil et générateur de mot de passe fort), le bouton de confirmation « Valider » et l’indicateur vert « Mot de passe a été changé » horodaté, ainsi qu’un bouton d’export Excel des mots de passe modifiés dans la session.' }
                 ],
                 illustration: {
                     code: 'CAP-08',
@@ -904,9 +906,9 @@
                     markers: [
                         { num: 1, x: 82, y: 12, label: 'Boutons « Actualiser » & « Actualiser depuis Firestore »', detail: 'Rechargement instantané de la feuille (sans compteur) ou relecture forcée des données Firestore.' },
                         { num: 2, x: 50, y: 26, label: 'Bandeau Session Administrateur Firebase active', detail: 'Déverrouillé automatiquement après connexion Admin sur login.html (aucune 2e saisie requise).' },
-                        { num: 3, x: 50, y: 40, label: 'Barre des 3 onglets d’administration', detail: '1. Licences & Accès (40 comptes) · 2. Sauvegarde & Restauration BDD · 3. Comptes Firebase Auth.' },
-                        { num: 4, x: 50, y: 63, label: 'Espace actif : Licences / Restauration par compte / Provisionnement', detail: 'Permet d’activer/bloquer un compte, télécharger sa sauvegarde ou restaurer en 1 clic ses données masquées.' },
-                        { num: 5, x: 50, y: 85, label: 'Points de sauvegarde Cloud, bouton « Vider » (test) & Journal d’audit', detail: 'Créer un snapshot avant mise à jour, restaurer un compte depuis un snapshot ou vider proprement les données de test.' }
+                        { num: 3, x: 50, y: 40, label: 'Barre des 4 onglets d’administration', detail: '1. Licences & Accès · 2. Sauvegarde & Restauration BDD · 3. Comptes Firebase Auth · 4. Gestion des mots de passe.' },
+                        { num: 4, x: 50, y: 63, label: 'Espace actif : Licences / Restauration / Provisionnement / Mots de passe', detail: 'Permet d’activer/bloquer un compte, restaurer ses données ou changer exclusivement son mot de passe (Ancien + Nouveau + Valider + Mot de passe a été changé).' },
+                        { num: 5, x: 50, y: 85, label: 'Points de sauvegarde Cloud, bouton « Vider » (test) & Journal d’audit', detail: 'Créer un snapshot avant mise à jour, restaurer un compte depuis un snapshot, vider les données de test ou consulter la traçabilité.' }
                     ]
                 },
                 boutons: [
@@ -920,12 +922,15 @@
                     { nom: 'JSON complet / Restaurer compte sélectionné (sur un snapshot)', zone: 'Onglet 2 — Tableau des snapshots', profils: ['ADMIN'], conditions: '≥ 1 snapshot existant', effet: 'Télécharge l’archive JSON complète du snapshot ou restaure uniquement les données du compte cible sélectionné sans modifier les autres utilisateurs.' },
                     { nom: 'Vider', zone: 'Onglet 2 — Points de sauvegarde complets', profils: ['ADMIN'], conditions: 'Confirmation Administrateur obligatoire', effet: 'Purge proprement toutes les données de test (collections métier Firestore, masques « Vider », points de sauvegarde snapshots, journal d’audit et caches locaux) afin de livrer une base 100 % vierge et à jour à l’administration. Préserve intégralement les 40 comptes Firebase Auth, leurs licences et le compte Administrateur.' },
                     { nom: 'Vérifier le statut · Provisionner les comptes manquants · Créer (ligne)', zone: 'Onglet 3 — Comptes Firebase Auth', profils: ['ADMIN'], conditions: 'Session Firebase active', effet: 'Vérifie l’état des 40 comptes et crée automatiquement dans Google Firebase Auth + Firestore les comptes non encore provisionnés avec des mots de passe forts générés localement.' },
-                    { nom: 'Télécharger fiche identifiants (Excel) / (.csv)', zone: 'Onglet 3 — Comptes Firebase Auth', profils: ['ADMIN'], conditions: 'Apparaît juste après un provisionnement', effet: 'Enregistre sur votre ordinateur le fichier confidentiel des nouveaux identifiants et mots de passe générés (jamais stockés sur GitHub ni Firestore).' }
+                    { nom: 'Télécharger fiche identifiants (Excel) / (.csv)', zone: 'Onglet 3 — Comptes Firebase Auth', profils: ['ADMIN'], conditions: 'Apparaît juste après un provisionnement', effet: 'Enregistre sur votre ordinateur le fichier confidentiel des nouveaux identifiants et mots de passe générés (jamais stockés sur GitHub ni Firestore).' },
+                    { nom: 'Valider · Mot de passe a été changé (par compte)', zone: 'Onglet 4 — Gestion des mots de passe', profils: ['ADMIN'], conditions: 'Session Firebase active + Ancien et Nouveau mot de passe renseignés (≥ 6 caractères, différents)', effet: 'Vérifie l’ancien mot de passe auprès de Google Firebase Auth, applique le nouveau mot de passe immédiatement sans perturber la session Administrateur, efface les champs saisis, fait passer le bouton de statut en vert « Mot de passe a été changé » (horodaté dans Firestore) et enregistre l’action PASSWORD_CHANGED dans le Journal d’audit sans jamais écrire aucun mot de passe en clair.' },
+                    { nom: 'Générer (baguette magique) · Afficher/Masquer (œil) · Télécharger mots de passe modifiés (Excel)', zone: 'Onglet 4 — Gestion des mots de passe', profils: ['ADMIN'], conditions: 'Session Firebase active (export Excel visible dès ≥ 1 changement dans la session)', effet: 'Génère automatiquement un mot de passe fort pour un compte, permet de contrôler visuellement la saisie et d’exporter localement en Excel les nouveaux mots de passe modifiés durant la session en cours.' }
                 ],
                 champs: [
                     { nom: 'Recherche, Affectation & État (Onglet 1)', type: 'Texte + 2 listes', obligatoire: 'Facultatif', valeurs: 'Toutes affectations (Siège / 10 régions), Tous états (Actifs / Désactivés)', regles: 'Filtrent instantanément le tableau des 40 collaborateurs.' },
                     { nom: 'Compte utilisateur cible (Onglet 2)', type: 'Liste déroulante (41 comptes)', obligatoire: 'Oui (pour actions individuelles)', valeurs: 'admin-siege + les 40 comptes Siège et Régions', regles: 'Met à jour les 5 compteurs (Missions, FC, FV, Planifications, Masqués) et cible les actions de sauvegarde/restauration individuelle.' },
-                    { nom: 'Motif / Libellé du point de sauvegarde (Onglet 2)', type: 'Texte', obligatoire: 'Facultatif', valeurs: 'Ex. « Sauvegarde avant mise à jour v1.3 »', regles: 'Horodaté et journalisé automatiquement dans le tableau des snapshots et le journal d’audit.' }
+                    { nom: 'Motif / Libellé du point de sauvegarde (Onglet 2)', type: 'Texte', obligatoire: 'Facultatif', valeurs: 'Ex. « Sauvegarde avant mise à jour v1.3 »', regles: 'Horodaté et journalisé automatiquement dans le tableau des snapshots et le journal d’audit.' },
+                    { nom: 'Ancien mot de passe & Nouveau mot de passe (Onglet 4)', type: '2 champs masqués par compte', obligatoire: 'Oui (pour valider un changement)', valeurs: 'Minimum 6 caractères (8+ recommandés), nouveau différent de l’ancien', regles: 'Vérifiés directement sur Google Firebase Auth ; vidés automatiquement dès confirmation sans aucun stockage en clair.' }
                 ],
                 procedures: [
                     {
@@ -958,10 +963,22 @@
                             'Vérifiez que tous les compteurs, les snapshots et le journal d’audit sont remis à 0, tandis que vos 40 comptes (Onglet 3) et vos 40 licences (Onglet 1) restent intacts.'
                         ],
                         resultat: 'Application 100 % vierge de toute donnée de test et immédiatement prête pour le lancement officiel.'
+                    },
+                    {
+                        titre: 'Changer le mot de passe d’un collaborateur ou du compte Administrateur (Onglet 4)',
+                        profils: ['ADMIN'],
+                        etapes: [
+                            'Dans « 8. Gestion des accès », cliquez sur le 4e onglet « 4. Gestion des mots de passe » et filtrez si besoin le compte souhaité parmi les 41 comptes.',
+                            'Saisissez l’« Ancien mot de passe » dans la 1re cellule, puis saisissez le « Nouveau mot de passe » dans la 2e cellule (ou cliquez sur la baguette magique pour en générer un fort).',
+                            'Cliquez sur « Valider » puis confirmez dans la fenêtre modale.',
+                            'Vérifiez que le bouton de confirmation passe en vert « Mot de passe a été changé » avec la date/heure exacte, puis téléchargez si besoin la fiche Excel des mots de passe modifiés avant de fermer la page.'
+                        ],
+                        resultat: 'Le nouveau mot de passe est actif instantanément sur Google Firebase Auth (et la session Administrateur est rafraîchie automatiquement si admin-siege est modifié), avec zéro mot de passe en clair enregistré dans Firestore.'
                     }
                 ],
                 erreursPrecautions: [
-                    { type: 'precaution', titre: 'Télécharger immédiatement la fiche Excel après provisionnement (Onglet 3)', detail: 'Par sécurité, les mots de passe forts générés lors du provisionnement ne sont conservés que temporairement en mémoire navigateur et jamais écrits dans GitHub ou Firestore.', solution: 'Cliquez sur « Télécharger fiche identifiants (Excel) » avant de fermer ou d’actualiser la page, puis conservez ce fichier en lieu sûr sur votre ordinateur.' },
+                    { type: 'precaution', titre: 'Télécharger immédiatement la fiche Excel après provisionnement (Onglet 3) ou changement de mot de passe (Onglet 4)', detail: 'Par sécurité, les mots de passe générés ou modifiés ne sont conservés que temporairement en mémoire navigateur et jamais écrits dans GitHub ou Firestore.', solution: 'Téléchargez la fiche Excel confidentielle sur votre ordinateur avant de fermer ou d’actualiser la page, puis transmettez le nouveau mot de passe de manière sécurisée au collaborateur concerné.' },
+                    { type: 'precaution', titre: 'Exclusivité absolue Administrateur sur les mots de passe', detail: 'Aucun collaborateur (Contrôleur Régional, Chef de service ou Directeur) ne peut modifier son propre mot de passe dans l’application.', solution: 'Toute demande de changement de mot de passe passe obligatoirement par l’Administrateur via l’Onglet 4 de la Feuille 8.' },
                     { type: 'precaution', titre: 'Réserver le bouton rouge « Vider » (Onglet 2) au nettoyage des données de test', detail: 'Contrairement au bouton « Vider la BDD » de la Feuille 5 (qui crée un auto-snapshot), le bouton « Vider » de l’Onglet 2 purge également les snapshots et le journal d’audit pour repartir d’une page totalement vierge.', solution: 'En phase d’exploitation officielle, n’utilisez pas le bouton rouge « Vider » de l’Onglet 2 sans avoir téléchargé vos sauvegardes JSON/Excel locales.' }
                 ]
             }
@@ -1056,7 +1073,8 @@
                     { num: 1, feuille: 'Feuille 8 — Onglet 1 (Licences)', acteur: 'Administrateur (admin-siege)', action: 'Ouvrez « 8. Gestion des accès » (déverrouillée automatiquement) et activez ou désactivez les comptes collaborateurs souhaités.', resultat: 'Statut mis à jour immédiatement dans Cloud Firestore (compte désactivé bloqué dès la connexion ou sous 60 s).' },
                     { num: 2, feuille: 'Feuille 8 — Onglet 2 (Sauvegarde)', acteur: 'Administrateur (admin-siege)', action: 'Avant chaque mise à jour de l’application, saisissez un motif et cliquez sur « Créer un point de sauvegarde maintenant ».', resultat: 'Snapshot complet horodaté stocké dans Cloud Firestore.' },
                     { num: 3, feuille: 'Feuille 8 — Onglet 2 (Restauration)', acteur: 'Administrateur (admin-siege)', action: 'Si un collaborateur a cliqué sur « Vider la BDD » ou rencontré un incident, sélectionnez son compte dans la liste des 41 comptes puis cliquez sur « Restaurer données masquées (« Vider ») » ou « Restaurer compte sélectionné » depuis un snapshot.', resultat: 'Le collaborateur retrouve immédiatement l’intégralité de ses données après F5, sans aucun effet sur les 40 autres comptes.' },
-                    { num: 4, feuille: 'Feuille 8 — Onglet 2 (Bouton Vider)', acteur: 'Administrateur (admin-siege)', action: 'Pour préparer une livraison vierge à l’administration après des essais, cliquez sur le bouton rouge « Vider » et confirmez.', resultat: 'Toutes les données de test, masques, snapshots et logs d’audit sont remis à 0, tandis que les 40 comptes Firebase Auth et leurs licences restent intacts.' }
+                    { num: 4, feuille: 'Feuille 8 — Onglet 2 (Bouton Vider)', acteur: 'Administrateur (admin-siege)', action: 'Pour préparer une livraison vierge à l’administration après des essais, cliquez sur le bouton rouge « Vider » et confirmez.', resultat: 'Toutes les données de test, masques, snapshots et logs d’audit sont remis à 0, tandis que les 40 comptes Firebase Auth et leurs licences restent intacts.' },
+                    { num: 5, feuille: 'Feuille 8 — Onglet 4 (Mots de passe)', acteur: 'Administrateur (admin-siege)', action: 'Pour modifier le mot de passe d’un compte (parmi les 41 comptes), ouvrez l’onglet « 4. Gestion des mots de passe », saisissez l’ancien mot de passe et le nouveau mot de passe puis cliquez sur « Valider ».', resultat: 'Mot de passe mis à jour immédiatement sur Google Firebase Auth, bouton vert « Mot de passe a été changé » horodaté et export Excel optionnel disponible pour la session.' }
                 ]
             }
         ],
@@ -1070,6 +1088,12 @@
                 profils: ['CONTROLEUR', 'CHEF_SERVICE', 'DIRECTEUR'],
                 q: 'Pourquoi les Feuilles 1 « Référentiel de contrôle » et 8 « Gestion des accès » n’apparaissent-elles pas dans mon menu ?',
                 r: 'Les Feuilles 1 (index.html) et 8 (GestionAcces.html) sont réservées exclusivement au compte Administrateur (admin-siege). Pour les 40 autres comptes, ces liens sont automatiquement masqués et tout accès direct redirige vers la Feuille 2 (Planification). Les Chefs de service et le Directeur accèdent au référentiel des 1 605 PC directement dans l’Étape 1 de la Feuille 2.'
+            },
+            {
+                cat: 'Accès & Profils',
+                profils: ['ALL'],
+                q: 'Un collaborateur peut-il changer son mot de passe lui-même ? Comment modifier un mot de passe ?',
+                r: 'Non. Par mesure de sécurité et de gouvernance centralisée, aucun collaborateur ne peut modifier son propre mot de passe. Seul l’Administrateur (admin-siege) peut changer le mot de passe de n’importe lequel des 41 comptes via la Feuille 8 (« 8. Gestion des accès » → 4e onglet « 4. Gestion des mots de passe ») en saisissant l’ancien mot de passe, le nouveau mot de passe, puis en cliquant sur « Valider ». Dès confirmation, le statut passe en vert « Mot de passe a été changé ».'
             },
             {
                 cat: 'Accès & Profils',

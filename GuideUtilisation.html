@@ -11,7 +11,7 @@
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Données structurées du Guide (indépendantes de la BDD métier — consultation seule) -->
-    <script src="guide-data.js?v=20261130-cloud-v12b"></script>
+    <script src="guide-data.js?v=20261202-v13"></script>
 
     <style>
         :root {
@@ -466,7 +466,7 @@
                     <div class="header-badges">
                         <span class="h-pill h-pill-gold"><i class="fa-solid fa-users"></i> Commun aux 41 comptes (Accès universel)</span>
                         <span class="h-pill h-pill-readonly"><i class="fa-solid fa-lock"></i> Consultation seule · Zéro modification BDD</span>
-                        <span class="h-pill" id="guideVersionPill"><i class="fa-solid fa-clock-rotate-left"></i> Guide v1.2</span>
+                        <span class="h-pill" id="guideVersionPill"><i class="fa-solid fa-clock-rotate-left"></i> Guide v1.3</span>
                         <span class="h-pill" id="connectedProfilePill"><i class="fa-solid fa-user-check"></i> Chargement du profil...</span>
                     </div>
                 </div>
@@ -732,15 +732,17 @@
                             <div class="sch-box" style="background:#EFF6FF;border-color:#004C99;">
                                 <span class="sch-tag" style="background:#003366;color:#FFF;">1. Licences &amp; Accès (40 comptes)</span>
                                 <span class="sch-tag" style="background:#004C99;color:#FFF;">2. Sauvegarde &amp; Restauration BDD</span>
-                                <span class="sch-tag" style="background:#004C99;color:#FFF;">3. Comptes Firebase Auth (40 collaborateurs)</span>
+                                <span class="sch-tag" style="background:#004C99;color:#FFF;">3. Comptes Firebase Auth</span>
+                                <span class="sch-tag" style="background:#EAAA00;color:#0F172A;">4. Gestion des mots de passe</span>
                             </div>
                             <div class="sch-box">
-                                <strong>Onglet 2 — Restauration individuelle par compte (41 comptes) :</strong>
+                                <strong>Onglet 2 — Restauration individuelle (41 comptes) &amp; Onglet 4 — Mots de passe (Admin seul) :</strong>
                                 <div style="margin-top:4px;">
-                                    <span class="sch-tag">Sauvegarde JSON</span>
-                                    <span class="sch-tag">Sauvegarde Excel</span>
+                                    <span class="sch-tag">Sauvegarde JSON / Excel</span>
                                     <span class="sch-tag" style="background:#FEF3C7;">Restaurer données masquées (« Vider »)</span>
-                                    <span class="sch-tag">Restaurer depuis JSON</span>
+                                    <span class="sch-tag">Ancien + Nouveau mot de passe</span>
+                                    <span class="sch-tag" style="background:#003366;color:#FFF;">Valider</span>
+                                    <span class="sch-tag" style="background:#DCFCE7;color:#166534;">✓ Mot de passe a été changé</span>
                                 </div>
                             </div>
                             <div class="sch-box sch-box-accent">
