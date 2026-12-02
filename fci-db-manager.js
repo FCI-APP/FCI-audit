@@ -159,9 +159,9 @@
                 result.push(item);
             } else {
                 const existant = result[idx];
-                const dOld = String(existant.updatedAt || existant.dateModification || existant.createdAt || '');
-                const dNew = String(item.updatedAt || item.dateModification || item.createdAt || '');
-                if (!dOld || (dNew && dNew >= dOld) || (item.isModifie && !existant.isModifie)) {
+                const dOld = String(existant.updatedAt || existant.deletedAt || existant.dateModification || existant.createdAt || '');
+                const dNew = String(item.updatedAt || item.deletedAt || item.dateModification || item.createdAt || '');
+                if (!dOld || (dNew && dNew >= dOld) || (!dNew && item.supprime && !existant.supprime) || (!dNew && item.isModifie && !existant.isModifie)) {
                     result[idx] = { ...existant, ...item };
                 }
             }
@@ -372,16 +372,44 @@
         return siege;
     }
 
+    let pendingFirestoreWritesPromise = null;
+
+    function trackFirestoreWrite(promise) {
+        if (!promise || typeof promise.then !== 'function') return promise;
+        const chained = (pendingFirestoreWritesPromise
+            ? pendingFirestoreWritesPromise.catch(() => {}).then(() => promise)
+            : promise
+        ).catch(() => {});
+        pendingFirestoreWritesPromise = chained;
+        chained.finally(() => {
+            if (pendingFirestoreWritesPromise === chained) pendingFirestoreWritesPromise = null;
+        });
+        return chained;
+    }
+
+    function recordFingerprintForDiff(item) {
+        if (!item || typeof item !== 'object') return '';
+        const clean = {};
+        Object.keys(item).sort().forEach(k => {
+            if (k === 'masquePar' || k === 'hiddenForUsers' || k === '__fsDocId' || k === 'updatedAt') return;
+            clean[k] = item[k];
+        });
+        try { return JSON.stringify(clean); } catch (e) { return ''; }
+    }
+
     /**
-     * Sauvegarde la base dans IndexedDB (+ miroir localStorage) tout en préservant
-     * intactes les données hors périmètre (autres régions / données internes du Siège /
-     * données masquées individuellement par un autre compte).
+     * Sauvegarde la base dans IndexedDB (+ miroir localStorage) ET synchronise immédiatement
+     * vers Google Cloud Firestore tous les ajouts (Archiver / Suivi), modifications (Modifier)
+     * et suppressions (Supprimer) afin que tous les comptes autorisés (Admin, Directeur,
+     * 5 Chefs de service, contrôleurs de la même région) reçoivent la mise à jour en temps réel.
      */
     function saveDB(updatedScopedDb) {
         const user = getCurrentUser();
         const admin = isAdminUser(user);
         const fullRawDb = readRawDatabase();
         const incoming = (updatedScopedDb && typeof updatedScopedDb === 'object') ? updatedScopedDb : {};
+        const nowIso = new Date().toISOString();
+        const firestoreUpserts = [];
 
         const collections = ['missions', 'constatsControle', 'constatsEncaisses', 'planifications'];
         const mergedDb = { ...fullRawDb };
@@ -389,22 +417,72 @@
         collections.forEach(colName => {
             if (!Array.isArray(incoming[colName])) return;
 
-            const taggedIncoming = incoming[colName].map(item => {
-                if (item && (item.espaceSaisie === 'SIEGE' || item.espaceSaisie === 'REGIONAL')) {
-                    if (!item.controleurRegion && item.auteurRegion) {
-                        return { ...item, controleurRegion: item.auteurRegion };
-                    }
-                    return item;
-                }
-                return tagRecord(item, user);
+            const accessFn = colName === 'planifications' ? canAccessPlan : canAccess;
+            const prevList = Array.isArray(fullRawDb[colName]) ? fullRawDb[colName] : [];
+            const prevTombstones = prevList.filter(e => e && e.supprime === true);
+            const prevActiveInScope = prevList.filter(e => {
+                if (!e || e.supprime === true) return false;
+                if (!user || admin) return true;
+                return !isHiddenForUser(e, user) && accessFn(e, user);
+            });
+            const prevMap = new Map();
+            prevActiveInScope.forEach(e => {
+                const rid = getRecordPrimaryId(colName, e);
+                if (rid) prevMap.set(rid, e);
             });
 
+            const nextMap = new Map();
+            const taggedIncoming = incoming[colName].map(item => {
+                let normalizedItem = item;
+                if (item && (item.espaceSaisie === 'SIEGE' || item.espaceSaisie === 'REGIONAL')) {
+                    if (!item.controleurRegion && item.auteurRegion) {
+                        normalizedItem = { ...item, controleurRegion: item.auteurRegion };
+                    }
+                } else {
+                    normalizedItem = tagRecord(item, user);
+                }
+
+                const rid = getRecordPrimaryId(colName, normalizedItem);
+                if (rid) {
+                    const prevItem = prevMap.get(rid);
+                    if (!prevItem || recordFingerprintForDiff(prevItem) !== recordFingerprintForDiff(normalizedItem)) {
+                        normalizedItem = { ...normalizedItem, updatedAt: nowIso };
+                        firestoreUpserts.push({ colName, record: normalizedItem });
+                    }
+                    nextMap.set(rid, normalizedItem);
+                }
+                return normalizedItem;
+            });
+
+            // Détecter les suppressions explicites (bouton « Supprimer ») dans le périmètre actif
+            const newlyDeletedTombstones = [];
+            prevMap.forEach((prevItem, rid) => {
+                if (!nextMap.has(rid)) {
+                    const tombstone = {
+                        ...prevItem,
+                        supprime: true,
+                        deletedAt: nowIso,
+                        deletedBy: user ? user.username : 'system',
+                        updatedAt: nowIso
+                    };
+                    newlyDeletedTombstones.push(tombstone);
+                    firestoreUpserts.push({ colName, record: tombstone });
+                }
+            });
+
+            // Fusionner tombstones existants + nouveaux tombstones (en évitant les doublons si ré-inséré)
+            const mergedTombstones = prevTombstones.filter(t => {
+                const tid = getRecordPrimaryId(colName, t);
+                return tid && !nextMap.has(tid);
+            }).concat(newlyDeletedTombstones);
+
             if (!user || admin) {
-                mergedDb[colName] = taggedIncoming;
+                mergedDb[colName] = [...taggedIncoming, ...mergedTombstones];
             } else {
-                const accessFn = colName === 'planifications' ? canAccessPlan : canAccess;
-                const horsPerimetre = (fullRawDb[colName] || []).filter(existing => !accessFn(existing, user));
-                mergedDb[colName] = [...horsPerimetre, ...taggedIncoming];
+                const horsPerimetre = prevList.filter(existing =>
+                    existing && existing.supprime !== true && (!accessFn(existing, user) || isHiddenForUser(existing, user))
+                );
+                mergedDb[colName] = [...horsPerimetre, ...taggedIncoming, ...mergedTombstones];
             }
         });
 
@@ -444,8 +522,19 @@
             mergedDb.notifications = Array.isArray(fullRawDb.notifications) ? fullRawDb.notifications : [];
         }
 
-        mergedDb.lastSync = new Date().toISOString();
+        mergedDb.lastSync = nowIso;
         persistRawDatabase(mergedDb, true);
+
+        // Synchronisation Cloud Firestore immédiate en arrière-plan pour chaque création, modification, suivi ou suppression
+        if (user && firestoreUpserts.length > 0) {
+            trackFirestoreWrite(
+                Promise.all(
+                    firestoreUpserts.map(({ colName, record }) =>
+                        pushRecordToFirestore(colName, record).catch(() => {})
+                    )
+                )
+            );
+        }
 
         window.dispatchEvent(new CustomEvent('fci-db-synced', { detail: getDB() }));
         return getDB();
@@ -1879,7 +1968,7 @@
     const FS_USER_HIDDEN_COL = 'fci_user_hidden';
     const FS_BACKUPS_COL = 'fci_backups';
     const FS_AUDIT_LOGS_COL = 'fci_audit_logs';
-    const FS_BG_SYNC_INTERVAL_MS = 45000;
+    const FS_BG_SYNC_INTERVAL_MS = 20000;
 
     function getFirestoreBaseUrl() {
         if (window.FCILicenseService && window.FCILicenseService.FIRESTORE_BASE_URL) {
@@ -2214,6 +2303,9 @@
             if (pendingHiddenMaskPromise) {
                 await pendingHiddenMaskPromise.catch(() => {});
             }
+            if (pendingFirestoreWritesPromise) {
+                await pendingFirestoreWritesPromise.catch(() => {});
+            }
 
             const siege = isSiegeUser(user);
             const fetched = {
@@ -2320,6 +2412,7 @@
         return getDB();
     }
 
+    let lastFocusSyncAt = 0;
     function startFirestoreSyncMonitor() {
         if (firestoreMonitorTimer) clearInterval(firestoreMonitorTimer);
         firestoreMonitorTimer = setInterval(() => {
@@ -2330,6 +2423,13 @@
             if (document.visibilityState === 'visible' && getCurrentUser()) {
                 hydraterDepuisFirestore(true);
             }
+        });
+
+        window.addEventListener('focus', () => {
+            const now = Date.now();
+            if (now - lastFocusSyncAt < 4000) return;
+            lastFocusSyncAt = now;
+            if (getCurrentUser()) hydraterDepuisFirestore(true);
         });
     }
 
@@ -2343,7 +2443,7 @@
     // --- API CENTRALISÉE ADMIN : SAUVEGARDE & RESTAURATION PAR COMPTE ---
 
     function recordBelongsToUser(colName, item, targetUsername) {
-        if (!item || typeof item !== 'object') return false;
+        if (!item || typeof item !== 'object' || item.supprime === true) return false;
         const target = String(targetUsername || '').trim().toLowerCase();
         if (!target) return false;
         const candidates = [
@@ -2398,24 +2498,26 @@
             await hydraterDepuisFirestore(false);
         }
         const raw = normalizeDbObject(explicitDb || readRawDatabase());
+        const activeOnly = (arr) => (Array.isArray(arr) ? arr.filter(r => r && r.supprime !== true) : []);
+        const snapCols = {
+            missions: activeOnly(raw.missions),
+            constatsControle: activeOnly(raw.constatsControle),
+            constatsEncaisses: activeOnly(raw.constatsEncaisses),
+            planifications: activeOnly(raw.planifications),
+            campagnesPlanification: activeOnly(raw.campagnesPlanification),
+            notifications: activeOnly(raw.notifications)
+        };
         const nowIso = new Date().toISOString();
         const backupId = `BKP-${nowIso.replace(/[:.]/g, '-')}`;
-        const jsonPayload = JSON.stringify({
-            missions: raw.missions,
-            constatsControle: raw.constatsControle,
-            constatsEncaisses: raw.constatsEncaisses,
-            planifications: raw.planifications,
-            campagnesPlanification: raw.campagnesPlanification,
-            notifications: raw.notifications
-        });
+        const jsonPayload = JSON.stringify(snapCols);
 
         const counts = {
-            missions: raw.missions.length,
-            constatsControle: raw.constatsControle.length,
-            constatsEncaisses: raw.constatsEncaisses.length,
-            planifications: raw.planifications.length,
-            campagnesPlanification: raw.campagnesPlanification.length,
-            notifications: raw.notifications.length
+            missions: snapCols.missions.length,
+            constatsControle: snapCols.constatsControle.length,
+            constatsEncaisses: snapCols.constatsEncaisses.length,
+            planifications: snapCols.planifications.length,
+            campagnesPlanification: snapCols.campagnesPlanification.length,
+            notifications: snapCols.notifications.length
         };
         const totalRecords = Object.values(counts).reduce((a, b) => a + b, 0);
 

@@ -292,8 +292,13 @@
      *   QUE par les contrôleurs nommément désignés dans controleursAssignes (ex. MARRAKECH-001).
      * - Une planification régionale standard est visible par les contrôleurs de la région concernée.
      */
+    function isRecordDeleted(record) {
+        return Boolean(record && record.supprime === true);
+    }
+
     function canAccessPlanification(plan, user = getCurrentUser()) {
         if (!user || !plan) return false;
+        if (isRecordDeleted(plan)) return false;
         if (isRecordHiddenForUser(plan, user)) return false;
         if (isSiegeUser(user)) return true;
 
@@ -334,6 +339,7 @@
      */
     function canAccessRecord(record, user = getCurrentUser()) {
         if (!user || !record) return false;
+        if (isRecordDeleted(record)) return false;
         if (isRecordHiddenForUser(record, user)) return false;
 
         if (isSiegeUser(user)) {
@@ -359,7 +365,7 @@
     function filterVisibleRecords(records, user = getCurrentUser()) {
         if (!Array.isArray(records)) return [];
         if (!user) return [];
-        if (isSiegeUser(user)) return records.filter(item => !isRecordHiddenForUser(item, user));
+        if (isSiegeUser(user)) return records.filter(item => !isRecordDeleted(item) && !isRecordHiddenForUser(item, user));
         return records.filter(item => canAccessRecord(item, user));
     }
 
@@ -369,6 +375,7 @@
         const userId = String(user.username || user.identifiant || '').toUpperCase().trim();
         return notifications.filter(n => {
             if (!n) return false;
+            if (isRecordDeleted(n)) return false;
             if (isRecordHiddenForUser(n, user)) return false;
             const dest = String(n.destinataires || 'SIEGE').toUpperCase().trim();
             if (dest === 'SIEGE') return siege;
@@ -390,7 +397,7 @@
             constatsControle: filterVisibleRecords(safeDb.constatsControle || [], user),
             constatsEncaisses: filterVisibleRecords(safeDb.constatsEncaisses || [], user),
             planifications: (safeDb.planifications || []).filter(p => canAccessPlanification(p, user)),
-            campagnesPlanification: siege ? rawCamps.filter(c => !isRecordHiddenForUser(c, user)) : [],
+            campagnesPlanification: siege ? rawCamps.filter(c => !isRecordDeleted(c) && !isRecordHiddenForUser(c, user)) : [],
             notifications: filterNotifications(safeDb.notifications || [], user)
         };
     }
