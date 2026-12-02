@@ -679,8 +679,10 @@
                 fullRawDb[colName] = kept;
             });
 
-            if (countAffected > 0 && typeof syncAdminWipeToFirestore === 'function') {
-                syncAdminWipeToFirestore(removedByCol, label, snapshotBeforeWipe).catch(() => {});
+            if (typeof syncAdminWipeToFirestore === 'function') {
+                trackFirestoreWrite(
+                    syncAdminWipeToFirestore(removedByCol, label, snapshotBeforeWipe, scope).catch(() => {})
+                );
             }
 
             const sc = String(scope || 'ALL').toUpperCase();
@@ -1968,7 +1970,7 @@
     const FS_USER_HIDDEN_COL = 'fci_user_hidden';
     const FS_BACKUPS_COL = 'fci_backups';
     const FS_AUDIT_LOGS_COL = 'fci_audit_logs';
-    const FS_BG_SYNC_INTERVAL_MS = 20000;
+    const FS_BG_SYNC_INTERVAL_MS = 12000;
 
     function getFirestoreBaseUrl() {
         if (window.FCILicenseService && window.FCILicenseService.FIRESTORE_BASE_URL) {
@@ -2122,34 +2124,43 @@
         return { ok: resp.ok || resp.status === 404, status: resp.status };
     }
 
-    async function fsListCollectionAll(fsCol, token) {
+    async function fsListCollectionAllWithStatus(fsCol, token) {
         const results = [];
         let pageToken = '';
-        for (let page = 0; page < 20; page++) {
-            const q = pageToken ? `?pageSize=300&pageToken=${encodeURIComponent(pageToken)}` : '?pageSize=300';
-            const resp = await fetch(`${getFirestoreBaseUrl()}/${fsCol}${q}`, {
-                method: 'GET',
-                cache: 'no-store',
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            if (!resp.ok) break;
-            const json = await resp.json();
-            const docs = Array.isArray(json.documents) ? json.documents : [];
-            docs.forEach(d => {
-                const obj = docToJsObject(d);
-                if (obj) {
-                    const parts = String(d.name || '').split('/');
-                    obj.__fsDocId = decodeURIComponent(parts[parts.length - 1] || '');
-                    results.push(obj);
-                }
-            });
-            if (!json.nextPageToken) break;
-            pageToken = json.nextPageToken;
+        try {
+            for (let page = 0; page < 20; page++) {
+                const q = pageToken ? `?pageSize=300&pageToken=${encodeURIComponent(pageToken)}` : '?pageSize=300';
+                const resp = await fetch(`${getFirestoreBaseUrl()}/${fsCol}${q}`, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (!resp.ok) return { ok: false, docs: results };
+                const json = await resp.json();
+                const docs = Array.isArray(json.documents) ? json.documents : [];
+                docs.forEach(d => {
+                    const obj = docToJsObject(d);
+                    if (obj) {
+                        const parts = String(d.name || '').split('/');
+                        obj.__fsDocId = decodeURIComponent(parts[parts.length - 1] || '');
+                        results.push(obj);
+                    }
+                });
+                if (!json.nextPageToken) break;
+                pageToken = json.nextPageToken;
+            }
+            return { ok: true, docs: results };
+        } catch (e) {
+            return { ok: false, docs: results };
         }
-        return results;
     }
 
-    async function fsRunQuery(fsCol, whereClause, token) {
+    async function fsListCollectionAll(fsCol, token) {
+        const res = await fsListCollectionAllWithStatus(fsCol, token);
+        return res.docs;
+    }
+
+    async function fsRunQueryWithStatus(fsCol, whereClause, token) {
         const body = {
             structuredQuery: {
                 from: [{ collectionId: fsCol }],
@@ -2157,27 +2168,36 @@
                 limit: 500
             }
         };
-        const resp = await fetch(`${getFirestoreBaseUrl()}:runQuery`, {
-            method: 'POST',
-            cache: 'no-store',
-            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-        });
-        if (!resp.ok) return [];
-        const rows = await resp.json();
-        if (!Array.isArray(rows)) return [];
-        const out = [];
-        rows.forEach(r => {
-            if (r && r.document) {
-                const obj = docToJsObject(r.document);
-                if (obj) {
-                    const parts = String(r.document.name || '').split('/');
-                    obj.__fsDocId = decodeURIComponent(parts[parts.length - 1] || '');
-                    out.push(obj);
+        try {
+            const resp = await fetch(`${getFirestoreBaseUrl()}:runQuery`, {
+                method: 'POST',
+                cache: 'no-store',
+                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (!resp.ok) return { ok: false, docs: [] };
+            const rows = await resp.json();
+            if (!Array.isArray(rows)) return { ok: true, docs: [] };
+            const out = [];
+            rows.forEach(r => {
+                if (r && r.document) {
+                    const obj = docToJsObject(r.document);
+                    if (obj) {
+                        const parts = String(r.document.name || '').split('/');
+                        obj.__fsDocId = decodeURIComponent(parts[parts.length - 1] || '');
+                        out.push(obj);
+                    }
                 }
-            }
-        });
-        return out;
+            });
+            return { ok: true, docs: out };
+        } catch (e) {
+            return { ok: false, docs: [] };
+        }
+    }
+
+    async function fsRunQuery(fsCol, whereClause, token) {
+        const res = await fsRunQueryWithStatus(fsCol, whereClause, token);
+        return res.docs;
     }
 
     function fieldEq(fieldPath, value) {
@@ -2270,21 +2290,53 @@
         }).catch(() => {});
     }
 
-    async function syncAdminWipeToFirestore(removedByCol, label, snapshotBeforeWipe) {
+    async function syncAdminWipeToFirestore(removedByCol, label, snapshotBeforeWipe, scope = 'ALL') {
         if (!isAdminUser()) return;
+        const token = await getActiveFirebaseIdToken();
+        if (!token) return;
+
+        // Collecter aussi tout document Cloud correspondant au périmètre même si le cache local Admin n'était pas à jour
+        const idsToDeleteByCol = {};
+        const allCols = ['missions', 'constatsControle', 'constatsEncaisses', 'planifications', 'campagnesPlanification', 'notifications'];
+        const cloudSnap = normalizeDbObject(snapshotBeforeWipe || getDefaultSchema());
+
+        for (const colName of allCols) {
+            const setIds = new Set();
+            (removedByCol && Array.isArray(removedByCol[colName]) ? removedByCol[colName] : []).forEach(item => {
+                const rid = getRecordPrimaryId(colName, item);
+                if (rid) setIds.add(sanitizeFirestoreDocId(rid));
+            });
+            const cloudRes = await fsListCollectionAllWithStatus(FS_COLLECTIONS[colName], token);
+            if (cloudRes.ok && cloudRes.docs.length > 0) {
+                cloudRes.docs.forEach(doc => {
+                    if (matchScopeForVider(colName, doc, scope)) {
+                        const docId = doc.__fsDocId || sanitizeFirestoreDocId(getRecordPrimaryId(colName, doc));
+                        if (docId) setIds.add(docId);
+                    }
+                });
+                cloudSnap[colName] = mergeCollectionArrays(cloudSnap[colName] || [], cloudRes.docs, FS_KEY_FIELDS[colName]);
+            }
+            if (setIds.size > 0) idsToDeleteByCol[colName] = Array.from(setIds);
+        }
+
+        const totalToDelete = Object.values(idsToDeleteByCol).reduce((s, arr) => s + arr.length, 0);
+        if (totalToDelete === 0) return;
+
         try {
-            await creerSnapshotBackup(`Auto-snapshot avant Vider (${label})`, snapshotBeforeWipe);
+            await creerSnapshotBackup(`Auto-snapshot avant Vider (${label})`, cloudSnap);
         } catch (e) {}
-        for (const colName of Object.keys(removedByCol || {})) {
-            const list = removedByCol[colName] || [];
-            for (const item of list) {
-                const recId = getRecordPrimaryId(colName, item);
-                if (recId) {
-                    await deleteRecordFromFirestore(colName, recId).catch(() => {});
-                }
+
+        // Suppression rapide par lots parallèles de 15 documents sur Cloud Firestore
+        for (const colName of Object.keys(idsToDeleteByCol)) {
+            const docIds = idsToDeleteByCol[colName];
+            for (let i = 0; i < docIds.length; i += 15) {
+                const batch = docIds.slice(i, i + 15);
+                await Promise.all(
+                    batch.map(docId => deleteRecordFromFirestore(colName, docId).catch(() => {}))
+                );
             }
         }
-        await appendAuditLog('ADMIN_WIPE', 'ALL', { label, cols: Object.keys(removedByCol || {}) });
+        await appendAuditLog('ADMIN_WIPE', 'ALL', { label, scope, deletedCount: totalToDelete, cols: Object.keys(idsToDeleteByCol) });
     }
 
     let firestoreSyncInFlight = false;
@@ -2316,22 +2368,30 @@
                 campagnesPlanification: [],
                 notifications: []
             };
+            const fetchedOk = {
+                missions: false,
+                constatsControle: false,
+                constatsEncaisses: false,
+                planifications: false,
+                campagnesPlanification: false,
+                notifications: false
+            };
 
             if (siege) {
                 const [m, fc, fv, pl, cp, nt] = await Promise.all([
-                    fsListCollectionAll(FS_COLLECTIONS.missions, token),
-                    fsListCollectionAll(FS_COLLECTIONS.constatsControle, token),
-                    fsListCollectionAll(FS_COLLECTIONS.constatsEncaisses, token),
-                    fsListCollectionAll(FS_COLLECTIONS.planifications, token),
-                    fsListCollectionAll(FS_COLLECTIONS.campagnesPlanification, token),
-                    fsListCollectionAll(FS_COLLECTIONS.notifications, token)
+                    fsListCollectionAllWithStatus(FS_COLLECTIONS.missions, token),
+                    fsListCollectionAllWithStatus(FS_COLLECTIONS.constatsControle, token),
+                    fsListCollectionAllWithStatus(FS_COLLECTIONS.constatsEncaisses, token),
+                    fsListCollectionAllWithStatus(FS_COLLECTIONS.planifications, token),
+                    fsListCollectionAllWithStatus(FS_COLLECTIONS.campagnesPlanification, token),
+                    fsListCollectionAllWithStatus(FS_COLLECTIONS.notifications, token)
                 ]);
-                fetched.missions = m;
-                fetched.constatsControle = fc;
-                fetched.constatsEncaisses = fv;
-                fetched.planifications = pl;
-                fetched.campagnesPlanification = cp;
-                fetched.notifications = nt;
+                fetched.missions = m.docs; fetchedOk.missions = m.ok;
+                fetched.constatsControle = fc.docs; fetchedOk.constatsControle = fc.ok;
+                fetched.constatsEncaisses = fv.docs; fetchedOk.constatsEncaisses = fv.ok;
+                fetched.planifications = pl.docs; fetchedOk.planifications = pl.ok;
+                fetched.campagnesPlanification = cp.docs; fetchedOk.campagnesPlanification = cp.ok;
+                fetched.notifications = nt.docs; fetchedOk.notifications = nt.ok;
             } else {
                 const normReg = (window.FCIAuth && typeof window.FCIAuth.normaliserRegion === 'function')
                     ? window.FCIAuth.normaliserRegion(user.region)
@@ -2347,12 +2407,13 @@
                         }
                     };
                     const [byReg, byCreator, byCtrl] = await Promise.all([
-                        fsRunQuery(fsCol, regFilter, token),
-                        fsRunQuery(fsCol, fieldEq('creePar', uname), token),
-                        fsRunQuery(fsCol, fieldEq('controleur', uname), token)
+                        fsRunQueryWithStatus(fsCol, regFilter, token),
+                        fsRunQueryWithStatus(fsCol, fieldEq('creePar', uname), token),
+                        fsRunQueryWithStatus(fsCol, fieldEq('controleur', uname), token)
                     ]);
                     const kf = FS_KEY_FIELDS[colName];
-                    return mergeCollectionArrays(mergeCollectionArrays(byReg, byCreator, kf), byCtrl, kf);
+                    const docs = mergeCollectionArrays(mergeCollectionArrays(byReg.docs, byCreator.docs, kf), byCtrl.docs, kf);
+                    return { ok: Boolean(byReg.ok && byCreator.ok && byCtrl.ok), docs };
                 };
 
                 const [m, fc, fv, pl, nDest, nReg] = await Promise.all([
@@ -2360,14 +2421,15 @@
                     queryScopedCol('constatsControle'),
                     queryScopedCol('constatsEncaisses'),
                     queryScopedCol('planifications'),
-                    fsRunQuery(FS_COLLECTIONS.notifications, fieldEq('destinataire', uname), token),
-                    fsRunQuery(FS_COLLECTIONS.notifications, fieldEq('region', normReg), token)
+                    fsRunQueryWithStatus(FS_COLLECTIONS.notifications, fieldEq('destinataire', uname), token),
+                    fsRunQueryWithStatus(FS_COLLECTIONS.notifications, fieldEq('region', normReg), token)
                 ]);
-                fetched.missions = m;
-                fetched.constatsControle = fc;
-                fetched.constatsEncaisses = fv;
-                fetched.planifications = pl;
-                fetched.notifications = mergeCollectionArrays(nDest, nReg, 'idNotification');
+                fetched.missions = m.docs; fetchedOk.missions = m.ok;
+                fetched.constatsControle = fc.docs; fetchedOk.constatsControle = fc.ok;
+                fetched.constatsEncaisses = fv.docs; fetchedOk.constatsEncaisses = fv.ok;
+                fetched.planifications = pl.docs; fetchedOk.planifications = pl.ok;
+                fetched.notifications = mergeCollectionArrays(nDest.docs, nReg.docs, 'idNotification');
+                fetchedOk.notifications = Boolean(nDest.ok && nReg.ok);
             }
 
             // Appliquer le masque personnel fci_user_hidden/{uid} pour les comptes non-admin
@@ -2382,10 +2444,30 @@
             const cols = ['missions', 'constatsControle', 'constatsEncaisses', 'planifications', 'campagnesPlanification', 'notifications'];
             cols.forEach(col => {
                 const kf = FS_KEY_FIELDS[col];
-                const merged = mergeCollectionArrays(fullRawDb[col] || [], fetched[col] || [], kf);
+                let baseList;
+                if (fetchedOk[col]) {
+                    // Vérité serveur Firestore : reflète immédiatement les suppressions et vidages Admin sur TOUS les PC
+                    if (siege) {
+                        baseList = fetched[col] || [];
+                    } else {
+                        // Pour un contrôleur régional : remplacer son périmètre complet par la vérité Firestore
+                        // (préserve uniquement d'éventuelles données hors périmètre d'un autre compte sur un PC partagé)
+                        const accessFn = col === 'planifications'
+                            ? canAccessPlan
+                            : (col === 'notifications' ? canAccessNotif : canAccess);
+                        const horsPerimetre = (fullRawDb[col] || []).filter(existing =>
+                            existing && existing.supprime !== true && !accessFn(existing, user) && !isHiddenForUser(existing, user)
+                        );
+                        baseList = mergeCollectionArrays(horsPerimetre, fetched[col] || [], kf);
+                    }
+                } else {
+                    // Hors-ligne ou erreur réseau : conserver le cache local sans perte
+                    baseList = mergeCollectionArrays(fullRawDb[col] || [], fetched[col] || [], kf);
+                }
+
                 if (!isAdminUser(user) && uKey && cloudMaskAuthoritative) {
                     const hiddenSet = new Set((Array.isArray(hiddenMap[col]) ? hiddenMap[col] : []).map(String));
-                    fullRawDb[col] = merged.map(item => {
+                    fullRawDb[col] = baseList.map(item => {
                         const rid = getRecordPrimaryId(col, item);
                         if (hiddenSet.has(rid)) {
                             return markItemHiddenForUser(item, uKey);
@@ -2395,7 +2477,7 @@
                         return unmarkItemHiddenForUser(item, uKey);
                     });
                 } else {
-                    fullRawDb[col] = merged;
+                    fullRawDb[col] = baseList;
                 }
             });
 
@@ -2416,7 +2498,9 @@
     function startFirestoreSyncMonitor() {
         if (firestoreMonitorTimer) clearInterval(firestoreMonitorTimer);
         firestoreMonitorTimer = setInterval(() => {
-            if (getCurrentUser()) hydraterDepuisFirestore(true);
+            if (document.visibilityState === 'visible' && getCurrentUser()) {
+                hydraterDepuisFirestore(true);
+            }
         }, FS_BG_SYNC_INTERVAL_MS);
 
         document.addEventListener('visibilitychange', () => {
@@ -2427,7 +2511,7 @@
 
         window.addEventListener('focus', () => {
             const now = Date.now();
-            if (now - lastFocusSyncAt < 4000) return;
+            if (now - lastFocusSyncAt < 3000) return;
             lastFocusSyncAt = now;
             if (getCurrentUser()) hydraterDepuisFirestore(true);
         });
