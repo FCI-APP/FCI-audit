@@ -1529,6 +1529,21 @@
     // GARDE DE SESSION TEMPS RÉEL (FAIL-CLOSED) & INJECTION MENU ADMIN
     // =========================================================================
 
+    function injectColorPreservationStyle() {
+        if (document.getElementById('fciColorPreservationStyle')) return;
+        try {
+            const style = document.createElement('style');
+            style.id = 'fciColorPreservationStyle';
+            style.textContent = [
+                'html, :root, body { color-scheme: light only !important; forced-color-adjust: none !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }',
+                '*, *::before, *::after { forced-color-adjust: none !important; }',
+                'button, .btn, .tdb-blue-btn, .workflow-step-btn, .admin-tab-btn, .sidebar-sublink, .profile-pill, .tab-btn { -webkit-appearance: none; appearance: none; forced-color-adjust: none !important; }'
+            ].join('\n');
+            (document.head || document.documentElement).appendChild(style);
+        } catch (e) {}
+    }
+    injectColorPreservationStyle();
+
     function injectPrehideStyle() {
         if (document.getElementById('fciLicensePrehideStyle')) return;
         try {

@@ -3,11 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light">
     <title>Connexion — FCI v1.0 | Barid Al-Maghrib</title>
-    <script src="fci-auth.js?v=20261130-cloud"></script>
+    <script src="fci-auth.js?v=20261202-colors"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        html, :root, body {
+            color-scheme: light only !important;
+            forced-color-adjust: none !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        *, *::before, *::after {
+            forced-color-adjust: none !important;
+        }
         :root {
             --primary-blue: #003366;
             --dark-blue: #002244;
@@ -20,7 +31,8 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: linear-gradient(135deg, var(--dark-blue) 0%, var(--primary-blue) 60%, #004C99 100%);
+            background-color: #003366;
+            background-image: linear-gradient(135deg, var(--dark-blue) 0%, var(--primary-blue) 60%, #004C99 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;

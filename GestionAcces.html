@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light">
     <title>FCI v1.0 - Feuille 8 : Gestion des accès &amp; Administration</title>
     <!-- Protection stricte Administrateur uniquement (redirection immédiate pour tout non-admin) -->
-    <script src="fci-auth.js?v=20261202-pwd"></script>
+    <script src="fci-auth.js?v=20261202-colors"></script>
     <script src="fci-db-manager.js?v=20261130-cloud3"></script>
     <!-- SheetJS pour exports Excel (sauvegardes individuelles & fiche confidentielle provisionnement) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -15,6 +17,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        html, :root, body {
+            color-scheme: light only !important;
+            forced-color-adjust: none !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        *, *::before, *::after {
+            forced-color-adjust: none !important;
+        }
         :root {
             --primary: #003366;
             --primary-dark: #002244;
@@ -54,7 +65,8 @@
         /* ==================== SIDEBAR (IDENTIQUE FCI) ==================== */
         .sidebar {
             width: var(--sidebar-width);
-            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+            background-color: #003366;
+            background-image: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: #FFFFFF;
             position: fixed;
             inset: 0 auto 0 0;
@@ -169,7 +181,8 @@
         }
 
         .page-hero {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, #004C99 100%);
+            background-color: #003366;
+            background-image: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, #004C99 100%);
             color: #FFFFFF;
             border-radius: 12px;
             padding: 22px 26px;
@@ -256,7 +269,8 @@
         .auth-panel { border-left: 5px solid var(--accent); }
         .auth-panel.unlocked {
             border-left-color: var(--success);
-            background: linear-gradient(90deg, #F0FDF4 0%, #FFFFFF 35%);
+            background-color: #F0FDF4;
+            background-image: linear-gradient(90deg, #F0FDF4 0%, #FFFFFF 35%);
         }
         .auth-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
         .auth-panel-title { font-size: 0.96rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; }
