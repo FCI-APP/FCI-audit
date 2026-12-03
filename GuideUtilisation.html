@@ -13,7 +13,7 @@
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Données structurées du Guide (indépendantes de la BDD métier — consultation seule) -->
-    <script src="guide-data.js?v=20261202-v13"></script>
+    <script src="guide-data.js?v=20261203-conf1"></script>
 
     <style>
         html, :root, body {
@@ -498,7 +498,7 @@
             <div class="search-row">
                 <div class="search-input-wrap">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="search" id="guideSearchInput" placeholder="Rechercher un bouton, un champ, une feuille, un message d'erreur ou une procédure (ex. Archiver, Suivi, Vider, GitHub, TDB)..." autocomplete="off">
+                    <input type="search" id="guideSearchInput" placeholder="Rechercher un bouton, un champ, une feuille, un message d'erreur ou une procédure (ex. Archiver, Suivi, Vider, TDB, Mot de passe)..." autocomplete="off">
                     <button type="button" class="search-clear-btn" id="btnClearSearch" title="Effacer la recherche" aria-label="Effacer la recherche">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -719,7 +719,7 @@
                     return `
                         <div class="schematic-canvas">
                             <div class="sch-bar">
-                                <span>Feuille 5 : Base de Données Centralisée (BDD) · Cloud Firestore + IndexedDB</span>
+                                <span>Feuille 5 : Base de Données Centralisée (BDD) · Synchronisation Cloud temps réel</span>
                                 <span>[Actualiser] [Vider la BDD] [Excel] [PDF] [JSON]</span>
                             </div>
                             <div class="sch-box sch-box-info">8 Filtres croisés : Date début | Date fin | Région | Site | Processus | Statut | Type | Contrôleur</div>
@@ -736,15 +736,15 @@
                         <div class="schematic-canvas">
                             <div class="sch-bar">
                                 <span>Feuille 8 : Gestion des accès &amp; Sauvegarde (Admin uniquement)</span>
-                                <span>[Actualiser] [Actualiser depuis Firestore]</span>
+                                <span>[Actualiser] [Actualiser depuis le serveur]</span>
                             </div>
                             <div class="sch-box sch-box-green">
-                                <strong>Session Administrateur Firebase active</strong> — Déverrouillage automatique après connexion · [Verrouiller]
+                                <strong>Session Administrateur sécurisée active</strong> — Déverrouillage automatique après connexion · [Verrouiller]
                             </div>
                             <div class="sch-box" style="background:#EFF6FF;border-color:#004C99;">
                                 <span class="sch-tag" style="background:#003366;color:#FFF;">1. Licences &amp; Accès (40 comptes)</span>
                                 <span class="sch-tag" style="background:#004C99;color:#FFF;">2. Sauvegarde &amp; Restauration BDD</span>
-                                <span class="sch-tag" style="background:#004C99;color:#FFF;">3. Comptes Firebase Auth</span>
+                                <span class="sch-tag" style="background:#004C99;color:#FFF;">3. Provisionnement comptes (40)</span>
                                 <span class="sch-tag" style="background:#EAAA00;color:#0F172A;">4. Gestion des mots de passe</span>
                             </div>
                             <div class="sch-box">
@@ -758,7 +758,7 @@
                                 </div>
                             </div>
                             <div class="sch-box sch-box-accent">
-                                <strong>Points de sauvegarde complets (Cloud Firestore) &amp; Journal d'audit :</strong>
+                                <strong>Points de sauvegarde complets (Cloud sécurisé) &amp; Journal d'audit :</strong>
                                 [Créer un point de sauvegarde maintenant] · [Actualiser la liste] · <span class="sch-tag" style="background:#FEE2E2;color:#991B1B;">Vider (données de test)</span>
                             </div>
                         </div>`;
@@ -783,7 +783,7 @@
                             </div>
                         </div>
                         <div class="sch-box sch-box-green">Tableau « Suivi des améliorations » : Région | Centre | Processus | Contrôle | PC | TC avant | TC après | Variation | Sens (Amélioration / Dégradation / Stable)</div>
-                        <div class="sch-box">KPI, Planification, Couverture, Alertes (&lt; 75 %), Graphiques Chart.js &amp; Classements affichés selon le bouton bleu actif</div>
+                        <div class="sch-box">KPI, Planification, Couverture, Alertes (&lt; 75 %), Graphiques dynamiques &amp; Classements affichés selon le bouton bleu actif</div>
                     </div>`;
             }
 
@@ -903,7 +903,7 @@
                         </table>
                     </div>
 
-                    <h3 class="sub-title"><i class="fa-solid fa-server"></i> Sécurité Cloud Firebase, stockage et sauvegarde centralisée</h3>
+                    <h3 class="sub-title"><i class="fa-solid fa-server"></i> Sécurité Cloud, stockage et sauvegarde centralisée</h3>
                     <div class="callout callout-info">
                         <div class="callout-title"><i class="fa-solid fa-circle-info"></i> Architecture de persistance vérifiée</div>
                         <ul style="padding-left:18px;display:flex;flex-direction:column;gap:5px;">
